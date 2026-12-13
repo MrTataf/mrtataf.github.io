@@ -10,6 +10,6 @@
   "target": {
     "namespace": "android_app",
     "package_name": "io.github.mrtataf.bong",
-    "sha256_cert_fingerprints": ["15:9E:EC:6F:3D:33:81:ED:53:E0:69:5F:D9:A2:9E:D7:D6:AB:EE:5A:7F:E7:FB:89:44:22:EA:51:27:CE:84:18"]
+    "sha256_cert_fingerprints": ["7C:B3:15:A9:C9:92:CB:77:58:D7:4F:2D:F4:06:9A:98:D6:44:2B:A5:73:EC:55:EC:79:44:5D:CC:F2:DD:7B:C9"]
   }
 }]
