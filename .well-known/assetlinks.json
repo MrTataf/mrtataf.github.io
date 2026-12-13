@@ -5,4 +5,11 @@
     "package_name": "io.github.mrtataf.glissepeins",
     "sha256_cert_fingerprints": ["60:71:EF:DE:79:54:6C:9F:93:D9:8E:7F:60:AE:5F:B9:54:C8:D6:0C:DF:39:D3:7A:6F:4E:3D:26:D0:76:C2:0F"]
   }
+},{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "io.github.mrtataf.bong",
+    "sha256_cert_fingerprints": ["15:9E:EC:6F:3D:33:81:ED:53:E0:69:5F:D9:A2:9E:D7:D6:AB:EE:5A:7F:E7:FB:89:44:22:EA:51:27:CE:84:18"]
+  }
 }]
