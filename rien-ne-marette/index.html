@@ -113,8 +113,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="today" id="today"></div>
     <p class="net" id="net"></p>
     <div class="hist" id="hist"></div>
-    <div class="games"><h3>Entraînement</h3><p class="gtxt">Pour découvrir les 14 jeux et s'entraîner autant qu'on veut. Ça ne compte pas dans le duel.</p><div id="glist"></div></div>
-    <div class="foot">Un jeu de François<br><button class="ghost" id="swap">Changer de tablette</button></div>
+    <div class="foot">Un jeu de François</div>
   </div>
 </div>
 
@@ -182,6 +181,8 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin-bottom:10px}
 .chk input{width:22px;height:22px}
 .scroll{overflow-x:auto}
+.abox .games{margin-top:10px}
+.abox .games button{background:#0b1c2c;border:2px solid #ffffff1f}
 </style>
 <div id="admin" class="screen hide">
   <div class="wrap">
@@ -378,8 +379,6 @@ function renderHome(){
   $('net').textContent=online===false?'Pas de connexion : les scores se mettront à jour plus tard.':'';
   const past=Object.keys(m).filter(d=>closed(d,m,today)).sort().reverse().slice(0,14);
   $('hist').innerHTML=past.length?`<h3>Les derniers jours</h3><div class="r head"><span>Jour</span>${PLAYERS.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`+past.map(d=>{const gd=gameOf(d),x=winnerOf(m[d],gd),F=GAMES[gd].fmt;return `<div class="r"><span>${esc(shortDay(d))}<small>${esc(GAMES[gd].name)}</small></span>${PLAYERS.map(p=>`<span class="${x===p?'w':''}">${m[d][p]?esc(F(m[d][p].strokes).replace(/ (coups?|étages?)$/,'').replace(/^Niveau /,'')):'–'}</span>`).join('')}</div>`}).join(''):'';
-  $('glist').innerHTML=ORDER.map(k=>`<button data-train="${k}">${esc(GAMES[k].name)}</button>`).join('');
-  $('glist').querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>openGame(tab[0],b.dataset.train)));
 }
 
 /* =================== cadre de partie =================== */
@@ -415,7 +414,7 @@ function launch(g,day,train=false){
 async function endRun(score,detail,ms){
   const g=cur.g,G=GAMES[g];
   if(cur.train){
-    logEvent('train',me,g);
+    if(!fromAdmin)logEvent('train',me,g);
     LS.del('run:entrainement');
     $('eTitle').textContent='Entraînement terminé';$('eScore').textContent=G.fmt(score);$('eDet').textContent=`${G.name} · entraînement`;
     $('eRes').textContent='C\'était pour s\'entraîner : ce score ne compte pas et n\'est envoyé à personne.';
@@ -834,7 +833,7 @@ function paires(api){
 }
 
 /* =================== ADMIN (réservé à François) =================== */
-let adminCode=null;
+let adminCode=null,fromAdmin=false;
 async function rpc(fn,args){try{const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:hdr,body:JSON.stringify(args||{})});if(!r.ok)return{ok:false,error:'Erreur du serveur ('+r.status+').'};return await r.json()}catch(e){return{ok:false,error:'Pas de connexion internet.'}}}
 async function openAdmin(){
   go('admin');const B=$('aBody');B.innerHTML='<div class="abox"><p>Connexion…</p></div>';
@@ -873,6 +872,9 @@ function renderAdmin(d){
   /* records par jeu */
   const rec=ORDER.map(g=>{const G=GAMES[g],b=G.better==='high'?-1:1;return[g,PLAYERS.map(p=>{const v=sc.filter(r=>r.player===p&&r.game===g).map(r=>r.strokes);if(!v.length)return '–';return G.fmt(b>0?Math.min(...v):Math.max(...v))})]});
   B.innerHTML=`
+  <div class="abox"><h3>Mode admin</h3><p>Tablette actuelle : <b style="color:#fff">${esc(tab?tab.join(' & '):'aucune')}</b>. Ferme l'admin pour revenir en mode joueur.</p>
+    <button class="ghost" id="aTab" style="width:100%;margin-top:8px">Changer de tablette</button></div>
+  <div class="abox"><h3>Tester tous les jeux</h3><p>Rien n'est compté ni enregistré.</p><div class="games"><div>${ORDER.map(k=>`<button data-train="${k}">${esc(GAMES[k].name)}</button>`).join('')}</div></div></div>
   <div class="abox"><h3>Journées gagnées</h3><div class="kpis">${PLAYERS.map(p=>`<div><b style="color:${COL[p]}">${w[p]}</b>${esc(p)}</div>`).join('')}</div></div>
   <div class="abox"><h3>Qui joue ?</h3>${PLAYERS.map(p=>`<div class="arow"><span><b>${esc(p)}</b><br><small>Dernière activité : ${esc(last(p))}</small></span><span style="text-align:right"><b>${plays(p)}</b> défis<br><small>${trains(p)} entraînements</small></span></div>`).join('')}
     <p style="margin-top:10px">Dernière ouverture : tablette Léa ${esc(lastOpen('tab:Léa'))} · tablette Yaël &amp; Anaïs ${esc(lastOpen('tab:Yaël+Anaïs'))}</p></div>
@@ -887,6 +889,8 @@ function renderAdmin(d){
   confirm2($('aR1'),'Sûr ? Appuie encore pour tout remettre à zéro',()=>rpc('duel_admin_reset',{p_code:adminCode,p_what:'scores'}));
   confirm2($('aR2'),'Sûr ? Scores ET statistiques effacés',()=>rpc('duel_admin_reset',{p_code:adminCode,p_what:'tout'}));
   $('aOut').onclick=()=>{adminCode=null;LS.del('adminCode');home()};
+  B.querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>{fromAdmin=true;openGame(tab?tab[0]:'Léa',b.dataset.train)}));
+  const tb=$('aTab');tb.onclick=()=>{if(tb.dataset.s!=='1'){tb.dataset.s='1';tb.textContent='Sûr ? Appuie encore';setTimeout(()=>{if(tb.isConnected){tb.dataset.s='';tb.textContent='Changer de tablette'}},3000);return}LS.del('tab');tab=null;me=null;go('who')};
 }
 $('aClose').addEventListener('click',()=>home());
 $('logo').addEventListener('click',openAdmin);
@@ -897,9 +901,7 @@ function logOpen(){if(!tab)return;const t=LS.get('lastOpenLog',0);if(Date.now()-
 
 /* =================== navigation =================== */
 document.querySelectorAll('#who button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.t.split('|');me=tab[0];LS.set('tab',tab);home()}));
-const SWAP='Changer de tablette';
-$('swap').addEventListener('click',()=>{const b=$('swap');if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Sûr ? Appuie encore';setTimeout(()=>{b.dataset.s='';b.textContent=SWAP},3000);return}LS.del('tab');tab=null;me=null;b.dataset.s='';b.textContent=SWAP;go('who')});
-$('eBack').addEventListener('click',home);
+$('eBack').addEventListener('click',()=>{if(fromAdmin){fromAdmin=false;openAdmin()}else home()});
 async function home(){if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}}cur=null;go('home');renderHome();logOpen();await flush();await pull();renderHome()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').classList.contains('hide'))home()});
 addEventListener('online',()=>{flush()});
