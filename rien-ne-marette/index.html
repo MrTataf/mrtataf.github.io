@@ -99,6 +99,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .plays{display:grid;gap:10px;margin-top:6px}
 .win{font-family:"Lilita One",sans-serif;font-size:24px;color:var(--red)}
 .pun.lea{background:#ff7a59;transform:rotate(2deg)}
+.pun.yael{background:#4cc3ff;color:#0b2033;transform:rotate(-1deg)}
 .legend{text-align:center;margin:12px 0 0}
 .legend small{display:block;font-family:Nunito,sans-serif;font-weight:800;font-size:13px;opacity:.9}
 .legend span{display:inline-block;background:#ff7a59;color:#fff;font-family:"Lilita One",sans-serif;font-size:20px;border-radius:14px;padding:6px 16px;transform:rotate(-1.5deg)}
@@ -382,6 +383,8 @@ function ranked(day,g){const b=GAMES[g].better==='high'?-1:1;return PLAYERS.map(
 function winnerOf(day,g){const rs=ranked(day,g);if(rs.length<2)return null;const[a,b]=rs;if(a.strokes===b.strokes&&(a.ms==null||a.ms===b.ms))return 'égalité';return a.player}
 const dur=ms=>{const s=Math.round(ms/1000),m=Math.floor(s/60);return m?`${m} min ${String(s%60).padStart(2,'0')}`:`${s} s`};
 function tieNote(day,g){const rs=ranked(day,g);if(rs.length<2||rs[0].strokes!==rs[1].strokes||rs[0].ms==null||rs[1].ms==null||rs[0].ms===rs[1].ms)return '';return 'À égalité, le plus rapide gagne : '+rs.filter(r=>r.strokes===rs[0].strokes).map(r=>`${r.player} ${dur(r.ms)}`).join(', ')+'.'}
+function bigWin(day,g){const rs=ranked(day,g);if(rs.length<2)return false;const a=rs[0].strokes,b=rs[1].strokes;
+  return GAMES[g].better==='high'?(a>=b*1.3&&a-b>=2):(b>=a*1.3&&b>a)}
 const closed=(d,m,today)=>d<today||PLAYERS.every(p=>m[d][p]);
 
 function renderHome(){
@@ -408,7 +411,9 @@ function renderHome(){
     /* clin d'œil : Anaïs devant Yaël */
     {const rk=ranked(t,g).map(r=>r.player),before=p=>t[p]&&t['Yaël']&&rk.indexOf(p)<rk.indexOf('Yaël');
      if(before('Anaïs'))h+=`<p class="pun">Yaël s'est fait Anaïs-thésier</p>`;
-     if(before('Léa'))h+=`<p class="pun lea">Yaël s'est fait Léa-miner !</p>`}
+     if(before('Léa'))h+=`<p class="pun lea">Yaël s'est fait Léa-miner !</p>`;
+     if(t['Anaïs']&&t['Yaël']&&rk.indexOf('Yaël')<rk.indexOf('Anaïs'))h+=`<p class="pun yael">Anaïs s'est fait Yaël-iminer !</p>`;
+     if(x==='Yaël'&&bigWin(t,g))h+=`<p class="pun yael">Yaël-émentaire, mon cher Watson</p>`}
     if(wait.length)h+=`<p>En attente de ${esc(list(wait))}.</p>`;
     h+=`<p style="font-size:14px;color:#5b6b7f">Demain, un autre jeu !</p>`;
   }
@@ -483,7 +488,7 @@ async function endRun(score,detail,ms){
   if(!mate.length&&x){const tn=tieNote(t,g);if(tn)msg+=' '+tn}
   if(online===false)msg+=' (Score gardé, il sera envoyé dès qu\'il y a internet.)';
   $('eRes').textContent=msg;
-  if(x===me&&!mate.length&&!cur?.train)cheer();if(x===me&&!mate.length)$('eTitle').innerHTML=(me==='Léa'&&['cibles','calcul','couleurs','intrus','sprint'].includes(g))?'Léa-ccélération&nbsp;!':'Yeah !<br>Rien ne Marette&nbsp;!';
+  if(x===me&&!mate.length&&!cur?.train)cheer();if(x===me&&!mate.length)$('eTitle').innerHTML=(me==='Yaël'&&bigWin(t,g))?'Yaël-émentaire,<br>mon cher Watson':(me==='Léa'&&['cibles','calcul','couleurs','intrus','sprint'].includes(g))?'Léa-ccélération&nbsp;!':'Yeah !<br>Rien ne Marette&nbsp;!';
 }
 
 /* =================== 1. MINI-GOLF =================== */
