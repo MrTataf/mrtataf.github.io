@@ -191,7 +191,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.63</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.64</span></div>
   </div>
 </div>
 
@@ -368,10 +368,15 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 @keyframes sheetUp{from{opacity:0;transform:scale(.88)}}
 .tsheet .ghost{width:100%;margin-top:8px}
 .tsi{font-size:64px;line-height:1.1}.tsheet h2{font-size:32px;margin:2px 0 0}.tsheet .pk{display:block;margin-bottom:16px}
-.tmults{display:grid;gap:8px;margin-bottom:18px}
+.tmults{display:grid;gap:8px;margin-bottom:12px}
 .tmult{background:#0b1c2c;color:#fff;border:3px solid transparent;border-radius:16px;min-height:74px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .tmult.on{border-color:var(--yel);background:#14304a}.tmult b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:18px}.tmult small{color:var(--yel);font-weight:800;font-size:12px;white-space:nowrap}
 .tsheet .btn{width:100%}
+.tboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tb{position:relative;background:#0b1c2c;border:2px solid transparent;border-radius:16px;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tb.me{border-color:#ffffff33;background:#14304a}.tb b{font-size:13px;font-weight:800;color:#fff}.tb small{color:var(--yel);font-weight:800;font-size:12px;white-space:nowrap}
+.tb i{position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-8deg);font-style:normal;font-size:20px}.tb.lock .av{filter:grayscale(1);opacity:.45}.tb.lock b{color:var(--mut)}
+.tbhint{display:block;color:var(--mut);font-weight:700;font-size:12px;margin:-4px 0 12px}
 .tchart{background:#0b1c2c;border-radius:16px;padding:10px 10px 8px;margin-bottom:14px}
 .tch{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--mut);padding:0 4px 2px}
 .tchart svg{display:block;width:100%;height:auto;overflow:visible}.tcpt{cursor:pointer}.tcpt.sel circle:last-child{r:6;fill:#fff}
@@ -648,14 +653,14 @@ let me=tab?tab[0]:null;
 const others=()=>PLAYERS.filter(p=>p!==me);
 const runKey=p=>'run:'+p;
 
-let rows=LS.get('rows',[]),online=null,archRec=LS.get('archRec',{}),trainRec=LS.get('trainRec',{}),trainLog=LS.get('trainLog',{}),trainCtx=null;
+let rows=LS.get('rows',[]),online=null,archRec=LS.get('archRec',{}),trainRec=LS.get('trainRec',{}),trainLog=LS.get('trainLog',{}),trainOth=LS.get('trainOth',{}),trainCtx=null;
 const hdr={apikey:SB_KEY,'Content-Type':'application/json'};
 function addLocal(rec){if(!rows.some(r=>r.day===rec.day&&r.player===rec.player)){rows.unshift(rec);LS.set('rows',rows)}}
 async function pull(){
   try{const r=await fetch(`${SB_URL}/rest/v1/${TABLE}?select=day,player,game,strokes,holes,ms,tries&order=day.desc&limit=2000`,{headers:hdr});if(!r.ok)throw 0;rows=await r.json();online=true}catch(e){online=false}
   if(OFF)for(const rec of LS.get('simRows',[]))addLocal(rec);
   try{const r=await fetch(`${SB_URL}/rest/v1/duel_arch?select=player,best`,{headers:hdr});if(r.ok){archRec={};for(const x of await r.json())archRec[x.player]=x.best;LS.set('archRec',archRec)}}catch(e){}
-  if(tab&&!VISIT){try{const r=await fetch(`${SB_URL}/rest/v1/duel_train?select=player,game,mult,best&player=in.(${tab.map(encodeURIComponent).join(',')})`,{headers:hdr});if(r.ok){const t={};for(const x of await r.json())(t[x.player]=t[x.player]||{})[x.game+'|'+x.mult]=x.best;if(!isAdminDevice()){trainRec=t;LS.set('trainRec',trainRec)}}
+  if(tab&&!VISIT){try{const r=await fetch(`${SB_URL}/rest/v1/duel_train?select=player,game,mult,best`,{headers:hdr});if(r.ok){const t={},o={};for(const x of await r.json())((tab.includes(x.player)?t:o)[x.player]=(tab.includes(x.player)?t:o)[x.player]||{})[x.game+'|'+x.mult]=x.best;trainOth=o;LS.set('trainOth',trainOth);if(!isAdminDevice()){trainRec=t;LS.set('trainRec',trainRec)}}
     const since=new Date(Date.now()-90*864e5).toISOString(),r2=await fetch(`${SB_URL}/rest/v1/duel_train_log?select=player,game,mult,score,at&at=gt.${since}&player=in.(${tab.map(encodeURIComponent).join(',')})&order=at.asc&limit=3000`,{headers:hdr});
     if(r2.ok&&!isAdminDevice()){const L={};for(const x of await r2.json())((L[x.player]=L[x.player]||{})[x.game+'|'+x.mult]=L[x.player][x.game+'|'+x.mult]||[]).push([x.score,Date.parse(x.at)]);trainLog=L;LS.set('trainLog',trainLog)}}catch(e){}}
   for(const rec of LS.get('pending',[]))addLocal(rec); /* seuls les scores pas encore envoyés restent en local : une remise à zéro se voit partout */
@@ -1704,7 +1709,7 @@ function renderAdmin(d){
 
   /* remise à zéro de l'appareil : on oublie la tablette, l'admin, les découvertes… (les scores du serveur ne bougent pas) */
   {const w=$('aWipe');w.onclick=()=>{if(w.dataset.s!=='1'){w.dataset.s='1';w.textContent='Sûr ? Appuie encore';setTimeout(()=>{if(w.isConnected){w.dataset.s='';w.textContent='Remettre à zéro (comme neuve)'}},3500);return}
-    const keys=['tab','rows','pending','mine','fete','vday','vmatin','podium','tourDone','nask','pushKey','snd','mus','simOff','simRows','simBackup','unlockSeen','seenMsgs','jokerq','lastOpenLog','homeDay','archSeen','archBest','trainRec','trainAll','trainLog'],pre=['try:','run:','troph:','tuto:'];
+    const keys=['tab','rows','pending','mine','fete','vday','vmatin','podium','tourDone','nask','pushKey','snd','mus','simOff','simRows','simBackup','unlockSeen','seenMsgs','jokerq','lastOpenLog','homeDay','archSeen','archBest','trainRec','trainAll','trainLog','trainOth'],pre=['try:','run:','troph:','tuto:'];
     try{const all=[];for(let i=0;i<localStorage.length;i++)all.push(localStorage.key(i));all.filter(k=>keys.includes(k)||pre.some(x=>k.startsWith(x))).forEach(k=>localStorage.removeItem(k))}catch(e){}
     location.replace(location.pathname)}}
   $('aNext').onclick=()=>simDay(OFF+1);
@@ -2059,10 +2064,14 @@ function trainChart(p,g,m){const G=GAMES[g],H=((trainLog[p]||{})[trainKey(g,m)]|
     <polyline points="${H.map((e,i)=>X(i).toFixed(1)+','+Y(e[0]).toFixed(1)).join(' ')}" fill="none" stroke="#ffd23f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
     ${H.map((e,i)=>`<g class="tcpt" data-tip="${esc(fd(e[1])+' · '+G.fmt(e[0],m))}"><circle cx="${X(i).toFixed(1)}" cy="${Y(e[0]).toFixed(1)}" r="13" fill="transparent"/><circle cx="${X(i).toFixed(1)}" cy="${Y(e[0]).toFixed(1)}" r="${i===bi||i===H.length-1?4.5:3}" fill="${i===bi?'#fff':'#ffd23f'}" stroke="#1a3650" stroke-width="2"/></g>`).join('')}</svg>
     <div class="tctip">★ ${esc(G.fmt(best,m))} · dernier : ${esc(G.fmt(v[v.length-1],m))}</div></div>`}
+/* records des trois joueurs pour ce jeu et cette difficulté : visibles seulement si le joueur a fait son défi du jour */
+function trainBoard(p,g,m){const G=GAMES[g],hi=G.better==='high',k=trainKey(g,m),open=VISIT||rows.some(r=>r.day===dayKey()&&r.player===p);
+  const rec=q=>(tab.includes(q)?trainRec[q]:trainOth[q]||{})?.[k],all=PLAYERS.map(q=>[q,rec(q)]),v=all.filter(e=>e[1]!=null).map(e=>e[1]),top=v.length?(hi?Math.max(...v):Math.min(...v)):null;
+  return `<div class="tboard">${all.map(([q,b])=>{const lock=!open&&q!==p;return `<div class="tb${q===p?' me':''}${lock?' lock':''}">${!lock&&b!=null&&b===top&&v.length>1?'<i>👑</i>':''}${av(q,40)}<b>${esc(q)}</b><small>${lock?'🔒':b!=null?esc(G.fmt(b,m)):'–'}</small></div>`}).join('')}</div>${open?'':'<small class="tbhint">Joue ton défi du jour pour voir leurs records</small>'}`}
 function openSheet(g){const G=GAMES[g],ms=FIXED.includes(g)?[1]:MULTS;trainSel={g,m:1};
   const draw=()=>{$('tsBody').innerHTML=`<div class="tsi">${GICON[g]||'🎲'}</div><h2>${esc(G.name)}</h2><small class="pk">${esc(G.kind)}</small>
     <div class="tmults" style="grid-template-columns:repeat(${ms.length},minmax(0,1fr))">${ms.map(m=>{const b=trainBest(trainP,g,m);return `<button class="tmult ${m===trainSel.m?'on':''}" data-m="${m}"><b>${m===1?'Normal':'×'+m}</b><small>${b!=null?'★ '+esc(G.fmt(b,m)):'–'}</small></button>`}).join('')}</div>
-    ${trainChart(trainP,g,trainSel.m)}<button class="btn" id="tsGo">Jouer</button><button class="ghost" id="tsNo">Annuler</button>`;
+    ${trainBoard(trainP,g,trainSel.m)}${trainChart(trainP,g,trainSel.m)}<button class="btn" id="tsGo">Jouer</button><button class="ghost" id="tsNo">Annuler</button>`;
     {const tip=$('tsBody').querySelector('.tctip');$('tsBody').querySelectorAll('.tcpt').forEach(c=>c.addEventListener('pointerdown',()=>{$('tsBody').querySelectorAll('.tcpt').forEach(o=>o.classList.remove('sel'));c.classList.add('sel');tip.textContent=c.dataset.tip}))}
     $('tsBody').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{trainSel.m=+b.dataset.m;beep(600,.04);draw()});
     $('tsNo').onclick=()=>$('tsheet').classList.add('hide');
