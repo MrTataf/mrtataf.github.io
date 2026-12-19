@@ -372,7 +372,12 @@ function rng(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Ma
 
 /* petits sons */
 let AC=null;
-function beep(f,d=.15,type='sine',v=.12){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{});const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+const SFX_VOL=3; /* volume des sons de jeu (les voix ne passent pas par ici) */
+let SFX=null;
+function beep(f,d=.15,type='sine',v=.12){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{});
+  if(!SFX){const c=AC.createDynamicsCompressor();c.threshold.value=-10;c.knee.value=6;c.ratio.value=8;c.attack.value=.002;c.release.value=.1;SFX=AC.createGain();SFX.gain.value=1;SFX.connect(c).connect(AC.destination)}
+  const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(Math.min(.9,v*SFX_VOL),t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(SFX);o.start(t);o.stop(t+d)}catch(e){}}
 
 
 /* voix « Rien ne Marette ! » : François au hasard, sinon Valentin pour Yaël, Alicia pour Léa et Anaïs */
@@ -1226,10 +1231,6 @@ async function home(){if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').classList.contains('hide'))home()});
 addEventListener('online',()=>{flush()});
 let homeDay=dayKey();setInterval(()=>{if(document.hidden||$('home').classList.contains('hide')||!tab)return;if(dayKey()!==homeDay){homeDay=dayKey();home()}else renderHome()},60000);
-/* appli installée (APK ou écran d'accueil) : on passe en plein écran au premier appui */
-{const installed=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||document.referrer.startsWith('android-app://');
- let asked=false; /* une seule demande par ouverture : Chrome affiche son message à chaque fois */
- addEventListener('pointerdown',()=>{if(asked||!installed()||document.fullscreenElement||!document.documentElement.requestFullscreen)return;asked=true;document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true)}
 try{if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 let booted=false;const skip=()=>{if(booted)return;booted=true;checkForfeits();tab?home():go('who')};
 $('splash').addEventListener('click',skip);setTimeout(skip,2400);
