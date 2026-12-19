@@ -96,6 +96,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .today p{margin:4px 0}
 .today .st{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
 .today .st div{background:#eef2f7;border-radius:14px;padding:10px 4px;font-size:14px}
+.today .st b.okb{color:#2fa84f}
 .today .st b{display:block;font-size:19px;line-height:1.15;font-family:"Lilita One",sans-serif;font-weight:400}
 .plays{display:grid;gap:10px;margin-top:6px}
 .win{font-family:"Lilita One",sans-serif;font-size:24px;color:var(--red)}
@@ -190,7 +191,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.57</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.58</span></div>
   </div>
 </div>
 
@@ -707,7 +708,7 @@ function renderHome(){
   const going=p=>{const r=LS.get(runKey(p),null);return r&&r.day===today&&r.game===g?r:null};
   let h=`<span class="kind">${esc(G.kind)}</span><h2>${esc(G.name)}</h2><p class="rule">${esc(G.win)}</p><p class="date">Défi du ${esc(dayLabel(today))}</p>`;
   if(!reveal){
-    h+=`<div class="st">`+PLAYERS.map(p=>{let s;if(tab.includes(p))s=t[p]?'✓ Fait':going(p)?'En cours':'À jouer';else s=t[p]?'✓ Fait':'Pas encore';return `<div>${av(p,34)}<b>${s}</b>${esc(p)}</div>`}).join('')+`</div>`;
+    h+=`<div class="st">`+PLAYERS.map(p=>{let s;if(tab.includes(p))s=t[p]?'✓ Fait':going(p)?'En cours':'À jouer';else s=t[p]?'✓ Fait':'Pas encore';return `<div>${av(p,34)}<b${s==='✓ Fait'?' class="okb"':''}>${s}</b>${esc(p)}</div>`}).join('')+`</div>`;
     if(PLAYERS.some(p=>t[p]))h+=`<p style="font-size:14px;color:#5b6b7f">Les scores restent cachés jusqu'à ce que ${esc(list(todo))} ${todo.length>1?'aient':'ait'} joué.</p>`;
     h+=`<div class="plays">`+todo.map(p=>{const gg=going(p);const lbl=tab.length===1?(gg?'Reprendre':'Jouer le défi du jour'):(gg?`Reprendre : ${p}`:`Jouer : ${p}`);return `<button class="btn pbtn" data-play="${esc(p)}">${tab.length>1?av(p,36):''}<span>${esc(lbl)}</span></button>`}).join('')+`</div>`;
   }else{
