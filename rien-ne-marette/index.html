@@ -189,7 +189,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.44</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.45</span></div>
   </div>
 </div>
 
@@ -1456,7 +1456,7 @@ function renderAdmin(d){
     location.replace(location.pathname)}}
   $('aNext').onclick=()=>simDay(OFF+1);
   notifStatus();$('aNotif').onclick=async()=>{const b=$('aNotif');b.disabled=true;$('aNotifSt').textContent='Demande en cours…';
-    try{if(!pushOK())throw new Error('non pris en charge');const p=await Notification.requestPermission();if(p!=='granted')throw new Error('autorisation : '+p);
+    try{if(!pushOK())throw new Error('non pris en charge');b.disabled=false;const p=await askNotif();if(p!=='granted')throw new Error(p==='default'?'pas de réponse, réessaie':'autorisation : '+p);
       if(!(await pushSub()))throw new Error('enregistrement refusé par le serveur');LS.set('pushKey',null);await notifStatus(true)}catch(e){$('aNotifSt').innerHTML=`<span class="aerr">Échec : ${esc(e.message||e)}</span>`}b.disabled=false};
   if($('aJump'))$('aJump').onclick=()=>simDay(dayNum(NEW_DAY)-dayNum(dayKey(new Date())));
   if(OFF){$('aToday').onclick=()=>simDay(0);$('aSimO').onclick=()=>{simOthers();const b=$('aSimO');b.textContent='C\'est fait !';b.disabled=true}}
@@ -1615,6 +1615,10 @@ $('profile').addEventListener('click',e=>{if(e.target===$('profile'))$('profile'
 const VAPID='BJ45KKHzFhaRks-V2iWsM7aAzAlUWlMx0tTVoz0hklFdOa__5XpFlcpimFsAVDUJBHxeWFivfJIbNxNiPzU2Nkc';
 const pushOK=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window&&location.protocol==='https:';
 function b64u(s){const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
+/* demande d'autorisation qui ne reste jamais bloquée : on surveille aussi le réglage lui-même (certaines applis installées ne répondent pas) */
+function askNotif(){return new Promise(res=>{let done=false;const fin=p=>{if(done)return;done=true;clearInterval(iv);res(p)};
+  const iv=setInterval(()=>{if(Notification.permission!=='default')fin(Notification.permission)},500);setTimeout(()=>fin(Notification.permission),45000);
+  try{const r=Notification.requestPermission(p=>fin(p));if(r&&r.then)r.then(fin,()=>fin(Notification.permission))}catch(e){fin(Notification.permission)}})}
 async function pushSub(){const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
   if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
   const save=async()=>{const j=s.toJSON();return rpc('duel_push_save',{p_players:tab,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})};
@@ -1625,7 +1629,7 @@ async function pushSub(){const reg=await navigator.serviceWorker.ready;let s=awa
 function renderNask(){const el=$('nask');
   if(VISIT||!pushOK()||!tab||Notification.permission!=='default'||LS.get('nask',0)||!rows.some(r=>tab.includes(r.player))){el.innerHTML='';return}
   el.innerHTML=`<div class="nask"><span class="bell">🔔</span><span>Un petit rappel le soir si ${tab.length>1?'vous n\'avez':'tu n\'as'} pas joué ?</span><div><button class="jbtn" id="nYes">Oui</button><button class="ghost" id="nNo">Non</button></div></div>`;
-  $('nYes').onclick=async()=>{el.innerHTML='';try{const p=await Notification.requestPermission();if(p!=='default')LS.set('nask',1);if(p==='granted')await pushSub()}catch(e){}};
+  $('nYes').onclick=async()=>{el.innerHTML='';try{const p=await askNotif();if(p!=='default')LS.set('nask',1);if(p==='granted')await pushSub()}catch(e){}};
   $('nNo').onclick=()=>{LS.set('nask',1);el.innerHTML=''}}
 /* à chaque ouverture (au plus toutes les 30 min, ou dès que la tablette change) : l'abonnement est renvoyé au serveur */
 async function pushRefresh(){if(VISIT||!pushOK()||!tab||Notification.permission!=='granted')return;const k=tab.join('+')+'|'+Math.floor(Date.now()/18e5);if(LS.get('pushKey',null)===k)return;try{if(await pushSub())LS.set('pushKey',k)}catch(e){}}
