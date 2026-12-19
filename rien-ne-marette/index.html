@@ -190,7 +190,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.52</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.53</span></div>
   </div>
 </div>
 
@@ -1561,7 +1561,7 @@ function renderAdmin(d){
     ${OFF?`<button class="ghost" id="aSimO" style="width:100%;margin-top:8px">Faire jouer les autres (scores au hasard)</button><button class="ghost" id="aToday" style="width:100%;margin-top:8px">Revenir à aujourd'hui</button>`:''}</div>
   <div class="abox"><h3>Notifications de ce téléphone</h3><p id="aNotifSt">Vérification…</p><button class="ghost" id="aNotif" style="width:100%;margin-top:8px">Activer / réparer les notifications</button></div>
   <div class="abox"><h3>Mode admin</h3><p>Tablette actuelle : <b style="color:#fff">${esc(tab?tab.join(' & '):'aucune')}</b>. Ferme l'admin pour revenir en mode joueur.</p>
-    <button class="ghost" id="aTab" style="width:100%;margin-top:8px">Changer de tablette</button><button class="ghost" id="aPush" style="width:100%;margin-top:8px">Tester le rappel du soir</button><button class="ghost" id="aTour" style="width:100%;margin-top:8px">Lancer la découverte</button><button class="ghost" id="aWipe" style="width:100%;margin-top:8px;border-color:#e2483d66;color:#ffb4a8">Remettre à zéro (comme neuve)</button></div>
+    <button class="ghost" id="aTab" style="width:100%;margin-top:8px">Changer de tablette</button><button class="ghost" id="aPush" style="width:100%;margin-top:8px">Tester le rappel du soir</button><button class="ghost" id="aTour" style="width:100%;margin-top:8px">Lancer la découverte</button><button class="ghost" id="aTrAll" style="width:100%;margin-top:8px"></button><button class="ghost" id="aWipe" style="width:100%;margin-top:8px;border-color:#e2483d66;color:#ffb4a8">Remettre à zéro (comme neuve)</button></div>
   <div class="abox"><h3>Tester tous les jeux</h3><p>Rien n'est compté ni enregistré.</p><div class="games"><div>${ORDER.map(k=>`<button data-train="${k}">${esc(GAMES[k].name)}</button>`).join('')}</div></div></div>
   <div class="abox"><h3>Journées gagnées</h3><div class="kpis">${PLAYERS.map(p=>`<div><b style="color:${COL[p]}">${w[p]}</b>${esc(p)}</div>`).join('')}</div></div>
   <div class="abox"><h3>Qui joue ?</h3>${PLAYERS.map(p=>`<div class="arow"><span style="display:flex;gap:10px;align-items:center">${av(p,40)}<span><b>${esc(p)}</b><br><small>Dernière activité : ${esc(last(p))}</small></span></span><span style="text-align:right"><b>${plays(p)}</b> défis<br><small>${trains(p)} entraînements · ${sc.filter(r=>r.player===p).reduce((a,r)=>a+Math.max(0,(r.tries||1)-1),0)} jokers</small></span></div>`).join('')}
@@ -1580,10 +1580,11 @@ function renderAdmin(d){
   B.querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>{trainCtx=null;fromAdmin=true;openGame(tab?tab[0]:'Léa',b.dataset.train)}));
   $('aPush').onclick=async()=>{const b=$('aPush');b.disabled=true;const r=await rpc('duel_admin_push_test',{p_code:adminCode});b.textContent=r.ok?`Envoyé (${r.subs} appareil${r.subs>1?'s':''} abonné${r.subs>1?'s':''})`:(r.error||'Erreur');setTimeout(()=>{if(b.isConnected){b.disabled=false;b.textContent='Tester le rappel du soir'}},4000)};
   $('aTour').onclick=()=>startTour();
+  {const b=$('aTrAll'),lab=()=>{b.textContent='Entraînement : '+(LS.get('trainAll',0)?'tout est débloqué ✓':'tout débloquer (ce téléphone)')};lab();b.onclick=()=>{LS.set('trainAll',LS.get('trainAll',0)?0:1);lab()}}
 
   /* remise à zéro de l'appareil : on oublie la tablette, l'admin, les découvertes… (les scores du serveur ne bougent pas) */
   {const w=$('aWipe');w.onclick=()=>{if(w.dataset.s!=='1'){w.dataset.s='1';w.textContent='Sûr ? Appuie encore';setTimeout(()=>{if(w.isConnected){w.dataset.s='';w.textContent='Remettre à zéro (comme neuve)'}},3500);return}
-    const keys=['tab','rows','pending','mine','fete','vday','vmatin','podium','tourDone','nask','pushKey','snd','mus','simOff','simRows','simBackup','unlockSeen','seenMsgs','jokerq','lastOpenLog','homeDay','archSeen','archBest','trainRec'],pre=['try:','run:','troph:','tuto:'];
+    const keys=['tab','rows','pending','mine','fete','vday','vmatin','podium','tourDone','nask','pushKey','snd','mus','simOff','simRows','simBackup','unlockSeen','seenMsgs','jokerq','lastOpenLog','homeDay','archSeen','archBest','trainRec','trainAll'],pre=['try:','run:','troph:','tuto:'];
     try{const all=[];for(let i=0;i<localStorage.length;i++)all.push(localStorage.key(i));all.filter(k=>keys.includes(k)||pre.some(x=>k.startsWith(x))).forEach(k=>localStorage.removeItem(k))}catch(e){}
     location.replace(location.pathname)}}
   $('aNext').onclick=()=>simDay(OFF+1);
@@ -1893,7 +1894,7 @@ const FIXED=['memoire','tour','taquin','labyrinthe','paires','nage'],MULTS=[1,3,
 let trainP=null,trainSel=null;
 const trainKey=(g,m)=>g+'|'+m;
 const trainBest=(p,g,m)=>(trainRec[p]||{})[trainKey(g,m)];
-const unlockedFor=p=>VISIT?ORDER.slice():ORDER.filter(g=>rows.some(r=>r.player===p&&(r.game||'golf')===g&&!isForfeit(r)));
+const unlockedFor=p=>VISIT||(isAdminDevice()&&LS.get('trainAll',0))?ORDER.slice():ORDER.filter(g=>rows.some(r=>r.player===p&&(r.game||'golf')===g&&!isForfeit(r)));
 function renderTrainBtn(){const el=$('trainEntry');if(!tab){el.innerHTML='';return}const n=Math.max(...tab.map(p=>unlockedFor(p).length));
   el.innerHTML=n?`<button class="trainBtn" id="trainBtn"><span class="ti">🎮</span><span><b>Entraînement</b><small>${n}/${ORDER.length} jeux débloqués</small></span><span class="chev">›</span></button>`:'';
   if(n)$('trainBtn').onclick=()=>openTrain()}
