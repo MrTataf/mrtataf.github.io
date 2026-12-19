@@ -191,7 +191,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.60</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.61</span></div>
   </div>
 </div>
 
@@ -353,11 +353,17 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #train{background:radial-gradient(circle at 50% 0,#1f4a73,#10263a 60%)}
 .tcount{min-width:52px;text-align:right;color:var(--yel);font-weight:800}
 .tgridg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tcard{background:var(--bg2);color:#fff;border-radius:20px;min-height:0;padding:14px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:0 5px 0 #0c1f30;animation:scrIn .35s both;transition:transform .14s cubic-bezier(.3,1.6,.5,1)}
-.tcard:active{transform:scale(.95)}.tci{font-size:38px;line-height:1.1}.tcard b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:17px;line-height:1.15;text-align:center}
-.tcard small{color:var(--yel);font-weight:800;font-size:13px}
-.tcard.lock{background:#0b1c2c;border:2px dashed #ffffff1f;box-shadow:none;color:#ffffff40}.tcard.lock .tci{font-size:26px;opacity:.5;margin:6px 0}
-#tsheet{position:fixed;inset:0;z-index:59;background:#0a182699;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;animation:fadeIn .2s both}
+.tcard{position:relative;overflow:hidden;background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 22%,#1a3650),#16304a 70%);color:#fff;border-radius:22px;min-height:0;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--c1) 35%,transparent);box-shadow:0 5px 0 #0c1f30;animation:scrIn .35s both;transition:transform .14s cubic-bezier(.3,1.6,.5,1)}
+.tcard:active{transform:scale(.95)}
+.tci{width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:32px;line-height:1;background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:0 4px 0 #0004,inset 0 2px 0 #fff4}
+.tcard b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:17px;line-height:1.15;text-align:center}
+.tcard small{color:var(--yel);font-weight:800;font-size:13px}.tcard small i{font-style:normal;color:#fff;background:color-mix(in srgb,var(--c1) 55%,transparent);border-radius:9px;padding:2px 9px;font-size:11px}
+.tprog{height:8px;border-radius:5px;background:#0b1c2c;overflow:hidden;margin:-4px 0 6px}.tprog i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#ffb23f,var(--yel));transition:width .6s}
+.tsec{display:flex;align-items:center;gap:9px;margin:20px 2px 10px;font-family:"Lilita One",sans-serif;font-size:19px}.tsec b{font-weight:400;flex:1;text-align:left}.tsec small{font-family:inherit;color:var(--mut);font-size:14px}
+.tdot{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 4px #ffffff14}
+.tfavs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tcard.fav{padding:12px 4px 10px}.tcard.fav .tci{width:48px;height:48px;font-size:26px;border-radius:15px}.tcard.fav b{font-size:14px}.tcard.fav small{color:var(--mut);font-size:11px}
+.tlock{margin-top:24px;background:#0b1c2c;border-radius:20px;padding:14px 12px;text-align:center}.tlocks{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:8px}
+.tlocks span{width:30px;height:30px;border-radius:10px;background:#16304a;display:grid;place-items:center;font-size:14px;opacity:.55}.tlock small{color:var(--mut);font-weight:700;font-size:13px}
 .tsheet{width:100%;max-width:440px;background:#1a3650f2;border:1px solid #ffffff1f;border-radius:28px;padding:22px 18px 18px;text-align:center;box-shadow:0 24px 60px #000a;animation:sheetUp .3s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes sheetUp{from{opacity:0;transform:scale(.88)}}
 .tsheet .ghost{width:100%;margin-top:8px}
@@ -421,7 +427,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div id="train" class="screen hide"><div class="wrap">
   <div class="ahead"><button class="ghost" id="trBack" aria-label="Retour" style="min-width:52px;padding:0">‹</button><h2 style="flex:1;text-align:center;font-size:30px;margin:0">Entraînement</h2><span class="tcount" id="trCount"></span></div>
   <div class="pvrow" id="trWhoRow" style="margin-bottom:14px"></div>
-  <div class="tgridg" id="trGrid"></div></div>
+  <div id="trGrid"></div></div>
 </div>
 <div id="tsheet" class="hide"><div class="tsheet" id="tsBody"></div></div>
 <div id="profile" class="screen hide"><div class="wrap ov"><div id="pfBody"></div><button class="btn" id="pfOk">Fermer</button></div></div>
@@ -2017,15 +2023,30 @@ function renderTrainBtn(){const el=$('trainEntry');if(!tab){el.innerHTML='';retu
   el.innerHTML=n?`<button class="trainBtn" id="trainBtn"><span class="ti">🎮</span><span><b>Entraînement</b><small>${n}/${ORDER.length} jeux débloqués</small></span><span class="chev">›</span></button>`:'';
   if(n)$('trainBtn').onclick=()=>openTrain()}
 function openTrain(){trainCtx=null;if(!tab)return;if(!tab.includes(trainP))trainP=tab[0];go('train');renderTrain()}
+/* familles de jeux : une couleur par famille, pour ranger l'écran d'entraînement */
+const TFAM=[['Adresse & réflexes','#ff9f40','#c2571a',['golf','tour','cibles','tetris','aiguille','chrono','nage']],
+  ['Concentration','#c77dff','#6a3fb8',['couleurs','fleches','cote','gros','jacques','compte']],
+  ['Mémoire','#3fd0c9','#167a86',['memoire','paires','pareil']],
+  ['Calcul & casse-tête','#5aa9ff','#2460b8',['calcul','sprint','taquin','labyrinthe']],
+  ['Observation','#6fdc7a','#2a8a4a',['intrus','combien','diff']]];
+const trainPlays=(p,g)=>MULTS.reduce((n,m)=>n+(((trainLog[p]||{})[trainKey(g,m)]||[]).length),0);
 function renderTrain(){
-  const un=unlockedFor(trainP);
+  const un=unlockedFor(trainP),tot=ORDER.length;
   $('trWhoRow').innerHTML=tab.length>1?tab.map(p=>`<button class="pvav ${p===trainP?'on':''}" data-tp="${esc(p)}">${av(p,44)}<span>${esc(p)}</span></button>`).join(''):'';
   $('trWhoRow').querySelectorAll('[data-tp]').forEach(b=>b.onclick=()=>{trainP=b.dataset.tp;renderTrain()});
-  $('trCount').textContent=`${un.length}/${ORDER.length}`;
-  const list=[...ORDER.filter(g=>un.includes(g)),...ORDER.filter(g=>!un.includes(g))];
-  $('trGrid').innerHTML=list.map((g,i)=>{const G=GAMES[g],ok=un.includes(g),b=trainBest(trainP,g,1);
-    return ok?`<button class="tcard" data-g="${g}" style="animation-delay:${Math.min(i,12)*30}ms"><span class="tci">${GICON[g]||'🎲'}</span><b>${esc(G.name)}</b><small>${b!=null?'★ '+esc(G.fmt(b,1)):'&nbsp;'}</small></button>`
-      :`<div class="tcard lock" style="animation-delay:${Math.min(i,12)*30}ms"><span class="tci">🔒</span><b>?</b><small>&nbsp;</small></div>`}).join('');
+  $('trCount').textContent=`${un.length}/${tot}`;
+  const fams=TFAM.map(f=>f.slice());{const rest=ORDER.filter(g=>!TFAM.some(f=>f[3].includes(g)));if(rest.length)fams.push(['Autres','#9fb3c8','#4a6480',rest])}
+  const col={};fams.forEach(f=>f[3].forEach(g=>col[g]=f));
+  let k=0;const card=(g,big)=>{const G=GAMES[g],b=trainBest(trainP,g,1),n=trainPlays(trainP,g),f=col[g];
+    return `<button class="tcard${big?' fav':''}" data-g="${g}" style="--c1:${f[1]};--c2:${f[2]};animation-delay:${Math.min(k++,14)*28}ms"><span class="tci">${GICON[g]||'🎲'}</span><b>${esc(G.name)}</b><small>${big?n+' parties':b!=null?'★ '+esc(G.fmt(b,1)):n?'&nbsp;':'<i>Nouveau</i>'}</small></button>`};
+  const favs=un.length>3?un.map(g=>[g,trainPlays(trainP,g)]).filter(e=>e[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,3).map(e=>e[0]):[];
+  let h=`<div class="tprog"><i style="width:${Math.round(un.length/tot*100)}%"></i></div>`;
+  if(favs.length)h+=`<div class="tsec"><span class="tdot" style="background:var(--yel)"></span><b>Tes préférés</b></div><div class="tfavs">${favs.map(g=>card(g,1)).join('')}</div>`;
+  for(const f of fams){const ok=f[3].filter(g=>un.includes(g));if(!ok.length)continue;
+    h+=`<div class="tsec"><span class="tdot" style="background:${f[1]}"></span><b>${f[0]}</b><small>${ok.length}/${f[3].length}</small></div><div class="tgridg">${ok.map(g=>card(g)).join('')}</div>`}
+  const left=tot-un.length;
+  if(left)h+=`<div class="tlock"><div class="tlocks">${'<span>🔒</span>'.repeat(left)}</div><small>Encore ${left} à débloquer avec le défi du jour</small></div>`;
+  $('trGrid').innerHTML=h;
   $('trGrid').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openSheet(b.dataset.g))}
 /* courbe de progression : une partie = un point, le haut = meilleur, sur les 3 derniers mois */
 function trainChart(p,g,m){const G=GAMES[g],H=((trainLog[p]||{})[trainKey(g,m)]||[]).slice(-40);if(H.length<2)return '';
