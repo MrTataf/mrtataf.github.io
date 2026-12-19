@@ -191,7 +191,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.59</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.60</span></div>
   </div>
 </div>
 
@@ -1738,10 +1738,13 @@ const MUSIC=(()=>{let buf=null,src=null,g=null,vol=0,paused=true,startAt=0,offse
       const my=gen;return load().then(()=>{if(paused||my!==gen)return;if(fb){fb.volume=vol;return fb.play().catch(()=>{})}if(!buf||src)return;
         src=AC.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);const o=offset%buf.duration;startAt=AC.currentTime-o;src.start(0,o)})},
     pause(){paused=true;if(fb){fb.pause();return}if(src&&buf){offset=(AC.currentTime-startAt)%buf.duration;try{src.stop()}catch(e){}src.disconnect();src=null}}}})();
-let musOn=false,musFade=0;
-function ambi(on){on=on&&SND&&MUS&&!document.hidden;songDeco(on);if(on===musOn&&!(on&&MUSIC.paused))return;musOn=on;clearInterval(musFade);
-  if(on){try{const pr=MUSIC.play();if(pr)pr.catch(()=>{})}catch(e){}musFade=setInterval(()=>{MUSIC.volume=Math.min(MUS_VOL,MUSIC.volume+.02);if(MUSIC.volume>=MUS_VOL)clearInterval(musFade)},60)}
-  else musFade=setInterval(()=>{MUSIC.volume=Math.max(0,MUSIC.volume-.04);if(MUSIC.volume<=0){clearInterval(musFade);MUSIC.pause()}},40)}
+let musOn=false,musFade=0,musLvl=-1;
+/* accueil : plein volume ; ailleurs (jeu, menus) : la musique descend en fondu à 10 % ; son coupé ou appli cachée : silence */
+function ambi(on){const ok=SND&&MUS&&!document.hidden;on=on&&ok;songDeco(on);const lvl=!ok?0:on?MUS_VOL:MUS_VOL*.1;
+  if(lvl===musLvl&&!(lvl&&MUSIC.paused))return;musLvl=lvl;musOn=on;clearInterval(musFade);
+  if(lvl){try{const pr=MUSIC.play();if(pr)pr.catch(()=>{})}catch(e){}}
+  musFade=setInterval(()=>{const v=MUSIC.volume,d=lvl-v;if(Math.abs(d)<.004){MUSIC.volume=lvl;clearInterval(musFade);if(!lvl)MUSIC.pause();return}
+    MUSIC.volume=v+d*(lvl?.09:.25)},40)}
 
 /* petit titre de la chanson en bas + neige très légère pour « Il neige sur la maison » */
 const npEl=document.createElement('div');npEl.id='nowPlaying';npEl.textContent='♪ '+SONGI.t;document.querySelector('#home .wrap').appendChild(npEl);
