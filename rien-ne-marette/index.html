@@ -189,7 +189,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.35</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.36</span></div>
   </div>
 </div>
 
@@ -1457,7 +1457,16 @@ $('sndBtn').addEventListener('click',()=>{SND=!SND;LS.set('snd',SND);setSoundUI(
 $('musBtn').addEventListener('click',()=>{MUS=!MUS;LS.set('mus',MUS);setSoundUI();ambi(!$('home').classList.contains('hide'))});
 setSoundUI();
 /* musique d'accueil : la chanson de François (fichier à part), en boucle, assez bas */
-const MUSIC=new Audio('musique.mp3'),MUS_VOL=.35;MUSIC.loop=true;MUSIC.preload='auto';MUSIC.volume=0;
+/* les chansons de l'accueil : une tirée au hasard à chaque ouverture, jouée en boucle sans blanc */
+const SONGS=['musique/1.opus'],SONG=SONGS[Math.floor(Math.random()*SONGS.length)],MUS_VOL=.35;
+const MUSIC=(()=>{let buf=null,src=null,g=null,vol=0,paused=true,startAt=0,offset=0,loading=null,fb=null;
+  const ensure=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(!g){g=AC.createGain();g.gain.value=vol;g.connect(AC.destination)}};
+  const load=()=>loading||(loading=fetch(SONG).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(b=>{buf=b}).catch(()=>{fb=new Audio('musique.mp3');fb.loop=true;fb.volume=vol}));
+  return{get volume(){return vol},set volume(v){vol=v;if(g)g.gain.setTargetAtTime(v,AC.currentTime,.02);if(fb)fb.volume=v},get paused(){return paused},
+    play(){try{ensure()}catch(e){return Promise.resolve()}paused=false;if(AC.state!=='running')AC.resume().catch(()=>{});
+      return load().then(()=>{if(paused)return;if(fb){fb.volume=vol;return fb.play().catch(()=>{})}if(!buf||src)return;
+        src=AC.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);const o=offset%buf.duration;startAt=AC.currentTime-o;src.start(0,o)})},
+    pause(){paused=true;if(fb){fb.pause();return}if(src&&buf){offset=(AC.currentTime-startAt)%buf.duration;try{src.stop()}catch(e){}src.disconnect();src=null}}}})();
 let musOn=false,musFade=0;
 function ambi(on){on=on&&SND&&MUS&&!document.hidden;if(on===musOn&&!(on&&MUSIC.paused))return;musOn=on;clearInterval(musFade);
   if(on){try{const pr=MUSIC.play();if(pr)pr.catch(()=>{})}catch(e){}musFade=setInterval(()=>{MUSIC.volume=Math.min(MUS_VOL,MUSIC.volume+.02);if(MUSIC.volume>=MUS_VOL)clearInterval(musFade)},60)}
