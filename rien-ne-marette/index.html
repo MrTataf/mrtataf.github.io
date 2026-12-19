@@ -1226,9 +1226,10 @@ async function home(){if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').classList.contains('hide'))home()});
 addEventListener('online',()=>{flush()});
 let homeDay=dayKey();setInterval(()=>{if(document.hidden||$('home').classList.contains('hide')||!tab)return;if(dayKey()!==homeDay){homeDay=dayKey();home()}else renderHome()},60000);
-/* appli installée (APK ou écran d'accueil) : on passe en plein écran au premier appui, et on y revient si on en sort */
+/* appli installée (APK ou écran d'accueil) : on passe en plein écran au premier appui */
 {const installed=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||document.referrer.startsWith('android-app://');
- addEventListener('pointerdown',()=>{if(!installed()||document.fullscreenElement||!document.documentElement.requestFullscreen)return;document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true)}
+ let asked=false; /* une seule demande par ouverture : Chrome affiche son message à chaque fois */
+ addEventListener('pointerdown',()=>{if(asked||!installed()||document.fullscreenElement||!document.documentElement.requestFullscreen)return;asked=true;document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true)}
 try{if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 let booted=false;const skip=()=>{if(booted)return;booted=true;checkForfeits();tab?home():go('who')};
 $('splash').addEventListener('click',skip);setTimeout(skip,2400);
