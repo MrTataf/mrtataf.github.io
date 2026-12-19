@@ -18,7 +18,7 @@
 <style>
 :root{color-scheme:dark;--bg:#10263a;--bg2:#1a3650;--ink:#f3f6fa;--mut:#9fb3c8;--yel:#ffd23f;--red:#e2483d;--lea:#ff7a59;--yael:#4cc3ff;--ana:#b98cff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
+html,body{height:100%;overscroll-behavior:none}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
 h1,h2,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400}
 input{-webkit-user-select:text;user-select:text}
@@ -163,6 +163,8 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .hud{height:76px;flex:none}
 .hud .big{font-size:clamp(16px,5.2vw,22px);font-variant-numeric:tabular-nums}
 .hud small{overflow:hidden;text-overflow:ellipsis}
+.quitbar{flex:none;height:46px;display:flex;justify-content:center;align-items:center}
+.quitbar button{min-height:34px;height:34px;padding:0 16px;font-size:13px;border-width:1px}
 #stage{flex:1;position:relative;touch-action:none;overflow:hidden}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tip{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 4px #0008;pointer-events:none;font-size:15px;transition:opacity .5s;padding:0 12px}
@@ -182,7 +184,8 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div id="game" class="screen hide">
   <div class="hud" id="hud"></div>
   <div id="stage"></div>
-  <div id="intro" class="hide"><div><div class="kind" id="iKind"></div><h2 id="iName"></h2><p id="iRule"></p><p id="iWin" style="font-size:15px"></p><button class="btn" id="iGo">C'est parti</button></div></div>
+  <div class="quitbar"><button class="ghost hide" id="quit">Abandonner</button></div>
+  <div id="intro" class="hide"><div><div class="kind" id="iKind"></div><h2 id="iName"></h2><p id="iRule"></p><p id="iWin" style="font-size:15px"></p><p id="iWarn" style="font-size:14px;color:#ff8a7a;font-weight:800"></p><button class="btn" id="iGo">C'est parti</button></div></div>
   <div id="count" class="hide"></div>
 </div>
 
@@ -424,6 +427,18 @@ async function pull(){
 async function push(rec){try{const r=await fetch(`${SB_URL}/rest/v1/${TABLE}`,{method:'POST',headers:{...hdr,Prefer:'return=minimal'},body:JSON.stringify(rec)});return r.ok||r.status===409}catch(e){return false}}
 async function flush(){const q=LS.get('pending',[]);if(!q.length)return;const left=[],limit=dayKey(new Date(Date.now()-2*864e5));for(const rec of q)if(!(await push(rec))&&rec.day>=limit)left.push(rec);LS.set('pending',left)}
 
+/* =================== abandon =================== */
+/* quitter ou fermer l'appli en pleine partie = perdu : on enregistre le pire score possible, marqué holes:[-1] */
+const isForfeit=r=>!!r&&Array.isArray(r.holes)&&r.holes[0]===-1;
+const showScore=(r,G)=>isForfeit(r)?'Abandon':G.fmt(r.strokes);
+function forfeit(p,day,g){
+  LS.del('try:'+p);LS.del(runKey(p));
+  if(!GAMES[g]||rows.some(r=>r.day===day&&r.player===p))return null;
+  const rec={day,player:p,game:g,strokes:GAMES[g].better==='high'?0:9999999,holes:[-1],ms:null};
+  addLocal(rec);const q=LS.get('pending',[]);q.push(rec);LS.set('pending',q);return rec;
+}
+/* à l'ouverture de l'appli : une partie commencée et jamais finie compte comme un abandon */
+function checkForfeits(){if(!tab)return;for(const p of tab){const tr=LS.get('try:'+p,null);if(tr&&tr.day&&tr.game)forfeit(p,tr.day,tr.game)}}
 /* =================== classement =================== */
 /* on ne garde que les scores du bon jeu pour chaque jour (évite de mélanger d'anciens scores) */
 function byDay(){const m={};for(const r of rows){if((r.game||'golf')!==gameOf(r.day))continue;(m[r.day]=m[r.day]||{})[r.player]=r}return m}
@@ -431,7 +446,7 @@ function ranked(day,g){const b=GAMES[g].better==='high'?-1:1;return PLAYERS.map(
 function winnerOf(day,g){const rs=ranked(day,g);if(rs.length<2)return null;const[a,b]=rs;if(a.strokes===b.strokes&&(a.ms==null||a.ms===b.ms))return 'égalité';return a.player}
 const dur=ms=>{const s=Math.round(ms/1000),m=Math.floor(s/60);return m?`${m} min ${String(s%60).padStart(2,'0')}`:`${s} s`};
 function tieNote(day,g){const rs=ranked(day,g);if(rs.length<2||rs[0].strokes!==rs[1].strokes||rs[0].ms==null||rs[1].ms==null||rs[0].ms===rs[1].ms)return '';return 'À égalité, le plus rapide gagne : '+rs.filter(r=>r.strokes===rs[0].strokes).map(r=>`${r.player} ${dur(r.ms)}`).join(', ')+'.'}
-function bigWin(day,g){const rs=ranked(day,g);if(rs.length<2)return false;const a=rs[0].strokes,b=rs[1].strokes;
+function bigWin(day,g){const rs=ranked(day,g);if(rs.length<2||isForfeit(rs[0])||isForfeit(rs[1]))return false;const a=rs[0].strokes,b=rs[1].strokes;
   return GAMES[g].better==='high'?(a>=b*1.3&&a-b>=2):(b>=a*1.3&&b>a)}
 const closed=(d,m,today)=>d<today||PLAYERS.every(p=>m[d][p]);
 
@@ -456,16 +471,16 @@ function renderHome(){
     if(PLAYERS.some(p=>t[p]))h+=`<p style="font-size:14px;color:#5b6b7f">Les scores restent cachés jusqu'à ce que ${esc(list(todo))} ${todo.length>1?'aient':'ait'} joué.</p>`;
     h+=`<div class="plays">`+todo.map(p=>{const gg=going(p);const lbl=tab.length===1?(gg?'Reprendre':'Jouer le défi du jour'):(gg?`Reprendre : ${p}`:`Jouer : ${p}`);return `<button class="btn pbtn" data-play="${esc(p)}">${tab.length>1?av(p,36):''}<span>${esc(lbl)}</span></button>`}).join('')+`</div>`;
   }else{
-    h+=`<div class="st">`+PLAYERS.map(p=>`<div>${av(p,34)}<b>${t[p]?esc(G.fmt(t[p].strokes)):'…'}</b>${esc(p)}</div>`).join('')+`</div>`;
+    h+=`<div class="st">`+PLAYERS.map(p=>`<div>${av(p,34)}<b>${t[p]?esc(showScore(t[p],G)):'…'}</b>${esc(p)}</div>`).join('')+`</div>`;
     const x=winnerOf(t,g),wait=PLAYERS.filter(p=>!t[p]);
     if(x==='égalité')h+=`<p class="win">Égalité parfaite${wait.length?' pour l\'instant':''} !</p>`;
     else if(x)h+=`<p class="win">${esc(x)} ${wait.length?'est en tête':'gagne la journée'}</p>`;
     const tn=tieNote(t,g);if(tn)h+=`<p style="font-size:14px">${esc(tn)}</p>`;
     /* clin d'œil : Anaïs devant Yaël */
-    {const rk=ranked(t,g).map(r=>r.player),before=p=>t[p]&&t['Yaël']&&rk.indexOf(p)<rk.indexOf('Yaël');
+    {const rk=ranked(t,g).map(r=>r.player),before=p=>t[p]&&!isForfeit(t[p])&&t['Yaël']&&rk.indexOf(p)<rk.indexOf('Yaël');
      if(before('Anaïs'))h+=`<p class="pun">Yaël s'est fait Anaïs-thésier</p>`;
      if(before('Léa'))h+=`<p class="pun lea">Yaël s'est fait Léa-miner !</p>`;
-     if(t['Anaïs']&&t['Yaël']&&rk.indexOf('Yaël')<rk.indexOf('Anaïs'))h+=`<p class="pun yael">Anaïs s'est fait Yaël-iminer !</p>`;
+     if(t['Anaïs']&&t['Yaël']&&!isForfeit(t['Yaël'])&&rk.indexOf('Yaël')<rk.indexOf('Anaïs'))h+=`<p class="pun yael">Anaïs s'est fait Yaël-iminer !</p>`;
      if(x==='Yaël'&&bigWin(t,g))h+=`<p class="pun yael">Yaël-émentaire, mon cher Watson</p>`}
     if(wait.length)h+=`<p>En attente de ${esc(list(wait))}.</p>`;
     h+=`<p class="next">Prochain défi dans <b>${untilNext()}</b></p>`;
@@ -475,7 +490,7 @@ function renderHome(){
   $('today').querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>openGame(b.dataset.play)));
   $('net').textContent=online===false?'Pas de connexion : les scores se mettront à jour plus tard.':'';
   const past=Object.keys(m).filter(d=>closed(d,m,today)).sort().reverse().slice(0,14);
-  $('hist').innerHTML=past.length?`<h3>Les derniers jours</h3><div class="r head"><span>Jour</span>${PLAYERS.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`+past.map(d=>{const gd=gameOf(d),x=winnerOf(m[d],gd),F=GAMES[gd].fmt;return `<div class="r"><span>${esc(shortDay(d))}<small>${esc(GAMES[gd].name)}</small></span>${PLAYERS.map(p=>`<span class="${x===p?'w':''}">${m[d][p]?esc(F(m[d][p].strokes).replace(/ (coups?|étages?|points?)$/,'').replace(/^Niveau /,'')):'–'}</span>`).join('')}</div>`}).join(''):'';
+  $('hist').innerHTML=past.length?`<h3>Les derniers jours</h3><div class="r head"><span>Jour</span>${PLAYERS.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`+past.map(d=>{const gd=gameOf(d),x=winnerOf(m[d],gd),F=GAMES[gd].fmt;return `<div class="r"><span>${esc(shortDay(d))}<small>${esc(GAMES[gd].name)}</small></span>${PLAYERS.map(p=>`<span class="${x===p?'w':''}">${m[d][p]?esc((isForfeit(m[d][p])?'Abandon':F(m[d][p].strokes)).replace(/ (coups?|étages?|points?)$/,'').replace(/^Niveau /,'')):'–'}</span>`).join('')}</div>`}).join(''):'';
 }
 
 /* =================== cadre de partie =================== */
@@ -492,7 +507,7 @@ function pop(t,s,ms=1300){$('pop').innerHTML=`<div>${esc(t)}<small>${esc(s||'')}
 function openGame(p,train){
   me=p;const day=dayKey(),g=train||gameOf(day),G=GAMES[g];
   go('game');$('stage').innerHTML='';setHud([]);
-  $('iKind').textContent=train?'Entraînement · ne compte pas':G.kind+' · '+me;$('iName').textContent=G.name;$('iRule').textContent=G.rule;$('iWin').textContent=G.win;
+  $('iKind').textContent=train?'Entraînement · ne compte pas':G.kind+' · '+me;$('iName').textContent=G.name;$('iRule').textContent=G.rule;$('iWin').textContent=G.win;$('iWarn').textContent=train?'':'Attention : une seule tentative. Si tu quittes ou fermes l\'appli en cours de partie, c\'est perdu pour aujourd\'hui !';$('quit').classList.add('hide');
   $('intro').classList.remove('hide');
   $('iGo').onclick=()=>{beep(660,.05);$('intro').classList.add('hide');countdown(()=>launch(g,day,!!train),!!train)};
 }
@@ -505,6 +520,8 @@ function launch(g,day,train=false){
   if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}}
   const st=$('stage');st.innerHTML='<div id="pop"></div>';
   cur={g,day,p:me,t0:performance.now(),stop:null,train};
+  if(!train)LS.set('try:'+me,{day,game:g});
+  {const qb=$('quit');qb.dataset.s='';qb.textContent=train?'Quitter':'Abandonner';qb.classList.remove('hide')}
   const seedDay=train?'entrainement-'+Date.now():day;
   const api={
     stage:st,day:seedDay,me,key:train?'run:entrainement':runKey(me),
@@ -516,7 +533,7 @@ function launch(g,day,train=false){
   GAMES[g].start(api);
 }
 async function endRun(score,detail,ms){
-  const g=cur.g,G=GAMES[g];
+  const g=cur.g,G=GAMES[g];$('quit').classList.add('hide');if(!cur.train)LS.del('try:'+me);
   if(cur.train){
     if(!fromAdmin)logEvent('train',me,g);
     LS.del('run:entrainement');
@@ -526,7 +543,7 @@ async function endRun(score,detail,ms){
   }
   const rec={day:cur.day,player:me,game:g,strokes:score,holes:detail.slice(0,60).map(n=>Math.round(n)),ms:Math.round(ms)};
   /* record perso : on compare avec ses anciens scores sur ce jeu (avant d'ajouter le nouveau) */
-  const olds=rows.filter(r=>r.player===me&&(r.game||'golf')===g&&r.day!==rec.day).map(r=>r.strokes);
+  const olds=rows.filter(r=>r.player===me&&(r.game||'golf')===g&&r.day!==rec.day&&!isForfeit(r)).map(r=>r.strokes);
   const hi=G.better==='high',prevBest=olds.length?(hi?Math.max(...olds):Math.min(...olds)):null;
   const isRec=prevBest!=null&&(hi?score>prevBest:score<prevBest);
   LS.del(runKey(me));addLocal(rec);
@@ -543,13 +560,25 @@ async function endRun(score,detail,ms){
   else if(!x)msg=`${list(wait)} ${wait.length>1?'n\'ont':'n\'a'} pas encore joué aujourd'hui. Suspense !`;
   else if(x==='égalité')msg='Égalité pour la première place !';
   else if(x===me)msg=wait.length?`Tu es en tête ! Il manque encore ${list(wait)}.`:'Tu gagnes la journée !';
-  else msg=`${x} ${wait.length?'est en tête':'gagne la journée'} avec ${G.fmt(t[x].strokes)}.${wait.length?'':' Revanche demain !'}`;
+  else msg=`${x} ${wait.length?'est en tête':'gagne la journée'} ${isForfeit(t[x])?'':'avec '+G.fmt(t[x].strokes)}.${wait.length?'':' Revanche demain !'}`.replace(' .','.');
   if(!mate.length&&x){const tn=tieNote(t,g);if(tn)msg+=' '+tn}
   if(online===false)msg+=' (Score gardé, il sera envoyé dès qu\'il y a internet.)';
   $('eRes').innerHTML=(isRec?`<span class="rec">Nouveau record perso ! Ancien : ${esc(G.fmt(prevBest))}</span><br>`:'')+esc(msg);
   if((x===me&&!mate.length)||isRec)setTimeout(confetti,200);
   if(x===me&&!mate.length&&!cur?.train)cheer();if(x===me&&!mate.length)$('eTitle').innerHTML=(me==='Yaël'&&bigWin(t,g))?'Yaël-émentaire,<br>mon cher Watson':(me==='Léa'&&['cibles','calcul','couleurs','intrus','sprint'].includes(g))?'Léa-ccélération&nbsp;!':'Yeah !<br>Rien ne Marette&nbsp;!';
 }
+
+/* bouton Abandonner (ou Quitter en entraînement) : deux appuis pour confirmer */
+$('quit').addEventListener('click',async()=>{
+  const b=$('quit');if(!cur||cur.finished)return;
+  if(cur.train){cur.finished=true;try{cur.stop&&cur.stop()}catch(e){}LS.del('run:entrainement');b.classList.add('hide');if(fromAdmin){fromAdmin=false;openAdmin()}else home();return}
+  if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Sûr ? Ce sera perdu pour aujourd\'hui';setTimeout(()=>{if(b.dataset.s==='1'){b.dataset.s='';b.textContent='Abandonner'}},3500);return}
+  cur.finished=true;try{cur.stop&&cur.stop()}catch(e){}b.classList.add('hide');
+  const g=cur.g,G=GAMES[g];forfeit(me,cur.day,g);
+  $('eAv').innerHTML=av(me,84);$('eTitle').textContent='Abandon…';$('eScore').textContent='Perdu';$('eDet').textContent=`${G.name} · ${me}`;
+  $('eRes').textContent='Ça arrive aux meilleurs. Revanche demain !';go('end');
+  await flush();await pull();
+});
 
 /* =================== 1. MINI-GOLF =================== */
 function golf(api){
@@ -987,7 +1016,7 @@ function renderAdmin(d){
   const act=days.map(k=>({k,p:sc.filter(r=>r.day===k).length,o:opens.filter(e=>dayOf(e.at)===k).length}));
   const mx=Math.max(1,...act.map(a=>Math.max(a.p,a.o)));
   /* records par jeu */
-  const rec=ORDER.map(g=>{const G=GAMES[g],b=G.better==='high'?-1:1;return[g,PLAYERS.map(p=>{const v=sc.filter(r=>r.player===p&&r.game===g).map(r=>r.strokes);if(!v.length)return '–';return G.fmt(b>0?Math.min(...v):Math.max(...v))})]});
+  const rec=ORDER.map(g=>{const G=GAMES[g],b=G.better==='high'?-1:1;return[g,PLAYERS.map(p=>{const v=sc.filter(r=>r.player===p&&r.game===g&&!isForfeit(r)).map(r=>r.strokes);if(!v.length)return '–';return G.fmt(b>0?Math.min(...v):Math.max(...v))})]});
   B.innerHTML=`
   <div class="abox"><h3>Mode admin</h3><p>Tablette actuelle : <b style="color:#fff">${esc(tab?tab.join(' & '):'aucune')}</b>. Ferme l'admin pour revenir en mode joueur.</p>
     <button class="ghost" id="aTab" style="width:100%;margin-top:8px">Changer de tablette</button></div>
@@ -997,7 +1026,7 @@ function renderAdmin(d){
     <p style="margin-top:10px">Dernière ouverture : tablette Léa ${esc(lastOpen('tab:Léa'))} · tablette Yaël &amp; Anaïs ${esc(lastOpen('tab:Yaël+Anaïs'))}</p></div>
   <div class="abox"><h3>Les 14 derniers jours</h3><p><span style="color:var(--yel)">■</span> défis joués &nbsp; <span style="color:#4cc3ff">■</span> ouvertures de l'appli</p><div class="bars">${act.map(a=>`<div class="bar"><span>${esc(shortDay(a.k).replace(/\.$/,''))}</span><span><i style="width:${a.p/mx*100}%"></i><i class="o" style="width:${a.o/mx*100}%;margin-top:3px"></i></span><span>${a.p}/${a.o}</span></div>`).join('')}</div></div>
   <div class="abox"><h3>Records par jeu</h3><div class="scroll"><table class="ptbl"><tr><th>Jeu</th>${PLAYERS.map(p=>`<th>${esc(p)}</th>`).join('')}</tr>${rec.map(([g,v])=>`<tr><td>${esc(GAMES[g].name)}</td>${v.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div></div>
-  <div class="abox"><h3>Derniers scores (${sc.length})</h3>${sc.length?sc.slice(0,60).map(r=>`<div class="arow"><span><b>${esc(r.player)}</b> · ${esc(GAMES[r.game]?.name||r.game)} · ${esc(GAMES[r.game]?GAMES[r.game].fmt(r.strokes):r.strokes)}<br><small>Défi du ${esc(shortDay(r.day))} · joué ${esc(fdt(r.created_at))}</small></span><button data-del="${+r.id}">Supprimer</button></div>`).join(''):'<p>Aucun score pour l\'instant.</p>'}</div>
+  <div class="abox"><h3>Derniers scores (${sc.length})</h3>${sc.length?sc.slice(0,60).map(r=>`<div class="arow"><span><b>${esc(r.player)}</b> · ${esc(GAMES[r.game]?.name||r.game)} · ${esc(GAMES[r.game]?showScore(r,GAMES[r.game]):r.strokes)}<br><small>Défi du ${esc(shortDay(r.day))} · joué ${esc(fdt(r.created_at))}</small></span><button data-del="${+r.id}">Supprimer</button></div>`).join(''):'<p>Aucun score pour l\'instant.</p>'}</div>
   <div class="abox danger"><h3>Remise à zéro</h3><p>Efface pour de bon, sans retour en arrière. Les tablettes se mettent à jour à leur prochaine ouverture.</p>
     <button id="aR1">Remettre les scores à zéro</button><button id="aR2">Tout effacer (scores + statistiques)</button><div class="aerr" id="aRE"></div></div>
   <div class="abox"><p>Total d'événements enregistrés : ${+d.total_events||0}</p><button class="ghost" id="aOut" style="width:100%;margin-top:8px">Se déconnecter et oublier ce téléphone</button></div>`;
@@ -1031,7 +1060,7 @@ let homeDay=dayKey();setInterval(()=>{if(document.hidden||$('home').classList.co
 {const installed=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||document.referrer.startsWith('android-app://');
  addEventListener('pointerdown',()=>{if(!installed()||document.fullscreenElement||!document.documentElement.requestFullscreen)return;document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true)}
 try{if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
-let booted=false;const skip=()=>{if(booted)return;booted=true;tab?home():go('who')};
+let booted=false;const skip=()=>{if(booted)return;booted=true;checkForfeits();tab?home():go('who')};
 $('splash').addEventListener('click',skip);setTimeout(skip,2400);
 }
 </script>
