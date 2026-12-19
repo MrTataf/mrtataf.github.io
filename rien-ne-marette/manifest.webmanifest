@@ -9,7 +9,23 @@
   "theme_color": "#10263a",
   "lang": "fr",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
-  ]
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "id": "/rien-ne-marette/",
+  "description": "Un défi différent chaque jour entre Léa, Yaël et Anaïs. Un jeu de François.",
+  "categories": [
+    "games"
+  ],
+  "dir": "ltr"
 }

@@ -1017,6 +1017,7 @@ $('eBack').addEventListener('click',()=>{if(fromAdmin){fromAdmin=false;openAdmin
 async function home(){if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}}cur=null;go('home');renderHome();logOpen();await flush();await pull();renderHome()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').classList.contains('hide'))home()});
 addEventListener('online',()=>{flush()});
+try{if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 let booted=false;const skip=()=>{if(booted)return;booted=true;tab?home():go('who')};
 $('splash').addEventListener('click',skip);setTimeout(skip,2400);
 }
