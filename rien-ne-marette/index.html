@@ -183,7 +183,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div id="nask"></div>
     <div class="trophies" id="trophies"></div>
     <div class="hist" id="hist"></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.2</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.3</span></div>
   </div>
 </div>
 
@@ -1275,22 +1275,14 @@ function setSoundUI(){$('sndBtn').classList.toggle('muted',!SND);$('musBtn').cla
 $('sndBtn').addEventListener('click',()=>{SND=!SND;LS.set('snd',SND);setSoundUI();ambi(!$('home').classList.contains('hide'));if(SND)beep(660,.06)});
 $('musBtn').addEventListener('click',()=>{MUS=!MUS;LS.set('mus',MUS);setSoundUI();ambi(!$('home').classList.contains('hide'))});
 setSoundUI();
-let mus=null;
-const mf=n=>440*Math.pow(2,(n-69)/12);
-const CHORDS=[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,64]],ARP=[0,1,2,3,2,1,2,3];
-function musNote(st,n,t,len,v,type){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=mf(n);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(st.g);o.start(t);o.stop(t+len+.05)}
-function musTick(st){if(!AC)return;while(st.next<AC.currentTime+.5){const c=CHORDS[Math.floor(st.step/8)%4],i=st.step%8,t=st.next;
-  musNote(st,c[ARP[i]]+(i===3||i===7?12:0),t,1.6,.035,'sine');
-  if(i===0){musNote(st,c[0]-12,t,3.2,.05,'triangle');musNote(st,c[0]-24,t,3.2,.04,'sine')}
-  st.step++;st.next+=.42}}
-function ambi(on){on=on&&SND&&MUS&&!document.hidden;
-  if(on&&!mus){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume().catch(()=>{});
-      const g=AC.createGain(),lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1600;g.gain.setValueAtTime(0,AC.currentTime);g.gain.linearRampToValueAtTime(1,AC.currentTime+2.5);g.connect(lp).connect(AC.destination);
-      mus={g,next:AC.currentTime+.15,step:0};mus.iv=setInterval(()=>musTick(mus),150);musTick(mus)}catch(e){mus=null}}
-  else if(!on&&mus){const st=mus;mus=null;clearInterval(st.iv);try{st.g.gain.cancelScheduledValues(AC.currentTime);st.g.gain.setValueAtTime(st.g.gain.value,AC.currentTime);st.g.gain.linearRampToValueAtTime(0,AC.currentTime+.5)}catch(e){}setTimeout(()=>{try{st.g.disconnect()}catch(e){}},700)}}
+/* musique d'accueil : la chanson de François (fichier à part), en boucle, assez bas */
+const MUSIC=new Audio('musique.mp3'),MUS_VOL=.35;MUSIC.loop=true;MUSIC.preload='auto';MUSIC.volume=0;
+let musOn=false,musFade=0;
+function ambi(on){on=on&&SND&&MUS&&!document.hidden;if(on===musOn&&!(on&&MUSIC.paused))return;musOn=on;clearInterval(musFade);
+  if(on){try{const pr=MUSIC.play();if(pr)pr.catch(()=>{})}catch(e){}musFade=setInterval(()=>{MUSIC.volume=Math.min(MUS_VOL,MUSIC.volume+.02);if(MUSIC.volume>=MUS_VOL)clearInterval(musFade)},60)}
+  else musFade=setInterval(()=>{MUSIC.volume=Math.max(0,MUSIC.volume-.04);if(MUSIC.volume<=0){clearInterval(musFade);MUSIC.pause()}},40)}
 /* le premier toucher débloque le son (règle des navigateurs) */
-document.addEventListener('pointerdown',()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}if(!$('home').classList.contains('hide'))ambi(true)},{once:true,capture:true});
+document.addEventListener('pointerdown',()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}if(musOn&&MUSIC.paused){const pr=MUSIC.play();if(pr)pr.catch(()=>{})}},true);
 /* petite vibration sur les boutons */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&navigator.vibrate){try{navigator.vibrate(8)}catch(_){}}},true);
 
