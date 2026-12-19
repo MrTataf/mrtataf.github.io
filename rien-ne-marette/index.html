@@ -217,7 +217,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   <div class="hud" id="hud"></div>
   <div id="stage"></div>
   <div class="quitbar"><button class="ghost hide" id="quit">Abandonner</button></div>
-  <div id="intro" class="hide"><div><div class="kind" id="iKind"></div><h2 id="iName"></h2><p id="iRule"></p><p id="iWin" style="font-size:15px"></p><p id="iWarn" style="font-size:14px;color:#ff8a7a;font-weight:800"></p><button class="btn" id="iGo">C'est parti</button></div></div>
+  <div id="intro" class="hide"><div><div class="kind" id="iKind"></div><h2 id="iName"></h2><p id="iRule"></p><p id="iWin" style="font-size:15px"></p><button class="btn" id="iGo">C'est parti</button></div></div>
   <div id="count" class="hide"></div>
 </div>
 
@@ -482,7 +482,7 @@ const weekOf=k=>Math.floor((dayNum(k)+3)/7);
 function jokersLeft(p){const w=weekOf(dayKey());return Math.max(0,JOKERS-rows.filter(r=>r.player===p&&weekOf(r.day)===w).reduce((a,r)=>a+Math.max(0,(r.tries||1)-1),0))}
 const hearts=n=>Array.from({length:JOKERS},(_,i)=>`<i class="hrt ${i<n?'on':''}"></i>`).join('');
 async function useJoker(p,btn){
-  if(btn.dataset.s!=='1'){btn.dataset.s='1';btn.querySelector('span').textContent=`Sûr ? Il te restera ${plural(jokersLeft(p)-1,'joker')}`;setTimeout(()=>{if(btn.isConnected){btn.dataset.s='';renderHome()}},3500);return}
+  if(btn.dataset.s!=='1'){btn.dataset.s='1';btn.querySelector('span').textContent='Sûr ?';setTimeout(()=>{if(btn.isConnected){btn.dataset.s='';renderHome()}},3500);return}
   btn.disabled=true;const r=await rpc('duel_joker_start',{p_player:p});
   if(!r.ok){btn.disabled=false;btn.dataset.s='';btn.querySelector('span').textContent=r.error||'Erreur';return}
   const row=rows.find(x=>x.player===p&&x.day===dayKey());if(row)row.tries=(row.tries||1)+1;LS.set('rows',rows);
@@ -533,7 +533,7 @@ function renderHome(){
      if(t['Anaïs']&&t['Yaël']&&!isForfeit(t['Yaël'])&&rk.indexOf('Yaël')<rk.indexOf('Anaïs'))h+=`<p class="pun yael">Anaïs s'est fait Yaël-iminer !</p>`;
      if(x==='Yaël'&&bigWin(t,g))h+=`<p class="pun yael">Yaël-émentaire, mon cher Watson</p>`}
     if(wait.length)h+=`<p>En attente de ${esc(list(wait))}.</p>`;
-    {const jk=tab.filter(p=>t[p]);if(jk.length)h+=`<div class="jokers">`+jk.map(p=>{const n=jokersLeft(p),fo=isForfeit(t[p]);return `<div class="jrow">${tab.length>1?av(p,30):''}<span class="hearts" title="Jokers de la semaine">${hearts(n)}</span>${n?`<button class="jbtn" data-joker="${esc(p)}"><span>${fo?'Rattraper avec un joker':'Rejouer avec un joker'}</span></button>`:`<small>Plus de joker · retour lundi</small>`}</div>`}).join('')+`<p class="jhelp">Un joker = rejouer le défi du jour, le meilleur score compte. ${JOKERS} par semaine, rechargés chaque lundi.</p></div>`}
+    {const jk=tab.filter(p=>t[p]);if(jk.length)h+=`<div class="jokers">`+jk.map(p=>{const n=jokersLeft(p),fo=isForfeit(t[p]);return `<div class="jrow">${tab.length>1?av(p,30):''}<span class="hearts" title="Jokers de la semaine">${hearts(n)}</span>${n?`<button class="jbtn" data-joker="${esc(p)}"><span>${fo?'Rattraper avec un joker':'Rejouer avec un joker'}</span></button>`:''}</div>`}).join('')+`</div>`}
     h+=`<p class="next">Prochain défi dans <b>${untilNext()}</b></p>`;
   }
   $('today').innerHTML=h;
@@ -595,7 +595,7 @@ function checkTrophies(){
   showNextTrophy();
 }
 function renderTrophies(){
-  $('trophies').innerHTML=`<h3>Trophées</h3>`+tab.map(p=>{const got=earned(p);return `<div class="tshelf"><div class="tname">${av(p,30)}<b>${esc(p)}</b><span>${got.size}/${TROPHIES.length}</span></div><div class="tgrid">${TROPHIES.map(t=>`<button class="tb ${got.has(t.id)?'on':''}" data-t="${t.id}" aria-label="${esc(t.name)}"><span>${got.has(t.id)?t.ic:'?'}</span></button>`).join('')}</div></div>`}).join('')+`<p class="thint" id="thint">Touche un trophée pour voir comment le gagner.</p>`;
+  $('trophies').innerHTML=`<h3>Trophées</h3>`+tab.map(p=>{const got=earned(p);return `<div class="tshelf"><div class="tname">${av(p,30)}<b>${esc(p)}</b><span>${got.size}/${TROPHIES.length}</span></div><div class="tgrid">${TROPHIES.map(t=>`<button class="tb ${got.has(t.id)?'on':''}" data-t="${t.id}" aria-label="${esc(t.name)}"><span>${got.has(t.id)?t.ic:'?'}</span></button>`).join('')}</div></div>`}).join('')+`<p class="thint" id="thint"></p>`;
   $('trophies').querySelectorAll('.tb').forEach(b=>b.addEventListener('click',()=>{const t=TROPHIES.find(x=>x.id===b.dataset.t);$('thint').innerHTML=`<b>${esc(t.name)}</b> : ${esc(t.desc)}${b.classList.contains('on')?' · débloqué !':''}`}));
 }
 
@@ -657,7 +657,7 @@ function pop(t,s,ms=1300){$('pop').innerHTML=`<div>${esc(t)}<small>${esc(s||'')}
 function openGame(p,train,joker){
   me=p;const day=dayKey(),g=train||gameOf(day),G=GAMES[g];
   go('game');$('stage').innerHTML='';setHud([]);
-  $('iKind').textContent=train?'Entraînement · ne compte pas':joker?'Joker · '+me:G.kind+' · '+me;$('iName').textContent=G.name;$('iRule').textContent=G.rule;$('iWin').textContent=G.win;$('iWarn').textContent=train?'':joker?'Partie joker : si tu fais mieux, ton nouveau score remplace l\'ancien. Si tu quittes, ton ancien score reste.':'Attention : une seule tentative. Si tu quittes ou fermes l\'appli en cours de partie, c\'est perdu pour aujourd\'hui !';$('quit').classList.add('hide');
+  $('iKind').textContent=train?'Entraînement · ne compte pas':joker?'Joker · '+me:G.kind+' · '+me;$('iName').textContent=G.name;$('iRule').textContent=G.rule;$('iWin').textContent=G.win;$('quit').classList.add('hide');
   $('intro').classList.remove('hide');
   $('iGo').onclick=()=>{beep(660,.05);$('intro').classList.add('hide');countdown(()=>launch(g,day,!!train,!!joker),!!train)};
 }
@@ -740,9 +740,9 @@ async function endRun(score,detail,ms){
 $('quit').addEventListener('click',async()=>{
   const b=$('quit');if(!cur||cur.finished)return;
   if(cur.train){cur.finished=true;try{cur.stop&&cur.stop()}catch(e){}LS.del('run:entrainement');b.classList.add('hide');if(fromAdmin){fromAdmin=false;openAdmin()}else home();return}
-  if(cur.joker){if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Sûr ? Ton ancien score restera';setTimeout(()=>{if(b.dataset.s==='1'){b.dataset.s='';b.textContent='Quitter'}},3500);return}
+  if(cur.joker){if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Sûr ?';setTimeout(()=>{if(b.dataset.s==='1'){b.dataset.s='';b.textContent='Quitter'}},3500);return}
     cur.finished=true;try{cur.stop&&cur.stop()}catch(e){}b.classList.add('hide');LS.del('try:'+me);LS.del(runKey(me));await rpc('duel_joker_cancel',{p_player:me});home();return}
-  if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Sûr ? Ce sera perdu pour aujourd\'hui';setTimeout(()=>{if(b.dataset.s==='1'){b.dataset.s='';b.textContent='Abandonner'}},3500);return}
+  if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Sûr ?';setTimeout(()=>{if(b.dataset.s==='1'){b.dataset.s='';b.textContent='Abandonner'}},3500);return}
   cur.finished=true;try{cur.stop&&cur.stop()}catch(e){}b.classList.add('hide');
   const g=cur.g,G=GAMES[g];forfeit(me,cur.day,g);
   $('eAv').innerHTML=av(me,84);$('eTitle').textContent='Abandon…';$('eScore').textContent='Perdu';$('eDet').textContent=`${G.name} · ${me}`;
