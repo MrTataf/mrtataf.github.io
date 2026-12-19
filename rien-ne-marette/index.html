@@ -365,7 +365,7 @@ function confetti(n=140){
   beep(523,.12);setTimeout(()=>beep(659,.12),110);setTimeout(()=>beep(784,.12),220);setTimeout(()=>beep(1046,.25),330);
 }
 /* le mot du jour (un jeu de mots Marette, change chaque jour) */
-const MOTS=["Mar'êtes-vous prêts ?","Rien ne Marette, même pas la pluie bretonne.","Marettez de tricher, on vous voit !","Oh, Marette ton char !","Qui Marette gagne.","Tu Marettes déjà ? Il reste des points à prendre !","Marette-moi si tu peux.","Petit à petit, le Marette fait son nid.","Jamais deux sans trois Marette.","Aux grands Marette les grands remèdes.","Après la pluie, le Marette.","Marette sur image : souriez !","Il n'y a pas de Marette sans fumée.","Tout vient à point à qui sait Marette.","Un Marette averti en vaut deux.","Marette les frais… ou pas !","L'important, c'est de participer. Et de gagner. Surtout de gagner.","Qui va à la chasse perd sa Marette."];
+const MOTS=["Mar'êtes-vous prêts ?","Rien ne Marette, même pas la pluie bretonne.","Marettez de tricher, on vous voit !","Oh, Marette ton char !","Marette-moi si tu peux.","Petit à petit, le Marette fait son nid.","Aux grands Marette les grands remèdes.","Un Marette averti en vaut deux.","L'important, c'est de participer. Et de gagner. Surtout de gagner."];
 const motDuJour=k=>MOTS[((dayNum(k)%MOTS.length)+MOTS.length)%MOTS.length];
 /* temps restant avant le défi suivant (minuit, heure de Paris) */
 function untilNext(){const p=Object.fromEntries(new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
