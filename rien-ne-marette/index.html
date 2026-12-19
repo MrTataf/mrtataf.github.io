@@ -191,7 +191,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.64</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.65</span></div>
   </div>
 </div>
 
@@ -456,6 +456,10 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .tgt{position:absolute;width:76px;height:76px;min-height:0;padding:0;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle,#fff 0 18%,var(--red) 19% 40%,#fff 41% 58%,var(--red) 59%);box-shadow:0 6px 0 #0005;animation:pop .15s ease both}
 .flash{position:absolute;left:0;right:0;top:40%;text-align:center;font-family:"Lilita One",sans-serif;font-size:30px;color:var(--red);pointer-events:none}
 .center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:14px}
+.gbx{position:relative;width:min(94vw,470px)}
+.gcup{position:absolute;left:0;top:0;min-height:0;padding:0;background:none;border-radius:14px;z-index:2;will-change:transform;filter:drop-shadow(0 8px 0 #0005);-webkit-tap-highlight-color:transparent}
+.gcup svg{display:block;width:100%;height:auto;pointer-events:none}
+.gball{position:absolute;left:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7c2,#ffd23f 45%,#d99a10);box-shadow:0 4px 0 #0005;opacity:0;z-index:1}
 .pads{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;width:min(86vw,420px,62vh);aspect-ratio:1}
 .pads button{border-radius:28px;min-height:0;opacity:.45;transition:opacity .08s,transform .08s}
 .pads button.on{opacity:1;transform:scale(1.04)}
@@ -621,23 +625,24 @@ const GAMES={
   nage:{name:'La Nage',kind:'Archives Marette',rule:'Dirige le nageur avec le doigt : attrape les étoiles, évite les canards. 30 secondes !',win:'Le plus d\'étoiles gagne.',better:'high',fmt:s=>plural(s,'étoile'),start:nage},
   diff:{name:'Les Différences',kind:'Observation',rule:'Deux images presque identiques : touche les 5 différences, sur celle du haut ou celle du bas. 2 images à la suite, une erreur coûte 3 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:diff},
   paires:{name:'Les Paires',kind:'Mémoire',rule:'Retourne les cartes deux par deux pour retrouver les 8 paires.',win:'Le moins de coups gagne.',better:'low',fmt:s=>plural(s,'coup'),start:paires},
+  gobelets:{name:'Les Gobelets',kind:'Observation',rule:'La balle se cache sous un gobelet. Suis-le des yeux pendant le mélange, puis touche le bon. À chaque tour, ça va plus vite.',win:'Celui qui va le plus loin gagne.',better:'high',fmt:s=>'Niveau '+s,start:gobelets},
 };
 const ORDER=Object.keys(GAMES);
 /* toutes les 2 semaines (à partir d'un lundi), les 14 jeux passent une fois chacun, dans un ordre surprise */
 /* le 15e jeu (Les Ricochets) arrive le lundi NEW_DAY : avant, la rotation reste exactement la même qu'avant */
 const NEW_GAME='tetris',NEW_DAY='9999-12-31',NEW6=['fleches','cote','gros','jacques','compte','pareil'],CUT='2026-12-20';
-const ORDER14=['golf','cibles','memoire','chrono','taquin','tour','calcul','sprint','intrus','aiguille','couleurs','combien','labyrinthe','paires'],ORDER20=ORDER.slice(); /* Les Briques sont un jeu comme les autres */
+const ORDER14=['golf','cibles','memoire','chrono','taquin','tour','calcul','sprint','intrus','aiguille','couleurs','combien','labyrinthe','paires'],ORDER23=ORDER.filter(g=>g!=='gobelets'),ORDER20=ORDER.slice(); /* Les Briques sont un jeu comme les autres */
 const gamesAt=k=>k>=NEW_DAY?ORDER:k>=CUT?ORDER20:ORDER14;
 /* à partir du CUT : les 20 jeux passent une fois chacun tous les 20 jours, dans un ordre surprise */
-const cyc20={};function cycle20(b){if(cyc20[b])return cyc20[b];const R=rng('cycle20|'+b),a=ORDER20.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+const cyc20={};function cycle20(b){if(cyc20[b])return cyc20[b];const R=rng('cycle20|'+b),a=(b===0?ORDER23:ORDER20).slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   const prev=b===0?gameOf('2026-12-19'):cycle20(b-1)[a.length-1];if(a[0]===prev)[a[0],a[1]]=[a[1],a[0]];
-  if(b===0){const i=a.indexOf('nage');[a[i],a[6]]=[a[6],a[i]]} /* la cassette surprise arrive dès le 26 décembre */return cyc20[b]=a}
+  if(b===0){const i=a.indexOf('nage');[a[i],a[6]]=[a[6],a[i]];a.splice(7,0,'gobelets')} /* la cassette surprise arrive dès le 26 décembre, les gobelets le 27 */return cyc20[b]=a}
 const cyc15={};function cycle15(b){if(cyc15[b])return cyc15[b];const R=rng('cycle15|'+b),a=ORDER.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   if(b===0){a.splice(a.indexOf(NEW_GAME),1);a.unshift(NEW_GAME)}else if(a[0]===cycle15(b-1)[a.length-1])[a[0],a[1]]=[a[1],a[0]];return cyc15[b]=a}
 function cycle(blk){const R=rng('cycle|'+blk),a=ORDER14.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function gameOf(k){
   if(k>=NEW_DAY){const n=dayNum(k)-dayNum(NEW_DAY),L=ORDER.length;return cycle15(Math.floor(n/L))[n%L]}
-  if(k>=CUT){const n=dayNum(k)-dayNum(CUT),L=ORDER20.length;return cycle20(Math.floor(n/L))[n%L]}
+  if(k>=CUT){const n=dayNum(k)-dayNum(CUT),L=ORDER20.length;return cycle20(Math.floor(n/L))[n%L]} /* 24 jeux par tour */
   const n=dayNum(k)+3,L=ORDER14.length,blk=Math.floor(n/L),a=cycle(blk);
   if(a[0]===cycle(blk-1)[L-1])[a[0],a[1]]=[a[1],a[0]]; /* jamais le même jeu deux jours de suite */
   return a[n%L];
@@ -1114,6 +1119,46 @@ function memoire(api){
     pos++;if(pos===level){pads.setAttribute('aria-disabled','true');if(level>=seq.length){api.done(level);return}const yeah=false;mm.textContent='Bravo !';level++;later(show,yeah?3200:700)}});
   api.onStop(()=>{alive=false;tm.forEach(clearTimeout)});
   show();
+}
+
+/* =================== LES GOBELETS =================== */
+function gobelets(api){
+  const R=api.rng('g'),MAXL=20;
+  api.stage.insertAdjacentHTML('beforeend',`<div class="center"><div class="bigmsg" id="gm"></div><div class="gbx" id="gbx"><div class="gball" id="gball"></div></div></div>`);
+  const box=api.stage.querySelector('#gbx'),ball=api.stage.querySelector('#gball'),gm=api.stage.querySelector('#gm');
+  let level=1,alive=true,tm=[],raf=0,cups=[],n=0,cw=0,where=0,open=false;
+  const later=(f,ms)=>tm.push(setTimeout(()=>alive&&f(),ms));
+  const hud=()=>api.hud([[level,'Niveau'],[level-1,'Réussis']]);
+  const W=()=>box.clientWidth,X=s=>(s+.5)*W()/n-cw/2;
+  const put=(c,x,y,sc=1)=>{c.x=x;c.el.style.transform=`translate(${x}px,${y}px) scale(${sc})`};
+  const CUP=`<svg viewBox="0 0 100 120" aria-hidden="true"><defs><linearGradient id="gcg" x1="0" x2="1"><stop offset="0" stop-color="#b3261e"/><stop offset=".35" stop-color="#ff5a4d"/><stop offset="1" stop-color="#a01d17"/></linearGradient></defs><path d="M22 6h56l16 100a8 8 0 0 1-8 8H14a8 8 0 0 1-8-8z" fill="url(#gcg)"/><rect x="18" y="2" width="64" height="12" rx="6" fill="#d8392f"/><path d="M4 100h92l1 7a8 8 0 0 1-8 8H11a8 8 0 0 1-8-8z" fill="#fff" opacity=".92"/><path d="M33 18h9l-6 78h-9z" fill="#fff" opacity=".22"/></svg>`;
+  function build(k){n=k;cups.forEach(c=>c.el.remove());cw=Math.min(W()/n*.8,118);box.style.height=cw*1.2+70+'px';
+    cups=Array.from({length:n},(_,i)=>{const el=document.createElement('button');el.className='gcup';el.style.width=cw+'px';el.innerHTML=CUP;el.setAttribute('aria-label','Gobelet '+(i+1));box.appendChild(el);const c={el,slot:i,x:0};put(c,X(i),0);
+      el.addEventListener('pointerdown',()=>pick(c));return c});
+    ball.style.width=ball.style.height=cw*.34+'px';ball.style.top=cw*1.2-cw*.34-5+'px';box.style.marginTop=cw*.75+'px'}
+  const ballAt=s=>{ball.style.transform=`translate(${(s+.5)*W()/n-cw*.17}px,0)`;ball.style.opacity=1};
+  const lift=(c,up)=>{c.el.style.transition='transform .28s cubic-bezier(.3,1.4,.5,1)';put(c,X(c.slot),up?-cw*.7:0);later(()=>c.el.style.transition='',300)};
+  function swap(a,b,ms,done){const xa=X(a.slot),xb=X(b.slot),h=cw*.32,t0=performance.now();a.el.style.zIndex=3;b.el.style.zIndex=1;
+    const step=t=>{if(!alive)return;let k=Math.min(1,(t-t0)/ms);const e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,s=Math.sin(Math.PI*k);
+      put(a,xa+(xb-xa)*e,s*h,1+s*.08);put(b,xb+(xa-xb)*e,-s*h,1-s*.08);
+      if(k<1)raf=requestAnimationFrame(step);else{[a.slot,b.slot]=[b.slot,a.slot];a.el.style.zIndex=b.el.style.zIndex=2;done()}};
+    beep(300+Math.random()*80,.04,'triangle',.03);raf=requestAnimationFrame(step)}
+  function round(){open=false;hud();const k=level<=3?3:level<=7?4:5;if(k!==n)build(k);else cups.forEach(c=>put(c,X(c.slot),0));
+    gm.textContent='Regarde bien…';where=Math.floor(R()*n);const start=cups.find(c=>c.slot===where);
+    ballAt(where);later(()=>lift(start,true),350);later(()=>lift(start,false),1250);
+    const moves=Math.min(16,3+level),ms=Math.max(170,470-level*26),list=[];
+    for(let i=0,p=where;i<moves;i++){const a=R()<.65?p:Math.floor(R()*n);let b=Math.floor(R()*(n-1));if(b>=a)b++; /* la balle bouge souvent : sinon c'est trop facile */
+      list.push([a,b]);p=p===a?b:p===b?a:p}
+    let i=0,pos=where;const next=()=>{if(i>=list.length){where=pos;open=true;gm.textContent='Où est la balle ?';return}
+      const [sa,sb]=list[i++],a=cups.find(c=>c.slot===sa),b=cups.find(c=>c.slot===sb);if(pos===sa)pos=sb;else if(pos===sb)pos=sa;swap(a,b,ms,()=>later(next,Math.max(20,ms*.12)))};
+    later(()=>{ball.style.opacity=0;gm.textContent='';next()},1650)}
+  function pick(c){if(!open)return;open=false;const good=cups.find(x=>x.slot===where);ballAt(where);lift(c,true);
+    if(c===good){gm.textContent='Bravo !';beep(880,.12);api.pop&&api.pop('+1');
+      if(level>=MAXL){later(()=>api.done(level),900);return}
+      level++;later(()=>lift(c,false),750);later(round,1150)}
+    else{gm.textContent='Raté !';beep(110,.4,'sawtooth',.08);later(()=>lift(good,true),350);later(()=>api.done(level-1),1500)}}
+  api.onStop(()=>{alive=false;tm.forEach(clearTimeout);cancelAnimationFrame(raf)});
+  build(3);round();
 }
 
 /* =================== 4. LE CHRONO PARFAIT =================== */
@@ -1980,7 +2025,7 @@ function simDay(n){
       const bk=LS.get('simBackup',{});for(const k in bk)localStorage.setItem(k,bk[k]);LS.del('simBackup');LS.del('simRows');
       LS.set('pending',LS.get('pending',[]).filter(r=>r.day<=dayKey(new Date())))}}catch(e){}
   OFF=n;LS.set('simOff',n);rows=rows.filter(r=>r.day<=dayKey(new Date()));home().then(()=>openAdmin())}
-const SIMR={golf:[3,14,0],cibles:[9000,20000,1],memoire:[4,12,0],chrono:[30,900,1],taquin:[12,60,0],tour:[6,30,0],calcul:[20000,70000,1],sprint:[6,26,0],intrus:[14000,40000,1],aiguille:[3,12,0],couleurs:[14000,40000,1],combien:[3,8,0],labyrinthe:[15000,60000,1],paires:[10,26,0],tetris:[600,9000,0],fleches:[14000,40000,1],cote:[14000,40000,1],gros:[14000,40000,1],jacques:[14000,40000,1],compte:[14000,40000,1],pareil:[16000,40000,1],nage:[5,28,0],diff:[40000,120000,1]};
+const SIMR={golf:[3,14,0],cibles:[9000,20000,1],memoire:[4,12,0],chrono:[30,900,1],taquin:[12,60,0],tour:[6,30,0],calcul:[20000,70000,1],sprint:[6,26,0],intrus:[14000,40000,1],aiguille:[3,12,0],couleurs:[14000,40000,1],combien:[3,8,0],labyrinthe:[15000,60000,1],paires:[10,26,0],tetris:[600,9000,0],fleches:[14000,40000,1],cote:[14000,40000,1],gros:[14000,40000,1],jacques:[14000,40000,1],compte:[14000,40000,1],pareil:[16000,40000,1],nage:[5,28,0],diff:[40000,120000,1],gobelets:[3,11,0]};
 function simOthers(){const d=dayKey(),g=gameOf(d),[a,b]=SIMR[g],sr=LS.get('simRows',[]);
   for(const p of PLAYERS.filter(x=>!tab.includes(x))){if(rows.some(r=>r.day===d&&r.player===p))continue;
     const rec={day:d,player:p,game:g,strokes:Math.round(a+Math.random()*(b-a)),holes:[],ms:Math.round(20000+Math.random()*60000),tries:1};sr.push(rec);addLocal(rec)}
@@ -2018,8 +2063,8 @@ function showInbox(){if(!inboxQ.length||!$('inbox').classList.contains('hide')||
   const b=$('ibOk');b.disabled=true;setTimeout(()=>{b.disabled=false},900);b.onclick=()=>{$('inbox').classList.add('hide');setTimeout(showInbox,300)}}
 
 /* =================== SECTION ENTRAÎNEMENT (jeux déjà terminés, longueurs ×1 ×3 ×5 ×10, records perso) =================== */
-const GICON={golf:'⛳',cibles:'🎯',memoire:'🧠',chrono:'⏱️',taquin:'🧩',tour:'🏗️',calcul:'➕',sprint:'⚖️',intrus:'🎨',aiguille:'🧭',couleurs:'🌈',combien:'👀',labyrinthe:'🌀',paires:'🃏',tetris:'🧱',fleches:'↔️',cote:'👈',gros:'🔍',jacques:'🗣️',compte:'🧮',pareil:'🔁',diff:'🔎',nage:'🏊'};
-const FIXED=['memoire','tour','taquin','labyrinthe','paires','nage'],MULTS=[1,3,5,10];
+const GICON={golf:'⛳',cibles:'🎯',memoire:'🧠',chrono:'⏱️',taquin:'🧩',tour:'🏗️',calcul:'➕',sprint:'⚖️',intrus:'🎨',aiguille:'🧭',couleurs:'🌈',combien:'👀',labyrinthe:'🌀',paires:'🃏',tetris:'🧱',fleches:'↔️',cote:'👈',gros:'🔍',jacques:'🗣️',compte:'🧮',pareil:'🔁',diff:'🔎',nage:'🏊',gobelets:'🥤'};
+const FIXED=['memoire','tour','taquin','labyrinthe','paires','nage','gobelets'],MULTS=[1,3,5,10];
 let trainP=null,trainSel=null;
 const trainKey=(g,m)=>g+'|'+m;
 const trainBest=(p,g,m)=>(trainRec[p]||{})[trainKey(g,m)];
@@ -2033,7 +2078,7 @@ const TFAM=[['Adresse & réflexes','#ff9f40','#c2571a',['golf','tour','cibles','
   ['Concentration','#c77dff','#6a3fb8',['couleurs','fleches','cote','gros','jacques','compte']],
   ['Mémoire','#3fd0c9','#167a86',['memoire','paires','pareil']],
   ['Calcul & casse-tête','#5aa9ff','#2460b8',['calcul','sprint','taquin','labyrinthe']],
-  ['Observation','#6fdc7a','#2a8a4a',['intrus','combien','diff']]];
+  ['Observation','#6fdc7a','#2a8a4a',['intrus','combien','diff','gobelets']]];
 const trainPlays=(p,g)=>MULTS.reduce((n,m)=>n+(((trainLog[p]||{})[trainKey(g,m)]||[]).length),0);
 function renderTrain(){
   const un=unlockedFor(trainP),tot=ORDER.length;
