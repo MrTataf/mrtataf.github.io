@@ -189,7 +189,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.37</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.38</span></div>
   </div>
 </div>
 
@@ -1458,7 +1458,7 @@ $('musBtn').addEventListener('click',()=>{MUS=!MUS;LS.set('mus',MUS);setSoundUI(
 setSoundUI();
 /* musique d'accueil : la chanson de François (fichier à part), en boucle, assez bas */
 /* les chansons de l'accueil : une tirée au hasard à chaque ouverture, jouée en boucle sans blanc */
-const SONGS=['musique/1.opus?v2'],SONG=SONGS[Math.floor(Math.random()*SONGS.length)],MUS_VOL=.35;
+const SONGS=['musique/1.opus?v2','musique/2.opus'],SONG=SONGS[Math.floor(Math.random()*SONGS.length)],MUS_VOL=.35;
 const MUSIC=(()=>{let buf=null,src=null,g=null,vol=0,paused=true,startAt=0,offset=0,loading=null,fb=null;
   const ensure=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(!g){g=AC.createGain();g.gain.value=vol;g.connect(AC.destination)}};
   const load=()=>loading||(loading=fetch(SONG).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(b=>{buf=b}).catch(()=>{fb=new Audio('musique.mp3');fb.loop=true;fb.volume=vol}));
