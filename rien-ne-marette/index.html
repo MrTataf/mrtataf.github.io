@@ -99,6 +99,29 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .today .st b{display:block;font-size:19px;line-height:1.15;font-family:"Lilita One",sans-serif;font-weight:400}
 .plays{display:grid;gap:10px;margin-top:6px}
 .win{font-family:"Lilita One",sans-serif;font-size:24px;color:var(--red)}
+.trophies{margin-top:26px}
+.trophies h3{font-size:16px;margin:0 0 8px;color:var(--mut)}
+.tshelf{background:var(--bg2);border-radius:18px;padding:12px;margin-bottom:10px}
+.tname{display:flex;align-items:center;gap:8px;margin-bottom:10px}.tname b{flex:1}.tname span{color:var(--yel);font-weight:800;font-size:14px}
+.tgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.tb{aspect-ratio:1;min-height:0;padding:0;border-radius:14px;background:#0b1c2c;color:#ffffff40;font-size:clamp(22px,7vw,32px);border:2px dashed #ffffff1f}
+.tb.on{background:radial-gradient(circle at 50% 35%,#ffd23f55,#1a3650 70%);border:2px solid #ffd23f88;color:#fff}
+.thint{color:var(--mut);font-size:14px;text-align:center;min-height:42px}
+#trophy,#podium{z-index:55;background:#0a1826f2;align-items:center;justify-content:center;text-align:center}
+.ov h2{font-size:clamp(34px,9vw,48px);line-height:1.05;margin:6px 0 10px}
+.ov p{color:var(--mut);font-size:18px;margin:0 0 24px}
+.ov .btn{min-width:240px;transition:opacity .25s}.ov .btn:disabled{opacity:.35}
+.trwho{display:inline-flex;align-items:center;gap:10px;font-weight:800;color:var(--yel)}
+.tric{font-size:120px;line-height:1.2;margin:16px 0 0;animation:tpop .9s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes tpop{0%{transform:scale(0) rotate(-30deg)}100%{transform:none}}
+.pk{color:var(--yel);font-weight:800;letter-spacing:.04em}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin:20px 0 28px;min-height:360px}
+.pcol{display:flex;flex-direction:column;align-items:center;gap:4px;position:relative;animation:rise .8s ease both}
+.pcol small{color:var(--mut);font-weight:700}
+.pblock{width:100%;border-radius:14px 14px 0 0;display:flex;align-items:flex-start;justify-content:center;margin-top:6px}
+.pblock span{font-family:"Lilita One",sans-serif;font-size:48px;color:#fff;margin-top:6px}
+.pcrown{width:56px;margin-bottom:-6px}
+@keyframes rise{from{opacity:0;transform:translateY(80px)}}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .mot{text-align:center;font-style:italic;color:var(--yel);margin:-12px 0 18px;font-size:15px}
 .hello{display:block;font-style:normal;font-family:"Lilita One",sans-serif;color:#fff;font-size:20px;margin-bottom:6px}
@@ -149,6 +172,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="gold" id="gold"></div>
     <div class="today" id="today"></div>
     <p class="net" id="net"></p>
+    <div class="trophies" id="trophies"></div>
     <div class="hist" id="hist"></div>
     <div class="foot">Un jeu de François</div>
   </div>
@@ -236,6 +260,8 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   </div>
 </div>
 
+<div id="trophy" class="screen hide"><div class="wrap ov"><div id="trWho" class="trwho"></div><div class="tric" id="trIc"></div><h2 id="trName"></h2><p id="trDesc"></p><button class="btn" id="trOk">Trop bien !</button></div></div>
+<div id="podium" class="screen hide"><div class="wrap ov"><small class="pk">La semaine dernière</small><h2 id="podTitle"></h2><div class="pod" id="podBlocks"></div><button class="btn" id="podOk">C'est reparti !</button></div></div>
 <div id="end" class="screen hide">
   <div class="wrap">
     <h2 id="eTitle">Défi terminé&nbsp;!</h2>
@@ -244,6 +270,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <p class="det" id="eDet"></p>
     <div class="res" id="eRes"></div>
     <button class="btn" id="eBack">Voir le tableau</button>
+    <div><button class="ghost" id="eShare" style="margin-top:12px;min-width:240px">Partager mon score</button></div>
   </div>
 </div>
 
@@ -488,10 +515,108 @@ function renderHome(){
   $('today').innerHTML=h;
   {const tw=reveal&&!PLAYERS.some(p=>!t[p])?winnerOf(t,g):null;if(tw&&tab.includes(tw)&&LS.get('fete',null)!==today){LS.set('fete',today);setTimeout(confetti,400)}}
   $('today').querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>openGame(b.dataset.play)));
+  renderTrophies();
   $('net').textContent=online===false?'Pas de connexion : les scores se mettront à jour plus tard.':'';
   const past=Object.keys(m).filter(d=>closed(d,m,today)).sort().reverse().slice(0,14);
   $('hist').innerHTML=past.length?`<h3>Les derniers jours</h3><div class="r head"><span>Jour</span>${PLAYERS.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`+past.map(d=>{const gd=gameOf(d),x=winnerOf(m[d],gd),F=GAMES[gd].fmt;return `<div class="r"><span>${esc(shortDay(d))}<small>${esc(GAMES[gd].name)}</small></span>${PLAYERS.map(p=>`<span class="${x===p?'w':''}">${m[d][p]?esc((isForfeit(m[d][p])?'Abandon':F(m[d][p].strokes)).replace(/ (coups?|étages?|points?)$/,'').replace(/^Niveau /,'')):'–'}</span>`).join('')}</div>`}).join(''):'';
 }
+
+/* =================== TROPHÉES =================== */
+const TROPHIES=[
+ {id:'premiere',ic:'🥇',name:'Première victoire',desc:'Gagner une journée'},
+ {id:'serie3',ic:'🔥',name:'En feu',desc:'Gagner 3 journées d\'affilée'},
+ {id:'fidele7',ic:'📅',name:'Fidèle au poste',desc:'Jouer 7 jours d\'affilée'},
+ {id:'trouenun',ic:'⛳',name:'Trou en un',desc:'Rentrer la bille en un seul coup au mini-golf'},
+ {id:'horloge',ic:'⏱️',name:'Horloge suisse',desc:'S\'arrêter à moins de 0,05 s au Chrono parfait'},
+ {id:'sansfaute',ic:'🎯',name:'Sans faute',desc:'Zéro erreur aux Couleurs, à l\'Intrus ou au Calcul'},
+ {id:'memoire',ic:'🐘',name:'Mémoire d\'éléphant',desc:'Atteindre le niveau 10 à la Mémoire'},
+ {id:'tour',ic:'🏙️',name:'Gratte-ciel',desc:'Empiler 25 étages à la Tour'},
+ {id:'tous',ic:'🧩',name:'Touche-à-tout',desc:'Jouer aux 14 jeux'},
+ {id:'or',ic:'👑',name:'Marette d\'or',desc:'Être champion d\'une semaine'},
+];
+function earned(p){
+  const mine=rows.filter(r=>r.player===p&&!isForfeit(r)),m=byDay(),today=dayKey(),got=new Set();
+  const days=Object.keys(m).filter(d=>closed(d,m,today)).sort();
+  let run=0,best=0;for(const d of days){if(winnerOf(m[d],gameOf(d))===p){run++;best=Math.max(best,run);got.add('premiere')}else run=0}
+  if(best>=3)got.add('serie3');
+  const nums=[...new Set(mine.map(r=>dayNum(r.day)))].sort((a,b)=>a-b);let c=1;for(let i=1;i<nums.length;i++){c=nums[i]===nums[i-1]+1?c+1:1;if(c>=7)got.add('fidele7')}if(nums.length&&c>=7)got.add('fidele7');
+  for(const r of mine){const h=r.holes||[],g=r.game||'golf';
+    if(g==='golf'&&h.includes(1))got.add('trouenun');
+    if(g==='chrono'&&h.some(e=>e>=0&&e<50))got.add('horloge');
+    if(['couleurs','intrus','calcul'].includes(g)&&h.length===1&&h[0]===0)got.add('sansfaute');
+    if(g==='memoire'&&r.strokes>=10)got.add('memoire');
+    if(g==='tour'&&r.strokes>=25)got.add('tour')}
+  if(new Set(mine.map(r=>r.game||'golf')).size>=ORDER.length)got.add('tous');
+  const wk={};for(const d in m){const w=Math.floor((dayNum(d)+3)/7);if(w>=Math.floor((dayNum(today)+3)/7))continue;const x=winnerOf(m[d],gameOf(d));if(PLAYERS.includes(x)){(wk[w]=wk[w]||{})[x]=(wk[w][x]||0)+1}}
+  for(const w in wk){const mx=Math.max(...Object.values(wk[w]));if(wk[w][p]===mx)got.add('or')}
+  return got;
+}
+let trophyQueue=[];
+function showNextTrophy(){
+  if(!trophyQueue.length||!$('trophy').classList.contains('hide'))return;
+  const {p,t}=trophyQueue.shift();
+  $('trIc').textContent=t.ic;$('trWho').innerHTML=`${av(p,44)}<span>${esc(p)} débloque un trophée !</span>`;$('trName').textContent=t.name;$('trDesc').textContent=t.desc;
+  $('trophy').classList.remove('hide');confetti(180);
+  const b=$('trOk');b.disabled=true;setTimeout(()=>{b.disabled=false},1200);
+}
+$('trOk').addEventListener('click',()=>{$('trophy').classList.add('hide');setTimeout(showNextTrophy,300)});
+function checkTrophies(){
+  for(const p of tab){
+    const got=earned(p),key='troph:'+p,seen=LS.get(key,null);
+    if(seen===null){LS.set(key,[...got]);continue} /* première fois : on ne fête pas l'existant */
+    const fresh=[...got].filter(id=>!seen.includes(id));
+    if(fresh.length){LS.set(key,[...new Set([...seen,...got])]);for(const id of fresh)trophyQueue.push({p,t:TROPHIES.find(t=>t.id===id)})}
+  }
+  showNextTrophy();
+}
+function renderTrophies(){
+  $('trophies').innerHTML=`<h3>Trophées</h3>`+tab.map(p=>{const got=earned(p);return `<div class="tshelf"><div class="tname">${av(p,30)}<b>${esc(p)}</b><span>${got.size}/${TROPHIES.length}</span></div><div class="tgrid">${TROPHIES.map(t=>`<button class="tb ${got.has(t.id)?'on':''}" data-t="${t.id}" aria-label="${esc(t.name)}"><span>${got.has(t.id)?t.ic:'?'}</span></button>`).join('')}</div></div>`}).join('')+`<p class="thint" id="thint">Touche un trophée pour voir comment le gagner.</p>`;
+  $('trophies').querySelectorAll('.tb').forEach(b=>b.addEventListener('click',()=>{const t=TROPHIES.find(x=>x.id===b.dataset.t);$('thint').innerHTML=`<b>${esc(t.name)}</b> : ${esc(t.desc)}${b.classList.contains('on')?' · débloqué !':''}`}));
+}
+
+/* =================== CARTE À PARTAGER =================== */
+let lastShare=null;
+function rrect(x,X,Y,W,H,R){x.beginPath();x.roundRect?x.roundRect(X,Y,W,H,R):x.rect(X,Y,W,H)}
+async function makeCard(o){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  try{await document.fonts.load('80px "Lilita One"')}catch(e){}
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1f4a73');g.addColorStop(1,'#10263a');x.fillStyle=g;x.fillRect(0,0,W,H);
+  for(let i=0;i<60;i++){x.fillStyle=['#ffd23f','#ff7a59','#4cc3ff','#b98cff','#5fd068'][i%5];x.globalAlpha=.35;x.save();x.translate((i*197)%W,(i*311)%H);x.rotate(i);x.fillRect(-10,-6,20,12);x.restore()}
+  x.globalAlpha=1;x.textAlign='center';
+  x.fillStyle='#fff';x.font='88px "Lilita One",sans-serif';x.fillText('Rien ne',W/2-150,170);x.fillStyle='#ffd23f';x.fillText('Marette !',W/2+190,170);
+  const im=AVIMG[o.p],R=150,cy=420;x.save();x.beginPath();x.arc(W/2,cy,R,0,7);x.clip();
+  if(im&&im.complete){x.drawImage(im,W/2-R,cy-R,2*R,2*R)}else{x.fillStyle=COL[o.p];x.fillRect(W/2-R,cy-R,2*R,2*R);x.fillStyle='#fff';x.font='170px "Lilita One",sans-serif';x.textBaseline='middle';x.fillText(o.p[0],W/2,cy+10);x.textBaseline='alphabetic'}
+  x.restore();x.lineWidth=12;x.strokeStyle=COL[o.p];x.beginPath();x.arc(W/2,cy,R,0,7);x.stroke();
+  x.fillStyle='#fff';x.font='72px "Lilita One",sans-serif';x.fillText(o.p,W/2,660);
+  x.fillStyle='#9fb3c8';x.font='bold 44px Nunito,sans-serif';x.fillText(o.game+' · '+o.date,W/2,740);
+  x.fillStyle='#ffd23f';x.font=`${o.score.length>9?150:190}px "Lilita One",sans-serif`;x.fillText(o.score,W/2,950);
+  if(o.line){x.font='bold 46px Nunito,sans-serif';const tw=Math.min(W-120,x.measureText(o.line).width+80);x.fillStyle=o.win?'#ffd23f':'#ffffff22';rrect(x,(W-tw)/2,1020,tw,96,48);x.fill();x.fillStyle=o.win?'#2b2100':'#fff';x.fillText(o.line,W/2,1084)}
+  x.fillStyle='#9fb3c8';x.font='bold 38px Nunito,sans-serif';x.fillText('Un jeu de François · Tu peux faire mieux ?',W/2,1270);
+  return await new Promise(r=>c.toBlob(r,'image/png'));
+}
+$('eShare').addEventListener('click',async()=>{
+  if(!lastShare)return;const b=$('eShare');b.disabled=true;
+  try{const blob=await makeCard(lastShare),f=new File([blob],'rien-ne-marette.png',{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],title:'Rien ne Marette !',text:`${lastShare.p} : ${lastShare.score} au ${lastShare.game} ! Rien ne Marette !`});
+    else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='rien-ne-marette.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+  }catch(e){}b.disabled=false;
+});
+
+/* =================== PODIUM DE LA SEMAINE (le lundi, une fois) =================== */
+function weekCounts(m,offset){const wk=Math.floor((dayNum(dayKey())+3)/7)+offset,c=Object.fromEntries(PLAYERS.map(p=>[p,0]));let any=0;
+  for(const d in m){if(Math.floor((dayNum(d)+3)/7)!==wk)continue;const x=winnerOf(m[d],gameOf(d));if(x in c){c[x]++}any=1}return any?c:null}
+function maybePodium(){
+  const m=byDay(),wk=Math.floor((dayNum(dayKey())+3)/7);if(LS.get('podium',null)===wk)return false;
+  const c=weekCounts(m,-1);if(!c)return false;LS.set('podium',wk);
+  const order=[...PLAYERS].sort((a,b)=>c[b]-c[a]),pos=[order[1],order[0],order[2]],hts=[150,210,110],rank=[2,1,3];
+  $('podBlocks').innerHTML=pos.map((p,i)=>`<div class="pcol" style="animation-delay:${[.5,1.1,0][i]}s">${rank[i]===1?CROWN.replace('class="crown"','class="pcrown"'):''}${av(p,rank[i]===1?84:64)}<b>${esc(p)}</b><small>${plural(c[p],'victoire')}</small><div class="pblock" style="height:${hts[i]}px;background:${COL[p]}"><span>${rank[i]}</span></div></div>`).join('');
+  const top=order.filter(p=>c[p]===c[order[0]]);
+  $('podTitle').textContent=c[order[0]]?`${list(top)} ${top.length>1?'remportent':'remporte'} le Marette d'or !`:'Personne n\'a gagné de journée…';
+  $('podium').classList.remove('hide');setTimeout(()=>confetti(200),1500);
+  const b=$('podOk');b.disabled=true;setTimeout(()=>{b.disabled=false},1800);
+  return true;
+}
+$('podOk').addEventListener('click',()=>{$('podium').classList.add('hide');checkTrophies()});
 
 /* =================== cadre de partie =================== */
 let cur=null; /* partie en cours : {g, day, p, t0, stop} */
@@ -535,6 +660,7 @@ function launch(g,day,train=false){
 async function endRun(score,detail,ms){
   const g=cur.g,G=GAMES[g];$('quit').classList.add('hide');if(!cur.train)LS.del('try:'+me);
   if(cur.train){
+    $('eShare').classList.add('hide');
     if(!fromAdmin)logEvent('train',me,g);
     LS.del('run:entrainement');
     $('eAv').innerHTML='';$('eTitle').textContent='Entraînement terminé';$('eScore').textContent=G.fmt(score);$('eDet').textContent=`${G.name} · entraînement`;
@@ -551,7 +677,7 @@ async function endRun(score,detail,ms){
   const mine=LS.get('mine',[]).filter(r=>r.day>=dayKey(new Date(Date.now()-7*864e5)));mine.push(rec);LS.set('mine',mine);
   $('eAv').innerHTML=av(me,84);$('eTitle').textContent='Défi terminé !';$('eScore').textContent=G.fmt(score);
   $('eDet').textContent=`${G.name} · ${me}`;
-  $('eRes').textContent='Envoi du score…';
+  $('eShare').classList.add('hide');$('eRes').textContent='Envoi du score…';
   setTimeout(()=>go('end'),900);
   await flush();await pull();addLocal(rec);
   const t=byDay()[rec.day]||{},wait=others().filter(p=>!t[p]),x=winnerOf(t,g),mate=tab.filter(p=>p!==me&&!t[p]);
@@ -563,6 +689,7 @@ async function endRun(score,detail,ms){
   else msg=`${x} ${wait.length?'est en tête':'gagne la journée'} ${isForfeit(t[x])?'':'avec '+G.fmt(t[x].strokes)}.${wait.length?'':' Revanche demain !'}`.replace(' .','.');
   if(!mate.length&&x){const tn=tieNote(t,g);if(tn)msg+=' '+tn}
   if(online===false)msg+=' (Score gardé, il sera envoyé dès qu\'il y a internet.)';
+  lastShare={p:me,game:G.name,score:G.fmt(score),date:shortDay(rec.day),win:x===me&&!mate.length,line:x===me&&!mate.length?(wait.length?'En tête du jour !':'Gagne la journée !'):(isRec?'Nouveau record perso !':'')};$('eShare').classList.remove('hide');
   $('eRes').innerHTML=(isRec?`<span class="rec">Nouveau record perso ! Ancien : ${esc(G.fmt(prevBest))}</span><br>`:'')+esc(msg);
   if((x===me&&!mate.length)||isRec)setTimeout(confetti,200);
   if(x===me&&!mate.length&&!cur?.train)cheer();if(x===me&&!mate.length)$('eTitle').innerHTML=(me==='Yaël'&&bigWin(t,g))?'Yaël-émentaire,<br>mon cher Watson':(me==='Léa'&&['cibles','calcul','couleurs','intrus','sprint'].includes(g))?'Léa-ccélération&nbsp;!':'Yeah !<br>Rien ne Marette&nbsp;!';
@@ -576,7 +703,7 @@ $('quit').addEventListener('click',async()=>{
   cur.finished=true;try{cur.stop&&cur.stop()}catch(e){}b.classList.add('hide');
   const g=cur.g,G=GAMES[g];forfeit(me,cur.day,g);
   $('eAv').innerHTML=av(me,84);$('eTitle').textContent='Abandon…';$('eScore').textContent='Perdu';$('eDet').textContent=`${G.name} · ${me}`;
-  $('eRes').textContent='Ça arrive aux meilleurs. Revanche demain !';go('end');
+  $('eShare').classList.add('hide');$('eRes').textContent='Ça arrive aux meilleurs. Revanche demain !';go('end');
   await flush();await pull();
 });
 
@@ -819,8 +946,8 @@ function calcul(api){
   const show=()=>{kq.textContent=qs[i][0]+' =';ka.textContent='';ka.classList.remove('bad');input='';hud()};
   function ok(){
     if(!input||lock)return;
-    if(+input===qs[i][1]){beep(700+i*20,.06,'triangle');i++;if(i>=N){clearInterval(iv);api.done(performance.now()-t0+pen);return}show()}
-    else{pen+=5000;hudFlash('Temps','+5 s');lock=true;ka.classList.add('bad');ka.textContent=qs[i][1];beep(150,.25,'sawtooth',.06);hud();setTimeout(()=>{lock=false;i++;if(i>=N){clearInterval(iv);api.done(performance.now()-t0+pen);return}show()},900)}
+    if(+input===qs[i][1]){beep(700+i*20,.06,'triangle');i++;if(i>=N){clearInterval(iv);api.done(performance.now()-t0+pen,[pen/5000]);return}show()}
+    else{pen+=5000;hudFlash('Temps','+5 s');lock=true;ka.classList.add('bad');ka.textContent=qs[i][1];beep(150,.25,'sawtooth',.06);hud();setTimeout(()=>{lock=false;i++;if(i>=N){clearInterval(iv);api.done(performance.now()-t0+pen,[pen/5000]);return}show()},900)}
   }
   api.stage.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||lock)return;const n=b.dataset.n;
     if(n==='ok')return ok();if(n==='del')input=input.slice(0,-1);else if(input.length<4)input+=n;ka.textContent=input;
@@ -856,7 +983,7 @@ function intrus(api){
   const hud=()=>api.hud([[`${Math.min(k+1,N)}/${N}`,'Manche'],[sec(performance.now()-t0+pen),'Temps'],[pen/2000,'Erreurs']]);
   const draw=()=>{const r=rounds[k],c=`hsl(${r.h},${r.s}%,${r.l}%)`,o=`hsl(${r.h},${r.s}%,${r.l+(r.up?r.d:-r.d)}%)`;g.style.gridTemplateColumns=`repeat(${r.n},1fr)`;g.innerHTML=Array.from({length:r.n*r.n},(_,i)=>`<button data-i="${i}" style="background:${i===r.odd?o:c}" aria-label="Case"></button>`).join('');hud()};
   g.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||k>=N)return;
-    if(+b.dataset.i===rounds[k].odd){beep(600+k*30,.06,'triangle');k++;if(k>=N){clearInterval(iv);api.done(performance.now()-t0+pen);return}draw()}
+    if(+b.dataset.i===rounds[k].odd){beep(600+k*30,.06,'triangle');k++;if(k>=N){clearInterval(iv);api.done(performance.now()-t0+pen,[pen/2000]);return}draw()}
     else{pen+=2000;hudFlash('Temps','+2 s');beep(150,.2,'sawtooth',.06);g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');hud()}});
   iv=setInterval(hud,100);api.onStop(()=>clearInterval(iv));draw();
 }
@@ -897,7 +1024,7 @@ function couleurs(api){
   const show=()=>{sw.textContent=C[qs[k].w][0];sw.style.color=C[qs[k].ink][1];hud()};
   api.stage.querySelector('.swat').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||lock)return;
     if(+b.dataset.c!==qs[k].ink){pen+=2000;hudFlash('Temps','+2 s');beep(150,.2,'sawtooth',.06);sw.classList.remove('shake');void sw.offsetWidth;sw.classList.add('shake')}else beep(620+k*20,.05,'triangle');
-    k++;if(k>=N){lock=true;clearInterval(iv);api.done(performance.now()-t0+pen);return}show()});
+    k++;if(k>=N){lock=true;clearInterval(iv);api.done(performance.now()-t0+pen,[pen/2000]);return}show()});
   iv=setInterval(hud,100);api.onStop(()=>clearInterval(iv));show();
 }
 
@@ -1052,7 +1179,7 @@ function logOpen(){if(!tab)return;const t=LS.get('lastOpenLog',0);if(Date.now()-
 $('yaBtn').style.background=`linear-gradient(#0000 30%,#000c),url(${COUPLE}) center 35%/cover`;
 document.querySelectorAll('#who button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.t.split('|');me=tab[0];LS.set('tab',tab);home()}));
 $('eBack').addEventListener('click',()=>{if(fromAdmin){fromAdmin=false;openAdmin()}else home()});
-async function home(){if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}}cur=null;go('home');renderHome();logOpen();await flush();await pull();renderHome()}
+async function home(){if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}}cur=null;go('home');renderHome();logOpen();await flush();await pull();renderHome();if(online!==false&&$('home').classList.contains('hide')===false){if(!maybePodium())checkTrophies()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').classList.contains('hide'))home()});
 addEventListener('online',()=>{flush()});
 let homeDay=dayKey();setInterval(()=>{if(document.hidden||$('home').classList.contains('hide')||!tab)return;if(dayKey()!==homeDay){homeDay=dayKey();home()}else renderHome()},60000);
