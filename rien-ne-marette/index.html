@@ -190,7 +190,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.55</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.56</span></div>
   </div>
 </div>
 
@@ -328,7 +328,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .mapp:active{transform:scale(.95)}.mapp img{width:52px;height:52px;border-radius:14px;flex:none;box-shadow:0 4px 10px #0006}
 .mapp b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:18px;line-height:1.1}
 #demoNote{background:#ffd23f;color:#2b2100;border-radius:18px;padding:12px 16px;margin:0 0 14px;font-size:14px;font-weight:700;line-height:1.4;text-align:center}#demoNote b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:20px}
-#nowPlaying{text-align:center;margin-top:6px;font-size:11px;color:#9fb3c8;opacity:0;pointer-events:none;z-index:40;transition:opacity 1s;letter-spacing:.03em}#nowPlaying.on{opacity:.35}
+#nowPlaying{text-align:center;margin-top:2px;padding:10px 0;font-size:11px;color:#9fb3c8;opacity:0;pointer-events:none;cursor:pointer;z-index:40;transition:opacity 1s;letter-spacing:.03em}#nowPlaying.on{opacity:.35;pointer-events:auto}#nowPlaying:active{opacity:.8}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
 .nage{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#1b6fa8 0 22px,#1f7cbb 22px 44px);overflow:hidden}
 #archV{position:absolute;left:0;right:0;top:50%;transform:translateY(-55%);width:100%;max-height:70%;object-fit:contain;filter:saturate(1.25) contrast(1.05) sepia(.15);box-shadow:0 0 0 4px #0003}
@@ -1722,13 +1722,13 @@ setSoundUI();
 /* musique d'accueil : la chanson de François (fichier à part), en boucle, assez bas */
 /* les chansons de l'accueil : une tirée au hasard à chaque ouverture, jouée en boucle sans blanc */
 const SONGS=[{f:'musique/1.opus?v2',t:'Rien ne Marette'},{f:'musique/2.opus',t:'Un jour, un jeu'},{f:'musique/3.opus',t:'Il neige sur la maison',snow:1},{f:'musique/4.opus',t:'Trois prénoms'}];
-const SONGI=SONGS[Math.floor(Math.random()*SONGS.length)],SONG=SONGI.f,MUS_VOL=.35;
-const MUSIC=(()=>{let buf=null,src=null,g=null,vol=0,paused=true,startAt=0,offset=0,loading=null,fb=null;
+let SONGI=SONGS[Math.floor(Math.random()*SONGS.length)];const MUS_VOL=.35;
+const MUSIC=(()=>{let buf=null,src=null,g=null,vol=0,paused=true,startAt=0,offset=0,loading=null,fb=null,gen=0;
   const ensure=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(!g){g=AC.createGain();g.gain.value=vol;g.connect(AC.destination)}};
-  const load=()=>loading||(loading=fetch(SONG).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(b=>{buf=b}).catch(()=>{fb=new Audio('musique.mp3');fb.loop=true;fb.volume=vol}));
-  return{get volume(){return vol},set volume(v){vol=v;if(g)g.gain.setTargetAtTime(v,AC.currentTime,.02);if(fb)fb.volume=v},get paused(){return paused},
+  const load=()=>{if(loading)return loading;const my=gen;return loading=fetch(SONGI.f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(b=>{if(my===gen)buf=b}).catch(()=>{if(my===gen){fb=new Audio('musique.mp3');fb.loop=true;fb.volume=vol}})};
+  return{change(){const was=!paused;this.pause();gen++;buf=null;loading=null;offset=0;if(fb){fb.pause();fb=null}if(was)this.play()},get volume(){return vol},set volume(v){vol=v;if(g)g.gain.setTargetAtTime(v,AC.currentTime,.02);if(fb)fb.volume=v},get paused(){return paused},
     play(){try{ensure()}catch(e){return Promise.resolve()}paused=false;if(AC.state!=='running')AC.resume().catch(()=>{});
-      return load().then(()=>{if(paused)return;if(fb){fb.volume=vol;return fb.play().catch(()=>{})}if(!buf||src)return;
+      const my=gen;return load().then(()=>{if(paused||my!==gen)return;if(fb){fb.volume=vol;return fb.play().catch(()=>{})}if(!buf||src)return;
         src=AC.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);const o=offset%buf.duration;startAt=AC.currentTime-o;src.start(0,o)})},
     pause(){paused=true;if(fb){fb.pause();return}if(src&&buf){offset=(AC.currentTime-startAt)%buf.duration;try{src.stop()}catch(e){}src.disconnect();src=null}}}})();
 let musOn=false,musFade=0;
@@ -1738,6 +1738,7 @@ function ambi(on){on=on&&SND&&MUS&&!document.hidden;songDeco(on);if(on===musOn&&
 
 /* petit titre de la chanson en bas + neige très légère pour « Il neige sur la maison » */
 const npEl=document.createElement('div');npEl.id='nowPlaying';npEl.textContent='♪ '+SONGI.t;document.querySelector('#home .wrap').appendChild(npEl);
+npEl.addEventListener('click',()=>{if(SONGS.length<2)return;let n=SONGI;while(n===SONGI)n=SONGS[Math.floor(Math.random()*SONGS.length)];SONGI=n;npEl.textContent='♪ '+SONGI.t;MUSIC.change();songDeco(musOn)});
 let snow=null;
 function songDeco(on){npEl.classList.toggle('on',!!on);if(SONGI.snow&&on&&!matchMedia('(prefers-reduced-motion:reduce)').matches)snowStart();else snowStop()}
 function snowStart(){if(snow)return;const c=document.createElement('canvas');c.id='snow';document.body.appendChild(c);const x=c.getContext('2d');let W,H,dpr;
