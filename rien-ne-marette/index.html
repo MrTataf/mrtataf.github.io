@@ -191,7 +191,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.58</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.59</span></div>
   </div>
 </div>
 
@@ -366,6 +366,10 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .tmult{background:#0b1c2c;color:#fff;border:3px solid transparent;border-radius:16px;min-height:74px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .tmult.on{border-color:var(--yel);background:#14304a}.tmult b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:18px}.tmult small{color:var(--yel);font-weight:800;font-size:12px;white-space:nowrap}
 .tsheet .btn{width:100%}
+.tchart{background:#0b1c2c;border-radius:16px;padding:10px 10px 8px;margin-bottom:14px}
+.tch{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--mut);padding:0 4px 2px}
+.tchart svg{display:block;width:100%;height:auto;overflow:visible}.tcpt{cursor:pointer}.tcpt.sel circle:last-child{r:6;fill:#fff}
+.tctip{font-size:12px;font-weight:800;color:var(--mut);min-height:16px}
 .diffw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 #stage .diffw canvas{position:static;inset:auto;display:block;border-radius:14px;box-shadow:0 6px 16px #0007;touch-action:manipulation}
 .dmiss{position:absolute;transform:translate(-50%,-50%);color:#ff5a5f;font:900 34px Nunito,sans-serif;font-style:normal;pointer-events:none;text-shadow:0 2px 4px #000a;animation:pop .2s ease both;z-index:6}
@@ -638,14 +642,16 @@ let me=tab?tab[0]:null;
 const others=()=>PLAYERS.filter(p=>p!==me);
 const runKey=p=>'run:'+p;
 
-let rows=LS.get('rows',[]),online=null,archRec=LS.get('archRec',{}),trainRec=LS.get('trainRec',{}),trainCtx=null;
+let rows=LS.get('rows',[]),online=null,archRec=LS.get('archRec',{}),trainRec=LS.get('trainRec',{}),trainLog=LS.get('trainLog',{}),trainCtx=null;
 const hdr={apikey:SB_KEY,'Content-Type':'application/json'};
 function addLocal(rec){if(!rows.some(r=>r.day===rec.day&&r.player===rec.player)){rows.unshift(rec);LS.set('rows',rows)}}
 async function pull(){
   try{const r=await fetch(`${SB_URL}/rest/v1/${TABLE}?select=day,player,game,strokes,holes,ms,tries&order=day.desc&limit=2000`,{headers:hdr});if(!r.ok)throw 0;rows=await r.json();online=true}catch(e){online=false}
   if(OFF)for(const rec of LS.get('simRows',[]))addLocal(rec);
   try{const r=await fetch(`${SB_URL}/rest/v1/duel_arch?select=player,best`,{headers:hdr});if(r.ok){archRec={};for(const x of await r.json())archRec[x.player]=x.best;LS.set('archRec',archRec)}}catch(e){}
-  if(tab&&!VISIT){try{const r=await fetch(`${SB_URL}/rest/v1/duel_train?select=player,game,mult,best&player=in.(${tab.map(encodeURIComponent).join(',')})`,{headers:hdr});if(r.ok){const t={};for(const x of await r.json())(t[x.player]=t[x.player]||{})[x.game+'|'+x.mult]=x.best;if(!isAdminDevice()){trainRec=t;LS.set('trainRec',trainRec)}}}catch(e){}}
+  if(tab&&!VISIT){try{const r=await fetch(`${SB_URL}/rest/v1/duel_train?select=player,game,mult,best&player=in.(${tab.map(encodeURIComponent).join(',')})`,{headers:hdr});if(r.ok){const t={};for(const x of await r.json())(t[x.player]=t[x.player]||{})[x.game+'|'+x.mult]=x.best;if(!isAdminDevice()){trainRec=t;LS.set('trainRec',trainRec)}}
+    const since=new Date(Date.now()-90*864e5).toISOString(),r2=await fetch(`${SB_URL}/rest/v1/duel_train_log?select=player,game,mult,score,at&at=gt.${since}&player=in.(${tab.map(encodeURIComponent).join(',')})&order=at.asc&limit=3000`,{headers:hdr});
+    if(r2.ok&&!isAdminDevice()){const L={};for(const x of await r2.json())((L[x.player]=L[x.player]||{})[x.game+'|'+x.mult]=L[x.player][x.game+'|'+x.mult]||[]).push([x.score,Date.parse(x.at)]);trainLog=L;LS.set('trainLog',trainLog)}}catch(e){}}
   for(const rec of LS.get('pending',[]))addLocal(rec); /* seuls les scores pas encore envoyés restent en local : une remise à zéro se voit partout */
   LS.set('rows',rows);
 }
@@ -1692,7 +1698,7 @@ function renderAdmin(d){
 
   /* remise à zéro de l'appareil : on oublie la tablette, l'admin, les découvertes… (les scores du serveur ne bougent pas) */
   {const w=$('aWipe');w.onclick=()=>{if(w.dataset.s!=='1'){w.dataset.s='1';w.textContent='Sûr ? Appuie encore';setTimeout(()=>{if(w.isConnected){w.dataset.s='';w.textContent='Remettre à zéro (comme neuve)'}},3500);return}
-    const keys=['tab','rows','pending','mine','fete','vday','vmatin','podium','tourDone','nask','pushKey','snd','mus','simOff','simRows','simBackup','unlockSeen','seenMsgs','jokerq','lastOpenLog','homeDay','archSeen','archBest','trainRec','trainAll'],pre=['try:','run:','troph:','tuto:'];
+    const keys=['tab','rows','pending','mine','fete','vday','vmatin','podium','tourDone','nask','pushKey','snd','mus','simOff','simRows','simBackup','unlockSeen','seenMsgs','jokerq','lastOpenLog','homeDay','archSeen','archBest','trainRec','trainAll','trainLog'],pre=['try:','run:','troph:','tuto:'];
     try{const all=[];for(let i=0;i<localStorage.length;i++)all.push(localStorage.key(i));all.filter(k=>keys.includes(k)||pre.some(x=>k.startsWith(x))).forEach(k=>localStorage.removeItem(k))}catch(e){}
     location.replace(location.pathname)}}
   $('aNext').onclick=()=>simDay(OFF+1);
@@ -2018,10 +2024,22 @@ function renderTrain(){
     return ok?`<button class="tcard" data-g="${g}" style="animation-delay:${Math.min(i,12)*30}ms"><span class="tci">${GICON[g]||'🎲'}</span><b>${esc(G.name)}</b><small>${b!=null?'★ '+esc(G.fmt(b,1)):'&nbsp;'}</small></button>`
       :`<div class="tcard lock" style="animation-delay:${Math.min(i,12)*30}ms"><span class="tci">🔒</span><b>?</b><small>&nbsp;</small></div>`}).join('');
   $('trGrid').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>openSheet(b.dataset.g))}
+/* courbe de progression : une partie = un point, le haut = meilleur, sur les 3 derniers mois */
+function trainChart(p,g,m){const G=GAMES[g],H=((trainLog[p]||{})[trainKey(g,m)]||[]).slice(-40);if(H.length<2)return '';
+  const hi=G.better==='high',v=H.map(e=>e[0]),mn=Math.min(...v),mx=Math.max(...v),W=300,Ht=92,px=12,py=14,sp=(mx-mn)||1;
+  const X=i=>px+i*(W-2*px)/(H.length-1),Y=s=>{const k=(s-mn)/sp;return py+(hi?1-k:k)*(Ht-2*py)};
+  const best=hi?mx:mn,bi=v.indexOf(best),n=Math.min(3,Math.floor(H.length/2)),avg=a=>a.reduce((x,y)=>x+y,0)/a.length,a0=avg(v.slice(0,n)),a1=avg(v.slice(-n)),d=hi?a1-a0:a0-a1,tr=Math.abs(d)<sp*.08?['→','stable','#9fb3c8']:d>0?['↗','en progrès','#5fd068']:['↘','en baisse','#ff9f40'];
+  const fd=t=>new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short'});
+  return `<div class="tchart"><div class="tch"><span>${H.length} parties</span><b style="color:${tr[2]}">${tr[0]} ${tr[1]}</b></div>
+    <svg viewBox="0 0 ${W} ${Ht}" role="img" aria-label="Progression"><line x1="${px}" x2="${W-px}" y1="${Y(best)}" y2="${Y(best)}" stroke="#ffffff22" stroke-dasharray="3 4"/>
+    <polyline points="${H.map((e,i)=>X(i).toFixed(1)+','+Y(e[0]).toFixed(1)).join(' ')}" fill="none" stroke="#ffd23f" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${H.map((e,i)=>`<g class="tcpt" data-tip="${esc(fd(e[1])+' · '+G.fmt(e[0],m))}"><circle cx="${X(i).toFixed(1)}" cy="${Y(e[0]).toFixed(1)}" r="13" fill="transparent"/><circle cx="${X(i).toFixed(1)}" cy="${Y(e[0]).toFixed(1)}" r="${i===bi||i===H.length-1?4.5:3}" fill="${i===bi?'#fff':'#ffd23f'}" stroke="#1a3650" stroke-width="2"/></g>`).join('')}</svg>
+    <div class="tctip">★ ${esc(G.fmt(best,m))} · dernier : ${esc(G.fmt(v[v.length-1],m))}</div></div>`}
 function openSheet(g){const G=GAMES[g],ms=FIXED.includes(g)?[1]:MULTS;trainSel={g,m:1};
   const draw=()=>{$('tsBody').innerHTML=`<div class="tsi">${GICON[g]||'🎲'}</div><h2>${esc(G.name)}</h2><small class="pk">${esc(G.kind)}</small>
     <div class="tmults" style="grid-template-columns:repeat(${ms.length},minmax(0,1fr))">${ms.map(m=>{const b=trainBest(trainP,g,m);return `<button class="tmult ${m===trainSel.m?'on':''}" data-m="${m}"><b>${m===1?'Normal':'×'+m}</b><small>${b!=null?'★ '+esc(G.fmt(b,m)):'–'}</small></button>`}).join('')}</div>
-    <button class="btn" id="tsGo">Jouer</button><button class="ghost" id="tsNo">Annuler</button>`;
+    ${trainChart(trainP,g,trainSel.m)}<button class="btn" id="tsGo">Jouer</button><button class="ghost" id="tsNo">Annuler</button>`;
+    {const tip=$('tsBody').querySelector('.tctip');$('tsBody').querySelectorAll('.tcpt').forEach(c=>c.addEventListener('pointerdown',()=>{$('tsBody').querySelectorAll('.tcpt').forEach(o=>o.classList.remove('sel'));c.classList.add('sel');tip.textContent=c.dataset.tip}))}
     $('tsBody').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{trainSel.m=+b.dataset.m;beep(600,.04);draw()});
     $('tsNo').onclick=()=>$('tsheet').classList.add('hide');
     $('tsGo').onclick=()=>{$('tsheet').classList.add('hide');startTraining(trainP,g,trainSel.m)}};
@@ -2033,6 +2051,7 @@ function trainEnd(score,G){
   const {p,g,mult}=trainCtx,k=trainKey(g,mult),old=trainBest(p,g,mult),hi=G.better==='high',better=old==null||(hi?score>old:score<old),best=better?score:old;
   if(better){(trainRec[p]=trainRec[p]||{})[k]=score;LS.set('trainRec',trainRec);if(!VISIT&&!isAdminDevice())rpc('duel_train_score',{p_player:p,p_game:g,p_mult:mult,p_score:score})}
   else if(!VISIT&&!isAdminDevice())rpc('duel_train_score',{p_player:p,p_game:g,p_mult:mult,p_score:score});
+  {const L=((trainLog[p]=trainLog[p]||{})[k]=trainLog[p][k]||[]);L.push([score,Date.now()]);const lim=Date.now()-90*864e5;trainLog[p][k]=L.filter(e=>e[1]>lim).slice(-200);LS.set('trainLog',trainLog)}
   const rec=better&&old!=null;
   $('eAv').innerHTML=av(p,84);$('eTitle').innerHTML=rec?'Nouveau record&nbsp;!':'Entraînement';countText($('eScore'),G.fmt(score,mult));
   $('eDet').textContent=`${G.name}${mult>1?' ×'+mult:''}`;
