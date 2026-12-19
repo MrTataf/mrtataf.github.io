@@ -98,6 +98,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .today .st b{display:block;font-size:19px;line-height:1.15;font-family:"Lilita One",sans-serif;font-weight:400}
 .plays{display:grid;gap:10px;margin-top:6px}
 .win{font-family:"Lilita One",sans-serif;font-size:24px;color:var(--red)}
+.pun{display:inline-block;background:#b98cff;color:#fff;font-family:"Lilita One",sans-serif;font-size:20px;border-radius:14px;padding:6px 14px;margin:6px 0;transform:rotate(-2deg)}
 .hist h3{font-size:16px;margin:26px 0 8px;color:var(--mut)}
 .hist .r{display:grid;grid-template-columns:1fr 64px 64px 64px;gap:4px;padding:10px 2px;border-bottom:1px solid #ffffff14;font-size:14px;align-items:center}
 .hist .r small{display:block;color:var(--mut);font-size:12px}
@@ -394,6 +395,8 @@ function renderHome(){
     if(x==='égalité')h+=`<p class="win">Égalité parfaite${wait.length?' pour l\'instant':''} !</p>`;
     else if(x)h+=`<p class="win">${esc(x)} ${wait.length?'est en tête':'gagne la journée'}</p>`;
     const tn=tieNote(t,g);if(tn)h+=`<p style="font-size:14px">${esc(tn)}</p>`;
+    /* clin d'œil : Anaïs devant Yaël */
+    {const rk=ranked(t,g).map(r=>r.player);if(t['Anaïs']&&t['Yaël']&&rk.indexOf('Anaïs')<rk.indexOf('Yaël'))h+=`<p class="pun">Yaël s'est fait Anaïs-thésier</p>`}
     if(wait.length)h+=`<p>En attente de ${esc(list(wait))}.</p>`;
     h+=`<p style="font-size:14px;color:#5b6b7f">Demain, un autre jeu !</p>`;
   }
