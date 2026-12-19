@@ -103,8 +103,8 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .trophies h3{font-size:16px;margin:0 0 8px;color:var(--mut)}
 .tshelf{background:var(--bg2);border-radius:18px;padding:12px;margin-bottom:10px}
 .tname{display:flex;align-items:center;gap:8px;margin-bottom:10px}.tname b{flex:1}.tname span{color:var(--yel);font-weight:800;font-size:14px}
-.tgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.tb{aspect-ratio:1;min-height:0;padding:0;border-radius:14px;background:#0b1c2c;color:#ffffff40;font-size:clamp(22px,7vw,32px);border:2px dashed #ffffff1f}
+.tgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tb{aspect-ratio:1;min-height:0;padding:0;border-radius:12px;background:#0b1c2c;color:#ffffff40;font-size:clamp(20px,6vw,30px);border:2px dashed #ffffff1f}
 .tb.on{background:radial-gradient(circle at 50% 35%,#ffd23f55,#1a3650 70%);border:2px solid #ffd23f88;color:#fff}
 .thint{color:var(--mut);font-size:14px;text-align:center;min-height:42px}
 #trophy,#podium{z-index:55;background:#0a1826f2;align-items:center;justify-content:center;text-align:center}
@@ -189,7 +189,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.43</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.44</span></div>
   </div>
 </div>
 
@@ -296,7 +296,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .tgname{font-family:"Lilita One",sans-serif;font-size:26px;color:var(--yel);min-height:34px}
 #tourTuto .tuto{margin:0 auto;transform:scale(1.15)}
 .tjk .hrt{width:44px;height:40px;clip-path:path('M22 38 C4 24 0 16 0 10 C0 4 5 0 11 0 C16 0 20 3 22 7 C24 3 28 0 33 0 C39 0 44 4 44 10 C44 16 40 24 22 38Z')}.tjk{gap:12px}
-.ttro{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;font-size:40px;max-width:340px}
+.ttro{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;font-size:34px;max-width:340px}
 .tpod{width:100%;max-width:380px;min-height:280px;margin:0}
 .tslide .pun{color:#fff;font-size:22px}
 .vbub{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:10px;background:#fff;color:#14243a;border-radius:99px;padding:6px 18px 6px 6px;box-shadow:0 10px 30px #0008;animation:vbIn .45s cubic-bezier(.2,1.5,.4,1) both;transition:opacity .35s,transform .35s;pointer-events:none}
@@ -592,12 +592,13 @@ let me=tab?tab[0]:null;
 const others=()=>PLAYERS.filter(p=>p!==me);
 const runKey=p=>'run:'+p;
 
-let rows=LS.get('rows',[]),online=null;
+let rows=LS.get('rows',[]),online=null,archRec=LS.get('archRec',{});
 const hdr={apikey:SB_KEY,'Content-Type':'application/json'};
 function addLocal(rec){if(!rows.some(r=>r.day===rec.day&&r.player===rec.player)){rows.unshift(rec);LS.set('rows',rows)}}
 async function pull(){
   try{const r=await fetch(`${SB_URL}/rest/v1/${TABLE}?select=day,player,game,strokes,holes,ms,tries&order=day.desc&limit=2000`,{headers:hdr});if(!r.ok)throw 0;rows=await r.json();online=true}catch(e){online=false}
   if(OFF)for(const rec of LS.get('simRows',[]))addLocal(rec);
+  try{const r=await fetch(`${SB_URL}/rest/v1/duel_arch?select=player,best`,{headers:hdr});if(r.ok){archRec={};for(const x of await r.json())archRec[x.player]=x.best;LS.set('archRec',archRec)}}catch(e){}
   for(const rec of LS.get('pending',[]))addLocal(rec); /* seuls les scores pas encore envoyés restent en local : une remise à zéro se voit partout */
   LS.set('rows',rows);
 }
@@ -708,6 +709,8 @@ const TROPHIES=[
  {id:'tour',ic:'🏙️',name:'Gratte-ciel',desc:'Empiler 25 étages à la Tour'},
  {id:'tous',ic:'🧩',name:'Touche-à-tout',desc:'Jouer à tous les jeux'},
  {id:'or',ic:'👑',name:'Marette d\'or',desc:'Être champion d\'une semaine'},
+ {id:'jokerwin',ic:'🃏',name:'Joker gagnant',desc:'Gagner une journée grâce à un joker'},
+ {id:'nageur',ic:'🏊',name:'Nageur d\'or',desc:'Attraper 25 étoiles dans les Archives Marette'},
 ];
 function earned(p){
   const mine=rows.filter(r=>r.player===p&&!isForfeit(r)),m=byDay(),today=dayKey(),got=new Set();
@@ -723,6 +726,8 @@ function earned(p){
     if(g==='tour'&&r.strokes>=25)got.add('tour')}
   if(gamesAt(today).every(g=>mine.some(r=>(r.game||'golf')===g)))got.add('tous');
   const wk={};for(const d in m){const w=Math.floor((dayNum(d)+3)/7);if(w>=Math.floor((dayNum(today)+3)/7))continue;const x=winnerOf(m[d],gameOf(d));if(PLAYERS.includes(x)){(wk[w]=wk[w]||{})[x]=(wk[w][x]||0)+1}}
+  for(const d of days){const r=m[d][p];if(r&&(r.tries||1)>1&&winnerOf(m[d],gameOf(d))===p)got.add('jokerwin')}
+  if((archRec[p]||0)>=25)got.add('nageur');
   for(const w in wk){const mx=Math.max(...Object.values(wk[w]));if(wk[w][p]===mx)got.add('or')}
   return got;
 }
@@ -1760,7 +1765,7 @@ function renderArchWho(){const el=$('archWho');if(!tab||tab.length<2){el.innerHT
   el.querySelectorAll('[data-aw]').forEach(b=>b.onclick=()=>{archP=b.dataset.aw;renderArchWho()})}
 function openArch(first){const A=$('arch');A.classList.remove('hide');renderArchWho();$('archIntro').classList.remove('hide');$('archEnd').classList.add('hide');
   $('archNew').classList.toggle('hide',!first);ambi(false);if(first){confetti(120)}}
-function closeArch(){archStop();$('arch').classList.add('hide');const v=$('archV');v.pause();if(!$('home').classList.contains('hide'))ambi(true)}
+function closeArch(){archStop();$('arch').classList.add('hide');const v=$('archV');v.pause();if(!$('home').classList.contains('hide')){ambi(true);renderTrophies();setTimeout(checkTrophies,400)}}
 function archStop(){if(arch){arch.alive=false;cancelAnimationFrame(arch.raf)}arch=null}
 function archPlay(){
   $('archIntro').classList.add('hide');$('archEnd').classList.add('hide');archStop();
@@ -1770,8 +1775,12 @@ function archPlay(){
   const move=e=>{const r=c.getBoundingClientRect();st.tx=Math.min(.94,Math.max(.06,(e.clientX-r.left)/r.width))};
   c.onpointerdown=e=>{move(e);c.setPointerCapture?.(e.pointerId)};c.onpointermove=e=>{if(e.buttons||e.pointerType==='touch')move(e)};
   const DUR=30000;$('archStar').textContent='⭐ 0';
-  function end(){if(!st.alive)return;st.alive=false;v.pause();const best=Math.max(LS.get('archBest',0),st.score);LS.set('archBest',best);
-    $('archRes').textContent=`⭐ ${st.score} étoile${st.score>1?'s':''}`;$('archBest').textContent=`Record : ${best}`;$('archEnd').classList.remove('hide');if(st.score>=best&&st.score>0)confetti(120)}
+  function end(){if(!st.alive)return;st.alive=false;v.pause();const who=archP,old=archRec[who]||0;
+    if(st.score>old){archRec[who]=st.score;LS.set('archRec',archRec);if(!VISIT)rpc('duel_arch_score',{p_player:who,p_score:st.score})}
+    const top=PLAYERS.map(p=>[p,archRec[p]||0]).sort((a,b)=>b[1]-a[1])[0];
+    $('archRes').textContent=`⭐ ${st.score} étoile${st.score>1?'s':''}`;
+    $('archBest').innerHTML=(st.score>old&&old>0?`<b style="color:#ffd23f">Nouveau record perso !</b><br>`:'')+(top[1]?`Record de la famille : ${top[1]} · ${esc(top[0])}${top[0]===who&&st.score===top[1]&&st.score>0?' 👑':''}`:'');
+    $('archEnd').classList.remove('hide');if(st.score>old&&st.score>0)confetti(120)}
   v.onended=end;
   (function f(t){if(!st.alive)return;const dt=Math.min(.05,(t-st.last)/1000);st.last=t;const el=t-st.t0;if(el>=DUR){end();return}
     st.px+=(st.tx-st.px)*Math.min(1,dt*10);st.stroke+=dt*6;
