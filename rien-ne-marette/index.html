@@ -122,7 +122,10 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .hud{display:flex;justify-content:space-around;align-items:center;padding:10px 12px;gap:8px;font-weight:800;min-height:68px}
 .hud .big{font-size:22px;line-height:1.1}
 .hud small{display:block;color:var(--mut);font-size:12px;font-weight:700}
-.pill{background:var(--bg2);border-radius:12px;padding:6px 12px;text-align:center;flex:1;max-width:140px}
+.pill{background:var(--bg2);border-radius:12px;padding:6px 8px;text-align:center;flex:1;max-width:140px;white-space:nowrap;overflow:hidden;height:56px}
+.hud{height:76px;flex:none}
+.hud .big{font-size:clamp(16px,5.2vw,22px);font-variant-numeric:tabular-nums}
+.hud small{overflow:hidden;text-overflow:ellipsis}
 #stage{flex:1;position:relative;touch-action:none;overflow:hidden}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .tip{position:absolute;left:0;right:0;bottom:14px;text-align:center;color:#fff;font-weight:800;text-shadow:0 2px 4px #0008;pointer-events:none;font-size:15px;transition:opacity .5s;padding:0 12px}
