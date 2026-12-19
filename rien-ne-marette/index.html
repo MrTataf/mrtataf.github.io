@@ -185,7 +185,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div id="mystery"></div>
     <div class="trophies" id="trophies"></div>
     <div class="hist" id="hist"></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.19</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.20</span></div>
   </div>
 </div>
 
@@ -1364,6 +1364,7 @@ function renderAdmin(d){
   <div class="abox"><h3>Test des jours</h3><p>${OFF?`Mode test : <b style="color:#ffd23f">${esc(dayLabel(dayKey()))}</b> (jour +${OFF}). Rien n'est envoyé aux autres.`:'Avance les jours sur ce téléphone pour tester. Rien n\'est envoyé aux autres.'}</p>
     <button class="btn" id="aNext" style="width:100%;margin-top:8px">Jour suivant ▶</button>${dayKey()<NEW_DAY?`<button class="ghost" id="aJump" style="width:100%;margin-top:8px">Aller au jour du jeu mystère</button>`:''}
     ${OFF?`<button class="ghost" id="aSimO" style="width:100%;margin-top:8px">Faire jouer les autres (scores au hasard)</button><button class="ghost" id="aToday" style="width:100%;margin-top:8px">Revenir à aujourd'hui</button>`:''}</div>
+  <div class="abox"><h3>Notifications de ce téléphone</h3><p id="aNotifSt">Vérification…</p><button class="ghost" id="aNotif" style="width:100%;margin-top:8px">Activer / réparer les notifications</button></div>
   <div class="abox"><h3>Mode admin</h3><p>Tablette actuelle : <b style="color:#fff">${esc(tab?tab.join(' & '):'aucune')}</b>. Ferme l'admin pour revenir en mode joueur.</p>
     <button class="ghost" id="aTab" style="width:100%;margin-top:8px">Changer de tablette</button><button class="ghost" id="aPush" style="width:100%;margin-top:8px">Tester le rappel du soir</button><button class="ghost" id="aTour" style="width:100%;margin-top:8px">Lancer la découverte</button></div>
   <div class="abox"><h3>Tester tous les jeux</h3><p>Rien n'est compté ni enregistré.</p><div class="games"><div>${ORDER.map(k=>`<button data-train="${k}">${esc(GAMES[k].name)}</button>`).join('')}</div></div></div>
@@ -1385,6 +1386,9 @@ function renderAdmin(d){
   $('aPush').onclick=async()=>{const b=$('aPush');b.disabled=true;const r=await rpc('duel_admin_push_test',{p_code:adminCode});b.textContent=r.ok?`Envoyé (${r.subs} appareil${r.subs>1?'s':''} abonné${r.subs>1?'s':''})`:(r.error||'Erreur');setTimeout(()=>{if(b.isConnected){b.disabled=false;b.textContent='Tester le rappel du soir'}},4000)};
   $('aTour').onclick=()=>startTour();
   $('aNext').onclick=()=>simDay(OFF+1);
+  notifStatus();$('aNotif').onclick=async()=>{const b=$('aNotif');b.disabled=true;$('aNotifSt').textContent='Demande en cours…';
+    try{if(!pushOK())throw new Error('non pris en charge');const p=await Notification.requestPermission();if(p!=='granted')throw new Error('autorisation : '+p);
+      if(!(await pushSub()))throw new Error('enregistrement refusé par le serveur');LS.set('pushKey',null);await notifStatus(true)}catch(e){$('aNotifSt').innerHTML=`<span class="aerr">Échec : ${esc(e.message||e)}</span>`}b.disabled=false};
   if($('aJump'))$('aJump').onclick=()=>simDay(dayNum(NEW_DAY)-dayNum(dayKey(new Date())));
   if(OFF){$('aToday').onclick=()=>simDay(0);$('aSimO').onclick=()=>{simOthers();const b=$('aSimO');b.textContent='C\'est fait !';b.disabled=true}}
   const tb=$('aTab');tb.onclick=()=>{if(tb.dataset.s!=='1'){tb.dataset.s='1';tb.textContent='Sûr ? Appuie encore';setTimeout(()=>{if(tb.isConnected){tb.dataset.s='';tb.textContent='Changer de tablette'}},3000);return}LS.del('tab');tab=null;me=null;go('who')};
@@ -1528,7 +1532,7 @@ async function pushSub(){const reg=await navigator.serviceWorker.ready;let s=awa
 function renderNask(){const el=$('nask');
   if(!pushOK()||!tab||Notification.permission!=='default'||LS.get('nask',0)||!rows.some(r=>tab.includes(r.player))){el.innerHTML='';return}
   el.innerHTML=`<div class="nask"><span class="bell">🔔</span><span>Un petit rappel le soir si ${tab.length>1?'vous n\'avez':'tu n\'as'} pas joué ?</span><div><button class="jbtn" id="nYes">Oui</button><button class="ghost" id="nNo">Non</button></div></div>`;
-  $('nYes').onclick=async()=>{LS.set('nask',1);el.innerHTML='';try{if(await Notification.requestPermission()==='granted')await pushSub()}catch(e){}};
+  $('nYes').onclick=async()=>{el.innerHTML='';try{const p=await Notification.requestPermission();if(p!=='default')LS.set('nask',1);if(p==='granted')await pushSub()}catch(e){}};
   $('nNo').onclick=()=>{LS.set('nask',1);el.innerHTML=''}}
 /* à chaque ouverture (au plus toutes les 30 min, ou dès que la tablette change) : l'abonnement est renvoyé au serveur */
 async function pushRefresh(){if(!pushOK()||!tab||Notification.permission!=='granted')return;const k=tab.join('+')+'|'+Math.floor(Date.now()/18e5);if(LS.get('pushKey',null)===k)return;try{if(await pushSub())LS.set('pushKey',k)}catch(e){}}
@@ -1604,6 +1608,11 @@ async function family(list,delay=0){
   return true}
 
 
+async function notifStatus(ok){const el=$('aNotifSt');if(!el)return;
+  if(!pushOK()){el.textContent='Pas pris en charge ici ('+(location.protocol!=='https:'?'pas en https':'navigateur')+').';return}
+  let sub=null;try{const reg=await navigator.serviceWorker.ready;sub=await reg.pushManager.getSubscription()}catch(e){}
+  const perm={granted:'autorisées',denied:'bloquées dans les réglages du téléphone',default:'pas encore demandées'}[Notification.permission]||Notification.permission;
+  el.innerHTML=`Autorisation : <b style="color:#fff">${perm}</b><br>Abonnement : <b style="color:#fff">${sub?'oui':'non'}</b> · tablette ${esc(tab?tab.join(' & '):'?')}${ok?'<br><b style="color:#5fd068">Enregistré sur le serveur ✓</b>':''}`}
 /* =================== MODE TEST : changer de jour =================== */
 const SIMKEYS=k=>/^(troph:|fete$|vday$|vmatin$|podium$|try:|run:|unlockSeen$)/.test(k);
 function simDay(n){
