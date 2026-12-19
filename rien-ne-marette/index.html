@@ -189,7 +189,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.42</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.43</span></div>
   </div>
 </div>
 
@@ -387,7 +387,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div id="inbox" class="screen hide"><div class="wrap ov"><div id="ibBody"></div><div class="tend" style="margin:22px auto 0"><button class="btn" id="ibReply">Répondre</button><button class="ghost" id="ibOk">OK</button></div></div></div>
 <div id="arch" class="screen hide"><video id="archV" playsinline preload="none"></video><div class="vhs"></div><canvas id="archC"></canvas>
   <div class="archHud"><span class="vrec">▶ PLAY</span><span id="archStar">⭐ 0</span></div>
-  <div id="archIntro" class="archCard"><div class="cass">📼</div><small class="pk hide" id="archNew">Bonus débloqué !</small><h2>Archives Marette</h2><p>Une vieille cassette vient d'être retrouvée…</p><button class="btn" id="archGo">▶ Lecture</button><button class="ghost" id="archX">Plus tard</button></div>
+  <div id="archIntro" class="archCard"><div class="cass">📼</div><small class="pk hide" id="archNew">Bonus débloqué !</small><h2>Archives Marette</h2><p>Une vieille cassette vient d'être retrouvée…</p><div id="archWho" class="pvrow"></div><button class="btn" id="archGo">▶ Lecture</button><button class="ghost" id="archX">Plus tard</button></div>
   <div id="archEnd" class="archCard hide"><h2 id="archRes"></h2><p id="archBest"></p><button class="btn" id="archAgain">Rejouer</button><button class="ghost" id="archClose">Fermer</button></div></div>
 <div id="profile" class="screen hide"><div class="wrap ov"><div id="pfBody"></div><button class="btn" id="pfOk">Fermer</button></div></div>
 <div id="podium" class="screen hide"><div class="wrap ov"><small class="pk">La semaine dernière</small><h2 id="podTitle"></h2><div class="pod" id="podBlocks"></div><button class="btn" id="podOk">C'est reparti !</button></div></div>
@@ -1754,7 +1754,11 @@ function maybeArch(){if(!archUnlocked()||LS.get('archSeen',0)||$('home').classLi
   for(const id of ['trophy','podium','inbox','profile','provoc','arch'])if(!$(id).classList.contains('hide'))return;
   LS.set('archSeen',1);openArch(true)}
 let arch=null;
-function openArch(first){const A=$('arch');A.classList.remove('hide');$('archIntro').classList.remove('hide');$('archEnd').classList.add('hide');
+let archP=null;
+function renderArchWho(){const el=$('archWho');if(!tab||tab.length<2){el.innerHTML='';archP=tab?tab[0]:'Léa';return}if(!tab.includes(archP))archP=tab[0];
+  el.innerHTML=tab.map(p=>`<button class="pvav ${p===archP?'on':''}" data-aw="${esc(p)}">${av(p,58)}<span>${esc(p)}</span></button>`).join('');
+  el.querySelectorAll('[data-aw]').forEach(b=>b.onclick=()=>{archP=b.dataset.aw;renderArchWho()})}
+function openArch(first){const A=$('arch');A.classList.remove('hide');renderArchWho();$('archIntro').classList.remove('hide');$('archEnd').classList.add('hide');
   $('archNew').classList.toggle('hide',!first);ambi(false);if(first){confetti(120)}}
 function closeArch(){archStop();$('arch').classList.add('hide');const v=$('archV');v.pause();if(!$('home').classList.contains('hide'))ambi(true)}
 function archStop(){if(arch){arch.alive=false;cancelAnimationFrame(arch.raf)}arch=null}
@@ -1784,7 +1788,8 @@ function archPlay(){
     x.fillStyle='#22c3d6';x.beginPath();x.ellipse(X,py+8,13,20,0,0,7);x.fill();
     const a=Math.sin(st.stroke);x.strokeStyle='#f2c9a5';x.lineWidth=6;x.lineCap='round';
     x.beginPath();x.moveTo(X-10,py);x.lineTo(X-24,py-18*a);x.stroke();x.beginPath();x.moveTo(X+10,py);x.lineTo(X+24,py+18*a);x.stroke();
-    x.fillStyle='#f2c9a5';x.beginPath();x.arc(X,py-14,11,0,7);x.fill();x.fillStyle='#ffd23f';x.beginPath();x.arc(X,py-17,11,Math.PI,0);x.fill();
+    {const im=AVIMG[archP],R=19,hy=py-20;if(im&&im.complete&&im.naturalWidth){x.save();x.beginPath();x.arc(X,hy,R,0,7);x.clip();x.drawImage(im,X-R,hy-R,2*R,2*R);x.restore();x.strokeStyle=COL[archP]||'#fff';x.lineWidth=3;x.beginPath();x.arc(X,hy,R,0,7);x.stroke()}
+   else{x.fillStyle='#f2c9a5';x.beginPath();x.arc(X,hy,R,0,7);x.fill()}}
     x.font='bold 22px Nunito,sans-serif';for(const p of st.pops){p.t+=dt;x.globalAlpha=Math.max(0,1-p.t/.8);x.fillStyle=p.c;x.fillText(p.s,p.x,p.y-p.t*50)}x.globalAlpha=1;st.pops=st.pops.filter(p=>p.t<.8);
     x.fillStyle='#ffffffcc';x.fillRect(0,H-4,W*(1-el/DUR),4);
     st.raf=requestAnimationFrame(f)})(st.last)}
