@@ -188,7 +188,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.24</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.25</span></div>
   </div>
 </div>
 
@@ -1433,7 +1433,8 @@ $('aClose').addEventListener('click',()=>home());
 /* le logo n'ouvre l'admin que sur le téléphone de François : il s'active une fois avec le lien secret …/#admin-francois */
 try{if(location.hash==='#admin-francois'){LS.set('adminDevice',true);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
 const isAdminDevice=()=>LS.get('adminDevice',false)||!!LS.get('adminCode',null);
-$('logo').addEventListener('click',()=>{if(isAdminDevice())openAdmin()});
+/* ailleurs (APK…) : 7 tapes rapides sur le logo ouvrent la demande de code admin */
+{let n=0,t=0;$('logo').addEventListener('click',()=>{if(isAdminDevice()){openAdmin();return}n=Date.now()-t<700?n+1:1;t=Date.now();if(n>=7){n=0;openAdmin()}})}
 
 /* journal d'utilisation : ouverture de l'appli (au plus une fois par demi-heure) et entraînements */
 function logEvent(kind,player,game){try{fetch(`${SB_URL}/rest/v1/duel_events`,{method:'POST',headers:{...hdr,Prefer:'return=minimal'},body:JSON.stringify({kind,player:player||null,game:game||null})}).catch(()=>{})}catch(e){}}
