@@ -153,7 +153,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #end .score{font-family:"Lilita One",sans-serif;font-size:clamp(56px,16vw,86px);line-height:1;color:var(--yel);margin:14px 0 0}
 #end .det{color:var(--mut);margin:6px 0 20px}
 #end .res{background:var(--bg2);border-radius:20px;padding:16px;margin-bottom:20px;font-weight:800}
-#end .btn{min-width:240px}
+#end .btn{min-width:240px;transition:opacity .25s}
 </style>
 <style>
 #admin{background:#0b1c2c}
@@ -276,7 +276,9 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const screens=['splash','who','home','game','end','admin'];
-const go=s=>screens.forEach(x=>$(x).classList.toggle('hide',x!==s));
+const go=s=>{screens.forEach(x=>$(x).classList.toggle('hide',x!==s));
+  /* écran de fin : le bouton ignore le doigt pendant un peu plus d'une seconde, pour ne pas le fermer dans l'élan */
+  if(s==='end'){const b=$('eBack');b.disabled=true;b.style.opacity=.35;clearTimeout(go.t);go.t=setTimeout(()=>{b.disabled=false;b.style.opacity=''},1200)}};
 const sec=ms=>(ms/1000).toFixed(2).replace('.',',')+' s';
 const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' et '+a[a.length-1];
 const plural=(n,w)=>`${n} ${w}${n>1?'s':''}`;
