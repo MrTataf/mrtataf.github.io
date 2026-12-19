@@ -188,7 +188,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.23</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.24</span></div>
   </div>
 </div>
 
@@ -1678,14 +1678,18 @@ $('pvClose').addEventListener('click',()=>$('provoc').classList.add('hide'));
 $('provoc').addEventListener('click',e=>{if(e.target===$('provoc'))$('provoc').classList.add('hide')});
 /* messages reçus : affichés un par un à l'ouverture */
 let inboxQ=[];
-async function checkInbox(){if(!tab||online===false)return;
-  try{const r=await fetch(`${SB_URL}/rest/v1/duel_msgs?select=id,sender,recipient,msg&seen=is.false&recipient=in.(${tab.map(encodeURIComponent).join(',')})&order=id.asc&limit=20`,{headers:hdr});if(!r.ok)return;
-    const ms=await r.json(),known=new Set([...inboxQ.map(m=>m.id),...LS.get('seenMsgs',[])]);for(const m of ms)if(!known.has(m.id))inboxQ.push(m);showInbox()}catch(e){}}
+async function checkInbox(){if(!tab||online===false||!$('inbox').classList.contains('hide'))return;
+  try{const since=new Date(Date.now()-24*3600e3).toISOString();
+    const r=await fetch(`${SB_URL}/rest/v1/duel_msgs?select=id,sender,recipient,msg&seen=is.false&created_at=gt.${since}&recipient=in.(${tab.map(encodeURIComponent).join(',')})&order=id.desc&limit=30`,{headers:hdr});if(!r.ok)return;
+    const seen=new Set([...LS.get('seenMsgs',[]),...inboxQ.map(m=>m.id)]),ms=(await r.json()).filter(m=>!seen.has(m.id));if(!ms.length)return;
+    /* tout est marqué lu d'un coup ; on n'affiche que la dernière provocation de chaque personne */
+    const ids=ms.map(m=>m.id);LS.set('seenMsgs',[...LS.get('seenMsgs',[]),...ids].slice(-200));if(!isAdminDevice())rpc('duel_msg_seen',{p_ids:ids});
+    const keep={};for(const m of ms){const k=m.sender+'>'+m.recipient;if(!keep[k])keep[k]=m}
+    inboxQ.push(...Object.values(keep).slice(0,3).reverse());showInbox()}catch(e){}}
 function showInbox(){if(!inboxQ.length||!$('inbox').classList.contains('hide')||$('home').classList.contains('hide')||!$('trophy').classList.contains('hide')||!$('podium').classList.contains('hide'))return;
   const m=inboxQ.shift();
   $('ibBody').innerHTML=`<span class="tpop">${av(m.sender,110)}</span><small class="pk">${esc(m.sender)} → ${esc(m.recipient)}</small><h2 class="tpop" style="animation-delay:.2s">${esc(PROVOC[m.msg]||'😏')}</h2>`;
   $('inbox').classList.remove('hide');beep(660,.08);setTimeout(()=>beep(990,.12),120);try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
-  if(!isAdminDevice())rpc('duel_msg_seen',{p_ids:[m.id]});else LS.set('seenMsgs',[...LS.get('seenMsgs',[]),m.id].slice(-100)); /* sur le téléphone admin : vu ici seulement */
   $('ibReply').onclick=()=>{$('inbox').classList.add('hide');openProvoc(m.recipient,m.sender)};
   const b=$('ibOk');b.disabled=true;setTimeout(()=>{b.disabled=false},900);b.onclick=()=>{$('inbox').classList.add('hide');setTimeout(showInbox,300)}}
 
