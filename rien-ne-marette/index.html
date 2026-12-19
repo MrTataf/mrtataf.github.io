@@ -174,6 +174,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <h1>Rien ne <span>Marette&nbsp;!</span></h1>
     <p class="sub">Un jeu différent chaque jour, le même défi pour tous. Le meilleur score gagne la journée.</p>
     <p class="mot" id="mot"></p>
+    <div id="demoNote" class="hide"><b>Mode démo</b>Dans la vraie version, Léa a sa tablette, Yaël et Anaïs partagent l'autre, et tout le monde voit les mêmes scores. Ici, rien de ce que tu joues ne compte.</div>
     <div id="banner"></div>
     <div class="board" id="board"></div>
     <p class="lab">Journées gagnées</p>
@@ -188,7 +189,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.29</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.30</span></div>
   </div>
 </div>
 
@@ -325,6 +326,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .mapp{display:flex;align-items:center;gap:12px;background:var(--bg2);border-radius:18px;padding:12px;color:#fff;text-decoration:none;transition:transform .14s cubic-bezier(.3,1.6,.5,1)}
 .mapp:active{transform:scale(.95)}.mapp img{width:52px;height:52px;border-radius:14px;flex:none;box-shadow:0 4px 10px #0006}
 .mapp b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:18px;line-height:1.1}
+#demoNote{background:#ffd23f;color:#2b2100;border-radius:18px;padding:12px 16px;margin:0 0 14px;font-size:14px;font-weight:700;line-height:1.4;text-align:center}#demoNote b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:20px}
 .tend{display:flex;flex-direction:column;gap:10px;margin-top:10px;width:100%;max-width:300px}
 </style>
 <style>
@@ -670,7 +672,7 @@ function renderHome(){
   $('today').querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>openGame(b.dataset.play)));
   renderTrophies();
   {const days=dayNum(NEW_DAY)-dayNum(today);$('mystery').innerHTML=days>0?`<div class="myst"><span>🔒</span><div><b>Jeu mystère</b>Arrive dans ${plural(days,'jour')}</div></div>`:''}
-  $('offline').classList.toggle('hide',online!==false);{const sb=$('simBadge');sb.classList.toggle('hide',!OFF&&!VISIT);sb.textContent=VISIT?'VISITE':'TEST J+'+OFF}
+  $('offline').classList.toggle('hide',online!==false);{const sb=$('simBadge');sb.classList.toggle('hide',!OFF&&!VISIT);sb.textContent=VISIT?'DÉMO':'TEST J+'+OFF}$('demoNote').classList.toggle('hide',!VISIT);
   if(VISIT)$('today').querySelectorAll('.jokers').forEach(e=>e.remove());renderNask();
   const past=Object.keys(m).filter(d=>closed(d,m,today)).sort().reverse().slice(0,14);
   $('hist').innerHTML=past.length?`<h3>Les derniers jours</h3><div class="r head"><span>Jour</span>${PLAYERS.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`+past.map(d=>{const gd=gameOf(d),x=winnerOf(m[d],gd),F=GAMES[gd].fmt;return `<div class="r"><span>${esc(shortDay(d))}<small>${esc(GAMES[gd].name)}</small></span>${PLAYERS.map(p=>`<span class="${x===p?'w':''}">${m[d][p]?esc((isForfeit(m[d][p])?'Abandon':F(m[d][p].strokes)).replace(/ (coups?|étages?|points?)$/,'').replace(/^Niveau /,'')):'–'}</span>`).join('')}</div>`}).join(''):'';
