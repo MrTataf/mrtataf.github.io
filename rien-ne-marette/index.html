@@ -185,7 +185,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div id="mystery"></div>
     <div class="trophies" id="trophies"></div>
     <div class="hist" id="hist"></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.17</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.18</span></div>
   </div>
 </div>
 
@@ -1520,13 +1520,18 @@ const pushOK=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notificat
 function b64u(s){const b=atob((s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(b,c=>c.charCodeAt(0))}
 async function pushSub(){const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();
   if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
-  const j=s.toJSON();const r=await rpc('duel_push_save',{p_players:tab,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth});return !!r.ok}
+  const save=async()=>{const j=s.toJSON();return rpc('duel_push_save',{p_players:tab,p_endpoint:j.endpoint,p_p256dh:j.keys.p256dh,p_auth:j.keys.auth})};
+  let r=await save();
+  /* abonnement refusé par le service de notifications : on en refait un neuf */
+  if(r.dead){try{await s.unsubscribe()}catch(e){}s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});r=await save()}
+  return !!r.ok}
 function renderNask(){const el=$('nask');
   if(!pushOK()||!tab||Notification.permission!=='default'||LS.get('nask',0)||!rows.some(r=>tab.includes(r.player))){el.innerHTML='';return}
   el.innerHTML=`<div class="nask"><span class="bell">🔔</span><span>Un petit rappel le soir si ${tab.length>1?'vous n\'avez':'tu n\'as'} pas joué ?</span><div><button class="jbtn" id="nYes">Oui</button><button class="ghost" id="nNo">Non</button></div></div>`;
-  $('nYes').onclick=async()=>{LS.set('nask',1);el.innerHTML='';try{if(await Notification.requestPermission()==='granted'&&await pushSub())LS.set('pushDay',dayKey())}catch(e){}};
+  $('nYes').onclick=async()=>{LS.set('nask',1);el.innerHTML='';try{if(await Notification.requestPermission()==='granted')await pushSub()}catch(e){}};
   $('nNo').onclick=()=>{LS.set('nask',1);el.innerHTML=''}}
-async function pushRefresh(){if(!pushOK()||!tab||Notification.permission!=='granted'||LS.get('pushDay',null)===dayKey())return;try{if(await pushSub())LS.set('pushDay',dayKey())}catch(e){}}
+/* à chaque ouverture (au plus toutes les 30 min, ou dès que la tablette change) : l'abonnement est renvoyé au serveur */
+async function pushRefresh(){if(!pushOK()||!tab||Notification.permission!=='granted')return;const k=tab.join('+')+'|'+Math.floor(Date.now()/18e5);if(LS.get('pushKey',null)===k)return;try{if(await pushSub())LS.set('pushKey',k)}catch(e){}}
 
 /* =================== MODE DÉCOUVERTE (visite guidée, la première fois) =================== */
 let tourI=0,tourT=[];
