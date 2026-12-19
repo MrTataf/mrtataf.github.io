@@ -441,7 +441,7 @@ function renderHome(){
   /* série de victoires d'affilée (journées terminées, la plus récente d'abord) */
   {let st=0;for(const d of Object.keys(m).filter(d=>closed(d,m,today)).sort().reverse()){if(winnerOf(m[d],gameOf(d))==='Léa')st++;else break}
    $('legend').innerHTML=st>=2?`<span>La Léa-gende est en marche<small>${st} victoires d'affilée</small></span>`:''}
-  {const hr=+new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',hourCycle:'h23'}).format(new Date());
+  {const hr=+new Intl.DateTimeFormat('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).find(x=>x.type==='hour').value;
    const hi=hr<5?'Encore debout':hr<12?'Bonjour':hr<18?'Salut':'Bonsoir';
    $('mot').innerHTML=`<span class="hello">${hi} ${esc(list(tab))} !</span><b>Le mot du jour</b>${esc(motDuJour(today))}`}
   const sk=streaks(m,today),champ=weekChamp(m);
@@ -1017,6 +1017,9 @@ $('eBack').addEventListener('click',()=>{if(fromAdmin){fromAdmin=false;openAdmin
 async function home(){if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}}cur=null;go('home');renderHome();logOpen();await flush();await pull();renderHome()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('home').classList.contains('hide'))home()});
 addEventListener('online',()=>{flush()});
+/* appli installée (APK ou écran d'accueil) : on passe en plein écran au premier appui, et on y revient si on en sort */
+{const installed=()=>matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||document.referrer.startsWith('android-app://');
+ addEventListener('pointerdown',()=>{if(!installed()||document.fullscreenElement||!document.documentElement.requestFullscreen)return;document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{})},true)}
 try{if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 let booted=false;const skip=()=>{if(booted)return;booted=true;tab?home():go('who')};
 $('splash').addEventListener('click',skip);setTimeout(skip,2400);
