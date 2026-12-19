@@ -189,7 +189,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.48</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.49</span></div>
   </div>
 </div>
 
@@ -581,8 +581,8 @@ const GAMES={
 const ORDER=Object.keys(GAMES);
 /* toutes les 2 semaines (à partir d'un lundi), les 14 jeux passent une fois chacun, dans un ordre surprise */
 /* le 15e jeu (Les Ricochets) arrive le lundi NEW_DAY : avant, la rotation reste exactement la même qu'avant */
-const NEW_GAME='tetris',NEW_DAY='2027-01-18',NEW6=['fleches','cote','gros','jacques','compte','pareil'],CUT='2026-12-20';
-const ORDER14=ORDER.filter(g=>g!==NEW_GAME&&!NEW6.includes(g)),ORDER20=ORDER.filter(g=>g!==NEW_GAME);
+const NEW_GAME='tetris',NEW_DAY='9999-12-31',NEW6=['fleches','cote','gros','jacques','compte','pareil'],CUT='2026-12-20';
+const ORDER14=ORDER.filter(g=>g!==NEW_GAME&&!NEW6.includes(g)),ORDER20=ORDER.slice(); /* Les Briques sont un jeu comme les autres */
 const gamesAt=k=>k>=NEW_DAY?ORDER:k>=CUT?ORDER20:ORDER14;
 /* à partir du CUT : les 20 jeux passent une fois chacun tous les 20 jours, dans un ordre surprise */
 const cyc20={};function cycle20(b){if(cyc20[b])return cyc20[b];const R=rng('cycle20|'+b),a=ORDER20.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
@@ -706,7 +706,7 @@ function renderHome(){
   $('today').querySelectorAll('[data-joker]').forEach(b=>b.addEventListener('click',()=>useJoker(b.dataset.joker,b)));
   $('today').querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>openGame(b.dataset.play)));
   renderTrophies();
-  {const days=dayNum(NEW_DAY)-dayNum(today);$('mystery').innerHTML=days>0?`<div class="myst"><span>🔒</span><div><b>Jeu mystère</b>Arrive dans ${plural(days,'jour')}</div></div>`:''}
+  {const days=dayNum(NEW_DAY)-dayNum(today);$('mystery').innerHTML=days>0&&days<400?`<div class="myst"><span>🔒</span><div><b>Jeu mystère</b>Arrive dans ${plural(days,'jour')}</div></div>`:''}
   $('offline').classList.toggle('hide',online!==false);if(typeof archBtn==='function')archBtn();{const sb=$('simBadge');sb.classList.toggle('hide',!OFF&&!VISIT);sb.textContent=VISIT?'DÉMO':'TEST J+'+OFF}$('demoNote').classList.toggle('hide',!VISIT);
   if(VISIT)$('today').querySelectorAll('.jokers').forEach(e=>e.remove());renderNask();
   const past=Object.keys(m).filter(d=>closed(d,m,today)).sort().reverse().slice(0,14);
@@ -1486,7 +1486,7 @@ function renderAdmin(d){
   const rec=ORDER.map(g=>{const G=GAMES[g],b=G.better==='high'?-1:1;return[g,PLAYERS.map(p=>{const v=sc.filter(r=>r.player===p&&r.game===g&&!isForfeit(r)).map(r=>r.strokes);if(!v.length)return '–';return G.fmt(b>0?Math.min(...v):Math.max(...v))})]});
   B.innerHTML=`
   <div class="abox"><h3>Test des jours</h3><p>${OFF?`Mode test : <b style="color:#ffd23f">${esc(dayLabel(dayKey()))}</b> (jour +${OFF}). Rien n'est envoyé aux autres.`:'Avance les jours sur ce téléphone pour tester. Rien n\'est envoyé aux autres.'}</p>
-    <button class="btn" id="aNext" style="width:100%;margin-top:8px">Jour suivant ▶</button>${dayKey()<NEW_DAY?`<button class="ghost" id="aJump" style="width:100%;margin-top:8px">Aller au jour du jeu mystère</button>`:''}
+    <button class="btn" id="aNext" style="width:100%;margin-top:8px">Jour suivant ▶</button>${false?`<button class="ghost" id="aJump" style="width:100%;margin-top:8px">Aller au jour du jeu mystère</button>`:''}
     ${OFF?`<button class="ghost" id="aSimO" style="width:100%;margin-top:8px">Faire jouer les autres (scores au hasard)</button><button class="ghost" id="aToday" style="width:100%;margin-top:8px">Revenir à aujourd'hui</button>`:''}</div>
   <div class="abox"><h3>Notifications de ce téléphone</h3><p id="aNotifSt">Vérification…</p><button class="ghost" id="aNotif" style="width:100%;margin-top:8px">Activer / réparer les notifications</button></div>
   <div class="abox"><h3>Mode admin</h3><p>Tablette actuelle : <b style="color:#fff">${esc(tab?tab.join(' & '):'aucune')}</b>. Ferme l'admin pour revenir en mode joueur.</p>
