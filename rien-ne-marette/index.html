@@ -183,7 +183,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div id="nask"></div>
     <div class="trophies" id="trophies"></div>
     <div class="hist" id="hist"></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.13</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.14</span></div>
   </div>
 </div>
 
@@ -683,7 +683,7 @@ function checkTrophies(){
   showNextTrophy();
 }
 function renderTrophies(){
-  $('trophies').innerHTML=`<h3>Trophées</h3>`+tab.map(p=>{const got=earned(p);return `<div class="tshelf"><div class="tname">${av(p,30)}<b>${esc(p)}</b><span>${got.size}/${TROPHIES.length}</span></div><div class="tgrid">${TROPHIES.map(t=>`<button class="tb ${got.has(t.id)?'on':''}" data-t="${t.id}" aria-label="${esc(t.name)}"><span>${got.has(t.id)?t.ic:'?'}</span></button>`).join('')}</div></div>`}).join('')+`<p class="thint" id="thint"></p>`;
+  $('trophies').innerHTML=`<h3>Trophées</h3>`+[...tab,...PLAYERS.filter(x=>!tab.includes(x))].map(p=>{const got=earned(p);return `<div class="tshelf"><div class="tname">${av(p,30)}<b>${esc(p)}</b><span>${got.size}/${TROPHIES.length}</span></div><div class="tgrid">${TROPHIES.map(t=>`<button class="tb ${got.has(t.id)?'on':''}" data-t="${t.id}" aria-label="${esc(t.name)}"><span>${got.has(t.id)?t.ic:'?'}</span></button>`).join('')}</div></div>`}).join('')+`<p class="thint" id="thint"></p>`;
   $('trophies').querySelectorAll('.tb').forEach(b=>b.addEventListener('click',()=>{const t=TROPHIES.find(x=>x.id===b.dataset.t);$('thint').innerHTML=`<b>${esc(t.name)}</b> : ${esc(t.desc)}${b.classList.contains('on')?' · débloqué !':''}`}));
 }
 
