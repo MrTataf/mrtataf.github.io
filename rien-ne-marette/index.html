@@ -1622,7 +1622,7 @@ function tourShow(i){tourT.forEach(t=>{clearTimeout(t);clearInterval(t)});tourT=
   const last=tourI===S.length-1;$('tNext').classList.toggle('hide',last);$('tSkip').classList.toggle('hide',last);$('tPrev').style.visibility=tourI?'visible':'hidden';
   if(tourI)beep(520+tourI*40,.06);s.go&&s.go()}
 function startTour(){if(!tab)return;go('tour');tourShow(0)}
-function tourEnd(goHome=true){tourT.forEach(t=>{clearTimeout(t);clearInterval(t)});tourT=[];LS.set('tourDone',1);if(goHome)home()}
+function tourEnd(goHome=true){tourT.forEach(t=>{clearTimeout(t);clearInterval(t)});tourT=[];if(!VISIT)LS.set('tourDone',1);if(goHome)home()}
 $('tNext').addEventListener('click',()=>tourShow(tourI+1));
 $('tPrev').addEventListener('click',()=>tourShow(tourI-1));
 $('tSkip').addEventListener('click',()=>tourEnd());
