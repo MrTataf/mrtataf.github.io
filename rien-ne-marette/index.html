@@ -185,7 +185,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div id="mystery"></div>
     <div class="trophies" id="trophies"></div>
     <div class="hist" id="hist"></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.18</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.19</span></div>
   </div>
 </div>
 
@@ -1636,12 +1636,12 @@ $('provoc').addEventListener('click',e=>{if(e.target===$('provoc'))$('provoc').c
 let inboxQ=[];
 async function checkInbox(){if(!tab||online===false)return;
   try{const r=await fetch(`${SB_URL}/rest/v1/duel_msgs?select=id,sender,recipient,msg&seen=is.false&recipient=in.(${tab.map(encodeURIComponent).join(',')})&order=id.asc&limit=20`,{headers:hdr});if(!r.ok)return;
-    const ms=await r.json(),known=new Set(inboxQ.map(m=>m.id));for(const m of ms)if(!known.has(m.id))inboxQ.push(m);showInbox()}catch(e){}}
+    const ms=await r.json(),known=new Set([...inboxQ.map(m=>m.id),...LS.get('seenMsgs',[])]);for(const m of ms)if(!known.has(m.id))inboxQ.push(m);showInbox()}catch(e){}}
 function showInbox(){if(!inboxQ.length||!$('inbox').classList.contains('hide')||$('home').classList.contains('hide')||!$('trophy').classList.contains('hide')||!$('podium').classList.contains('hide'))return;
   const m=inboxQ.shift();
   $('ibBody').innerHTML=`<span class="tpop">${av(m.sender,110)}</span><small class="pk">${esc(m.sender)} → ${esc(m.recipient)}</small><h2 class="tpop" style="animation-delay:.2s">${esc(PROVOC[m.msg]||'😏')}</h2>`;
   $('inbox').classList.remove('hide');beep(660,.08);setTimeout(()=>beep(990,.12),120);try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
-  if(!isAdminDevice())rpc('duel_msg_seen',{p_ids:[m.id]});
+  if(!isAdminDevice())rpc('duel_msg_seen',{p_ids:[m.id]});else LS.set('seenMsgs',[...LS.get('seenMsgs',[]),m.id].slice(-100)); /* sur le téléphone admin : vu ici seulement */
   $('ibReply').onclick=()=>{$('inbox').classList.add('hide');openProvoc(m.recipient,m.sender)};
   const b=$('ibOk');b.disabled=true;setTimeout(()=>{b.disabled=false},900);b.onclick=()=>{$('inbox').classList.add('hide');setTimeout(showInbox,300)}}
 
