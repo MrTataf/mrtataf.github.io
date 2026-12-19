@@ -183,7 +183,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div id="nask"></div>
     <div class="trophies" id="trophies"></div>
     <div class="hist" id="hist"></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.14</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.15</span></div>
   </div>
 </div>
 
@@ -910,7 +910,7 @@ function golf(api){
       if(state==='roll'&&Math.hypot(ball.vx,ball.vy)<.07){ball.vx=ball.vy=0;state='idle';if(run.cur>=MAXS){state='done';api.pop('Trop de coups !',`Ce trou compte ${MAXS} coups`);finishHole(MAXS)}}
     }else if(state==='sink'){
       sinkT++;ball.x+=(L.hole.x-ball.x)*.25;ball.y+=(L.hole.y-ball.y)*.25;ball.sc=Math.max(0,1-sinkT/14);
-      if(sinkT===14){state='done';const n=run.cur;if(n<L.par){cheer();api.pop('Yeah ! Rien ne Marette !',word(n,L.par)+' · '+plural(n,'coup'),3500)}else api.pop(word(n,L.par),plural(n,'coup'));beep(880,.12);setTimeout(()=>beep(1320,.18),120);finishHole(n)}
+      if(sinkT===14){state='done';const n=run.cur;if(n<L.par){api.pop('Bravo !',word(n,L.par)+' · '+plural(n,'coup'),3500)}else api.pop(word(n,L.par),plural(n,'coup'));beep(880,.12);setTimeout(()=>beep(1320,.18),120);finishHole(n)}
     }
   }
   function rr(x,y,w,h,r){ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)}
@@ -970,7 +970,7 @@ function memoire(api){
     later(()=>{pads.setAttribute('aria-disabled','false');mm.textContent='À toi !';pos=0},400+level*sp)}
   pads.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b||pads.getAttribute('aria-disabled')==='true')return;const k=+b.dataset.k;light(k,180);
     if(k!==seq[pos]){pads.setAttribute('aria-disabled','true');mm.textContent='Raté !';beep(110,.4,'sawtooth',.08);later(()=>api.done(level-1),900);return}
-    pos++;if(pos===level){pads.setAttribute('aria-disabled','true');if(level>=seq.length){api.done(level);return}const yeah=level%5===0;if(yeah)cheer();mm.textContent=yeah?'Yeah ! Rien ne Marette !':'Bravo !';level++;later(show,yeah?3200:700)}});
+    pos++;if(pos===level){pads.setAttribute('aria-disabled','true');if(level>=seq.length){api.done(level);return}const yeah=false;mm.textContent='Bravo !';level++;later(show,yeah?3200:700)}});
   api.onStop(()=>{alive=false;tm.forEach(clearTimeout)});
   show();
 }
@@ -988,7 +988,7 @@ function chrono(api){
     if(k>=3)return;
     if(!run){if(cb.textContent==='Essai suivant'){setup();return}run=true;t0=performance.now();cb.textContent='Stop !';beep(660,.06);tick();return}
     run=false;cancelAnimationFrame(raf);const t=(performance.now()-t0)/1000,e=Math.abs(t-goals[k])*1000;total+=e;errs.push(e);beep(e<100?1046:440,.15);
-    cc.textContent=t.toFixed(2).replace('.',',');if(e<60)cheer();cr.textContent=e<60?`Yeah ! Rien ne Marette ! Écart : ${sec(e)}`:`Écart : ${sec(e)}${e<200?' · Très bien !':''}`;k++;hud();
+    cc.textContent=t.toFixed(2).replace('.',',');cr.textContent=e<60?`Parfait ! Écart : ${sec(e)}`:`Écart : ${sec(e)}${e<200?' · Très bien !':''}`;k++;hud();
     if(k>=3){cb.textContent='Terminé';setTimeout(()=>api.done(total,errs),1200)}else cb.textContent='Essai suivant';
   });
   api.onStop(()=>{alive=false;cancelAnimationFrame(raf)});
@@ -1040,7 +1040,7 @@ function tour(api){
   function size(){const r=st.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);const s=Math.min(r.width/W,r.height/H);view={s,ox:(r.width-W*s)/2,oy:(r.height-H*s)/2,dpr}}
   const ro=new ResizeObserver(size);ro.observe(st);size();
   const pf=document.createElement('div');pf.className='perf';st.appendChild(pf);
-  let streak=0;const perfect=()=>{streak++;const yeah=streak%3===0;if(yeah)cheer();pf.textContent=yeah?'Yeah ! Rien ne Marette !':'Parfait !';pf.classList.remove('go','long');void pf.offsetWidth;pf.classList.add(yeah?'long':'go')};
+  let streak=0;const perfect=()=>{streak++;const yeah=false;pf.textContent='Parfait !';pf.classList.remove('go','long');void pf.offsetWidth;pf.classList.add(yeah?'long':'go')};
   const lvl=()=>stack.length-1;
   const hud=()=>api.hud([[lvl(),'Étages'],[Math.round(mv.w/2)+'%','Largeur']]);
   const spawn=()=>{const k=lvl(),w=stack[stack.length-1].w;mv={x:k%2?-w:W,w,dir:k%2?1:-1};hud()};
