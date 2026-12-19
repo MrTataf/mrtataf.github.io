@@ -182,7 +182,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <p class="net" id="net"></p>
     <div class="trophies" id="trophies"></div>
     <div class="hist" id="hist"></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.0</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.1</span></div>
   </div>
 </div>
 
@@ -532,11 +532,13 @@ function renderHome(){
     else if(x)h+=`<p class="win">${esc(x)} ${wait.length?'est en tête':'gagne la journée'}</p>`;
     const tn=tieNote(t,g);if(tn)h+=`<p style="font-size:14px">${esc(tn)}</p>`;
     /* clin d'œil : Anaïs devant Yaël */
-    {const rk=ranked(t,g).map(r=>r.player),before=p=>t[p]&&!isForfeit(t[p])&&t['Yaël']&&rk.indexOf(p)<rk.indexOf('Yaël');
-     if(before('Anaïs'))h+=`<p class="pun">Yaël s'est fait Anaïs-thésier</p>`;
-     if(before('Léa'))h+=`<p class="pun lea">Yaël s'est fait Léa-miner !</p>`;
-     if(t['Anaïs']&&t['Yaël']&&!isForfeit(t['Yaël'])&&rk.indexOf('Yaël')<rk.indexOf('Anaïs'))h+=`<p class="pun yael">Anaïs s'est fait Yaël-iminer !</p>`;
-     if(x==='Yaël'&&bigWin(t,g))h+=`<p class="pun yael">Yaël-émentaire, mon cher Watson</p>`}
+    /* une seule phrase rigolote, tirée au hasard parmi celles qui collent (la même toute la journée) */
+    {const rk=ranked(t,g).map(r=>r.player),before=p=>t[p]&&!isForfeit(t[p])&&t['Yaël']&&rk.indexOf(p)<rk.indexOf('Yaël'),puns=[];
+     if(before('Anaïs'))puns.push(`<p class="pun">Yaël s'est fait Anaïs-thésier</p>`);
+     if(before('Léa'))puns.push(`<p class="pun lea">Yaël s'est fait Léa-miner !</p>`);
+     if(t['Anaïs']&&t['Yaël']&&!isForfeit(t['Yaël'])&&rk.indexOf('Yaël')<rk.indexOf('Anaïs'))puns.push(`<p class="pun yael">Anaïs s'est fait Yaël-iminer !</p>`);
+     if(x==='Yaël'&&bigWin(t,g))puns.push(`<p class="pun yael">Yaël-émentaire, mon cher Watson</p>`);
+     if(puns.length)h+=puns[Math.floor(rng('pun|'+today+'|'+puns.length)()*puns.length)]}
     if(wait.length)h+=`<p>En attente de ${esc(list(wait))}.</p>`;
     {const jk=tab.filter(p=>t[p]);if(jk.length)h+=`<div class="jokers">`+jk.map(p=>{const n=jokersLeft(p),fo=isForfeit(t[p]);return `<div class="jrow">${tab.length>1?av(p,30):''}<span class="hearts" title="Jokers de la semaine">${hearts(n)}</span>${n?`<button class="jbtn" data-joker="${esc(p)}"><span>${fo?'Rattraper avec un joker':'Rejouer avec un joker'}</span></button>`:''}</div>`}).join('')+`</div>`}
     h+=`<p class="next">Prochain défi dans <b>${untilNext()}</b></p>`;
