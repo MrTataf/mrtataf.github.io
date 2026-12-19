@@ -122,6 +122,14 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .pblock span{font-family:"Lilita One",sans-serif;font-size:48px;color:#fff;margin-top:6px}
 .pcrown{width:56px;margin-bottom:-6px}
 @keyframes rise{from{opacity:0;transform:translateY(80px)}}
+.jokers{margin:14px 0 4px;border-top:1px solid #14243a1a;padding-top:12px}
+.jrow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.jrow small{color:#5b6b7f;font-weight:700}
+.hearts{display:inline-flex;gap:4px}
+.hrt{width:22px;height:20px;display:inline-block;background:#d5dbe3;clip-path:path('M11 19 C2 12 0 8 0 5 C0 2 2.5 0 5.5 0 C8 0 10 1.5 11 3.5 C12 1.5 14 0 16.5 0 C19.5 0 22 2 22 5 C22 8 20 12 11 19Z')}
+.hrt.on{background:#e2483d}
+.jbtn{min-height:42px;padding:0 16px;background:#14243a;color:#fff;font-size:14px;border-radius:12px}
+.jhelp{font-size:12px;color:#5b6b7f;margin:4px 0 0}
 .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
 .mot{text-align:center;font-style:italic;color:var(--yel);margin:-12px 0 18px;font-size:15px}
 .hello{display:block;font-style:normal;font-family:"Lilita One",sans-serif;color:#fff;font-size:20px;margin-bottom:6px}
@@ -447,12 +455,12 @@ let rows=LS.get('rows',[]),online=null;
 const hdr={apikey:SB_KEY,'Content-Type':'application/json'};
 function addLocal(rec){if(!rows.some(r=>r.day===rec.day&&r.player===rec.player)){rows.unshift(rec);LS.set('rows',rows)}}
 async function pull(){
-  try{const r=await fetch(`${SB_URL}/rest/v1/${TABLE}?select=day,player,game,strokes,holes,ms&order=day.desc&limit=2000`,{headers:hdr});if(!r.ok)throw 0;rows=await r.json();online=true}catch(e){online=false}
+  try{const r=await fetch(`${SB_URL}/rest/v1/${TABLE}?select=day,player,game,strokes,holes,ms,tries&order=day.desc&limit=2000`,{headers:hdr});if(!r.ok)throw 0;rows=await r.json();online=true}catch(e){online=false}
   for(const rec of LS.get('pending',[]))addLocal(rec); /* seuls les scores pas encore envoyés restent en local : une remise à zéro se voit partout */
   LS.set('rows',rows);
 }
 async function push(rec){try{const r=await fetch(`${SB_URL}/rest/v1/${TABLE}`,{method:'POST',headers:{...hdr,Prefer:'return=minimal'},body:JSON.stringify(rec)});return r.ok||r.status===409}catch(e){return false}}
-async function flush(){const q=LS.get('pending',[]);if(!q.length)return;const left=[],limit=dayKey(new Date(Date.now()-2*864e5));for(const rec of q)if(!(await push(rec))&&rec.day>=limit)left.push(rec);LS.set('pending',left)}
+async function flush(){await jokerFlush();const q=LS.get('pending',[]);if(!q.length)return;const left=[],limit=dayKey(new Date(Date.now()-2*864e5));for(const rec of q)if(!(await push(rec))&&rec.day>=limit)left.push(rec);LS.set('pending',left)}
 
 /* =================== abandon =================== */
 /* quitter ou fermer l'appli en pleine partie = perdu : on enregistre le pire score possible, marqué holes:[-1] */
@@ -465,7 +473,22 @@ function forfeit(p,day,g){
   addLocal(rec);const q=LS.get('pending',[]);q.push(rec);LS.set('pending',q);return rec;
 }
 /* à l'ouverture de l'appli : une partie commencée et jamais finie compte comme un abandon */
-function checkForfeits(){if(!tab)return;for(const p of tab){const tr=LS.get('try:'+p,null);if(tr&&tr.day&&tr.game)forfeit(p,tr.day,tr.game)}}
+function checkForfeits(){if(!tab)return;for(const p of tab){const tr=LS.get('try:'+p,null);if(!tr||!tr.day||!tr.game)continue;
+  if(tr.joker){LS.del('try:'+p);LS.del(runKey(p));rpc('duel_joker_cancel',{p_player:p})} /* joker abandonné : l'ancien score reste */
+  else forfeit(p,tr.day,tr.game)}}
+/* =================== JOKERS : 3 par semaine, pour rejouer le défi du jour (le meilleur score compte) =================== */
+const JOKERS=3;
+const weekOf=k=>Math.floor((dayNum(k)+3)/7);
+function jokersLeft(p){const w=weekOf(dayKey());return Math.max(0,JOKERS-rows.filter(r=>r.player===p&&weekOf(r.day)===w).reduce((a,r)=>a+Math.max(0,(r.tries||1)-1),0))}
+const hearts=n=>Array.from({length:JOKERS},(_,i)=>`<i class="hrt ${i<n?'on':''}"></i>`).join('');
+async function useJoker(p,btn){
+  if(btn.dataset.s!=='1'){btn.dataset.s='1';btn.querySelector('span').textContent=`Sûr ? Il te restera ${plural(jokersLeft(p)-1,'joker')}`;setTimeout(()=>{if(btn.isConnected){btn.dataset.s='';renderHome()}},3500);return}
+  btn.disabled=true;const r=await rpc('duel_joker_start',{p_player:p});
+  if(!r.ok){btn.disabled=false;btn.dataset.s='';btn.querySelector('span').textContent=r.error||'Erreur';return}
+  const row=rows.find(x=>x.player===p&&x.day===dayKey());if(row)row.tries=(row.tries||1)+1;LS.set('rows',rows);
+  openGame(p,null,true);
+}
+async function jokerFlush(){const q=LS.get('jokerq',null);if(!q)return;const r=await rpc('duel_joker_score',q);if(r.ok||!r.net)LS.del('jokerq');return r}
 /* =================== classement =================== */
 /* on ne garde que les scores du bon jeu pour chaque jour (évite de mélanger d'anciens scores) */
 function byDay(){const m={};for(const r of rows){if((r.game||'golf')!==gameOf(r.day))continue;(m[r.day]=m[r.day]||{})[r.player]=r}return m}
@@ -510,10 +533,12 @@ function renderHome(){
      if(t['Anaïs']&&t['Yaël']&&!isForfeit(t['Yaël'])&&rk.indexOf('Yaël')<rk.indexOf('Anaïs'))h+=`<p class="pun yael">Anaïs s'est fait Yaël-iminer !</p>`;
      if(x==='Yaël'&&bigWin(t,g))h+=`<p class="pun yael">Yaël-émentaire, mon cher Watson</p>`}
     if(wait.length)h+=`<p>En attente de ${esc(list(wait))}.</p>`;
+    {const jk=tab.filter(p=>t[p]);if(jk.length)h+=`<div class="jokers">`+jk.map(p=>{const n=jokersLeft(p),fo=isForfeit(t[p]);return `<div class="jrow">${tab.length>1?av(p,30):''}<span class="hearts" title="Jokers de la semaine">${hearts(n)}</span>${n?`<button class="jbtn" data-joker="${esc(p)}"><span>${fo?'Rattraper avec un joker':'Rejouer avec un joker'}</span></button>`:`<small>Plus de joker · retour lundi</small>`}</div>`}).join('')+`<p class="jhelp">Un joker = rejouer le défi du jour, le meilleur score compte. ${JOKERS} par semaine, rechargés chaque lundi.</p></div>`}
     h+=`<p class="next">Prochain défi dans <b>${untilNext()}</b></p>`;
   }
   $('today').innerHTML=h;
   {const tw=reveal&&!PLAYERS.some(p=>!t[p])?winnerOf(t,g):null;if(tw&&tab.includes(tw)&&LS.get('fete',null)!==today){LS.set('fete',today);setTimeout(confetti,400)}}
+  $('today').querySelectorAll('[data-joker]').forEach(b=>b.addEventListener('click',()=>useJoker(b.dataset.joker,b)));
   $('today').querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>openGame(b.dataset.play)));
   renderTrophies();
   $('net').textContent=online===false?'Pas de connexion : les scores se mettront à jour plus tard.':'';
@@ -629,24 +654,25 @@ function hudFlash(label,text){
 function setHud(items){$('hud').innerHTML=items.map(([v,l])=>`<div class="pill"><span class="big">${esc(v)}</span><small>${esc(l)}</small></div>`).join('')}
 function pop(t,s,ms=1300){$('pop').innerHTML=`<div>${esc(t)}<small>${esc(s||'')}</small></div>`;clearTimeout(pop.h);pop.h=setTimeout(()=>{$('pop').innerHTML=''},ms)}
 /* train = nom d'un jeu pour l'entraînement : défi au hasard, rien n'est enregistré */
-function openGame(p,train){
+function openGame(p,train,joker){
   me=p;const day=dayKey(),g=train||gameOf(day),G=GAMES[g];
   go('game');$('stage').innerHTML='';setHud([]);
-  $('iKind').textContent=train?'Entraînement · ne compte pas':G.kind+' · '+me;$('iName').textContent=G.name;$('iRule').textContent=G.rule;$('iWin').textContent=G.win;$('iWarn').textContent=train?'':'Attention : une seule tentative. Si tu quittes ou fermes l\'appli en cours de partie, c\'est perdu pour aujourd\'hui !';$('quit').classList.add('hide');
+  $('iKind').textContent=train?'Entraînement · ne compte pas':joker?'Joker · '+me:G.kind+' · '+me;$('iName').textContent=G.name;$('iRule').textContent=G.rule;$('iWin').textContent=G.win;$('iWarn').textContent=train?'':joker?'Partie joker : si tu fais mieux, ton nouveau score remplace l\'ancien. Si tu quittes, ton ancien score reste.':'Attention : une seule tentative. Si tu quittes ou fermes l\'appli en cours de partie, c\'est perdu pour aujourd\'hui !';$('quit').classList.add('hide');
   $('intro').classList.remove('hide');
-  $('iGo').onclick=()=>{beep(660,.05);$('intro').classList.add('hide');countdown(()=>launch(g,day,!!train),!!train)};
+  $('iGo').onclick=()=>{beep(660,.05);$('intro').classList.add('hide');countdown(()=>launch(g,day,!!train,!!joker),!!train)};
 }
 function countdown(fn,train){
   if(!train&&gameOf(dayKey())==='golf'&&LS.get(runKey(me),null)?.day===dayKey())return fn();
   const c=$('count');let n=3;c.textContent=n;c.classList.remove('hide');beep(520,.12);
   const iv=setInterval(()=>{n--;if(n>0){c.textContent=n;beep(520,.12)}else{clearInterval(iv);c.classList.add('hide');beep(880,.18);fn()}},700);
 }
-function launch(g,day,train=false){
+function launch(g,day,train=false,joker=false){
   if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}}
   const st=$('stage');st.innerHTML='<div id="pop"></div>';
-  cur={g,day,p:me,t0:performance.now(),stop:null,train};
-  if(!train)LS.set('try:'+me,{day,game:g});
-  {const qb=$('quit');qb.dataset.s='';qb.textContent=train?'Quitter':'Abandonner';qb.classList.remove('hide')}
+  cur={g,day,p:me,t0:performance.now(),stop:null,train,joker};
+  if(joker)LS.del(runKey(me));
+  if(!train)LS.set('try:'+me,{day,game:g,joker});
+  {const qb=$('quit');qb.dataset.s='';qb.textContent=train||joker?'Quitter':'Abandonner';qb.classList.remove('hide')}
   const seedDay=train?'entrainement-'+Date.now():day;
   const api={
     stage:st,day:seedDay,me,key:train?'run:entrainement':runKey(me),
@@ -666,6 +692,21 @@ async function endRun(score,detail,ms){
     $('eAv').innerHTML='';$('eTitle').textContent='Entraînement terminé';$('eScore').textContent=G.fmt(score);$('eDet').textContent=`${G.name} · entraînement`;
     $('eRes').textContent='C\'était pour s\'entraîner : ce score ne compte pas et n\'est envoyé à personne.';
     setTimeout(()=>go('end'),900);return;
+  }
+  if(cur.joker){
+    LS.del(runKey(me));$('eShare').classList.add('hide');
+    $('eAv').innerHTML=av(me,84);$('eTitle').textContent='Joker terminé !';$('eScore').textContent=G.fmt(score);$('eDet').textContent=`${G.name} · ${me} · joker`;$('eRes').textContent='Envoi du score…';
+    setTimeout(()=>go('end'),900);
+    LS.set('jokerq',{p_player:me,p_game:g,p_strokes:Math.round(score),p_holes:detail.slice(0,60).map(n=>Math.round(n)),p_ms:Math.round(ms)});
+    const r=await jokerFlush();await pull();
+    const t=byDay()[cur.day]||{},x=winnerOf(t,g),wait=PLAYERS.filter(p=>!t[p]);
+    let msg;
+    if(!r||!r.ok)msg=r&&r.net?'Pas de connexion : le score sera envoyé plus tard.':'Score refusé.';
+    else if(r.kept_new){msg=r.old_forfeit?'Abandon rattrapé ! Ton score compte.':`Nouveau meilleur score ! (avant : ${G.fmt(r.old)})`;setTimeout(confetti,200)}
+    else msg=`Pas mieux… ton score de ${G.fmt(r.old)} est gardé.`;
+    if(r&&r.ok&&x&&x!=='égalité'&&!wait.length)msg+=x===me?' Et tu gagnes la journée !':` ${x} reste devant.`;
+    if(r&&r.ok&&x===me&&!wait.length){cheer();$('eTitle').innerHTML='Joker gagnant&nbsp;!'}
+    $('eRes').textContent=msg;return;
   }
   const rec={day:cur.day,player:me,game:g,strokes:score,holes:detail.slice(0,60).map(n=>Math.round(n)),ms:Math.round(ms)};
   /* record perso : on compare avec ses anciens scores sur ce jeu (avant d'ajouter le nouveau) */
@@ -699,6 +740,8 @@ async function endRun(score,detail,ms){
 $('quit').addEventListener('click',async()=>{
   const b=$('quit');if(!cur||cur.finished)return;
   if(cur.train){cur.finished=true;try{cur.stop&&cur.stop()}catch(e){}LS.del('run:entrainement');b.classList.add('hide');if(fromAdmin){fromAdmin=false;openAdmin()}else home();return}
+  if(cur.joker){if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Sûr ? Ton ancien score restera';setTimeout(()=>{if(b.dataset.s==='1'){b.dataset.s='';b.textContent='Quitter'}},3500);return}
+    cur.finished=true;try{cur.stop&&cur.stop()}catch(e){}b.classList.add('hide');LS.del('try:'+me);LS.del(runKey(me));await rpc('duel_joker_cancel',{p_player:me});home();return}
   if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='Sûr ? Ce sera perdu pour aujourd\'hui';setTimeout(()=>{if(b.dataset.s==='1'){b.dataset.s='';b.textContent='Abandonner'}},3500);return}
   cur.finished=true;try{cur.stop&&cur.stop()}catch(e){}b.classList.add('hide');
   const g=cur.g,G=GAMES[g];forfeit(me,cur.day,g);
@@ -1149,7 +1192,7 @@ function renderAdmin(d){
     <button class="ghost" id="aTab" style="width:100%;margin-top:8px">Changer de tablette</button></div>
   <div class="abox"><h3>Tester tous les jeux</h3><p>Rien n'est compté ni enregistré.</p><div class="games"><div>${ORDER.map(k=>`<button data-train="${k}">${esc(GAMES[k].name)}</button>`).join('')}</div></div></div>
   <div class="abox"><h3>Journées gagnées</h3><div class="kpis">${PLAYERS.map(p=>`<div><b style="color:${COL[p]}">${w[p]}</b>${esc(p)}</div>`).join('')}</div></div>
-  <div class="abox"><h3>Qui joue ?</h3>${PLAYERS.map(p=>`<div class="arow"><span style="display:flex;gap:10px;align-items:center">${av(p,40)}<span><b>${esc(p)}</b><br><small>Dernière activité : ${esc(last(p))}</small></span></span><span style="text-align:right"><b>${plays(p)}</b> défis<br><small>${trains(p)} entraînements</small></span></div>`).join('')}
+  <div class="abox"><h3>Qui joue ?</h3>${PLAYERS.map(p=>`<div class="arow"><span style="display:flex;gap:10px;align-items:center">${av(p,40)}<span><b>${esc(p)}</b><br><small>Dernière activité : ${esc(last(p))}</small></span></span><span style="text-align:right"><b>${plays(p)}</b> défis<br><small>${trains(p)} entraînements · ${sc.filter(r=>r.player===p).reduce((a,r)=>a+Math.max(0,(r.tries||1)-1),0)} jokers</small></span></div>`).join('')}
     <p style="margin-top:10px">Dernière ouverture : tablette Léa ${esc(lastOpen('tab:Léa'))} · tablette Yaël &amp; Anaïs ${esc(lastOpen('tab:Yaël+Anaïs'))}</p></div>
   <div class="abox"><h3>Les 14 derniers jours</h3><p><span style="color:var(--yel)">■</span> défis joués &nbsp; <span style="color:#4cc3ff">■</span> ouvertures de l'appli</p><div class="bars">${act.map(a=>`<div class="bar"><span>${esc(shortDay(a.k).replace(/\.$/,''))}</span><span><i style="width:${a.p/mx*100}%"></i><i class="o" style="width:${a.o/mx*100}%;margin-top:3px"></i></span><span>${a.p}/${a.o}</span></div>`).join('')}</div></div>
   <div class="abox"><h3>Records par jeu</h3><div class="scroll"><table class="ptbl"><tr><th>Jeu</th>${PLAYERS.map(p=>`<th>${esc(p)}</th>`).join('')}</tr>${rec.map(([g,v])=>`<tr><td>${esc(GAMES[g].name)}</td>${v.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div></div>
