@@ -189,7 +189,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.46</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.47</span></div>
   </div>
 </div>
 
@@ -557,7 +557,7 @@ const GAMES={
   chrono:{name:'Le Chrono parfait',kind:'Précision',rule:'Arrête le chrono pile au temps demandé. Il disparaît au bout d\'1,5 s : à toi de compter dans ta tête. 3 essais.',win:'Le plus petit écart total gagne.',better:'low',fmt:s=>sec(s),start:chrono},
   taquin:{name:'Le Taquin',kind:'Casse-tête',rule:'Remets les chiffres dans l\'ordre de 1 à 7 en faisant glisser les cases avec le doigt vers les deux trous. Les trous doivent finir en bas à droite.',win:'Le moins de coups gagne.',better:'low',fmt:s=>plural(s,'coup'),start:taquin},
   tour:{name:'La Tour',kind:'Adresse',rule:'Tape pour lâcher chaque bloc pile sur le précédent. Ce qui dépasse tombe, et le bloc rétrécit.',win:'La plus haute tour gagne.',better:'high',fmt:s=>plural(s,'étage'),start:tour},
-  calcul:{name:'Le Calcul éclair',kind:'Calcul',rule:'15 calculs à résoudre le plus vite possible. Une erreur coûte 5 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:s=>sec(s).replace(/,\d\d s$/,m=>m.slice(0,2)+' s'),start:calcul},
+  calcul:{name:'Le Calcul éclair',kind:'Calcul',rule:'10 petits calculs à résoudre le plus vite possible. Une erreur coûte 3 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:s=>sec(s).replace(/,\d\d s$/,m=>m.slice(0,2)+' s'),start:calcul},
   sprint:{name:'Le Plus Grand',kind:'Calcul rapide',rule:'Deux petits calculs s\'affichent : touche celui qui donne le plus grand résultat. Tu as 30 secondes pour marquer un maximum de points. Une erreur retire un point.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:sprint},
   intrus:{name:'L\'Intrus',kind:'Observation',rule:'Une case n\'a pas tout à fait la même couleur que les autres : trouve-la ! 15 manches, de plus en plus dures. Une erreur coûte 2 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:intrus},
   aiguille:{name:'Le Bon Moment',kind:'Timing',rule:'L\'aiguille tourne : tape quand elle passe dans la zone verte. 12 essais, la zone rétrécit et l\'aiguille accélère.',win:'Le plus de réussites gagne.',better:'high',fmt:s=>`${s}/12`,start:aiguille},
@@ -1145,17 +1145,18 @@ function tour(api){
 
 /* =================== 7. LE CALCUL ÉCLAIR =================== */
 function calcul(api){
-  const R=api.rng('k'),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),N=15;
-  const qs=Array.from({length:N},(_,k)=>{const t=k<5?ri(0,1):ri(0,2);if(t===0){const a=ri(12,69),b=ri(8,49);return[`${a} + ${b}`,a+b]}if(t===1){const a=ri(30,99),b=ri(6,a-5);return[`${a} − ${b}`,a-b]}const a=ri(3,12),b=ri(3,12);return[`${a} × ${b}`,a*b]});
+  const R=api.rng('k'),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),N=10;
+  /* calculs simples : petites additions, petites soustractions, tables faciles */
+  const qs=Array.from({length:N},(_,k)=>{const t=k<4?ri(0,1):ri(0,2);if(t===0){const a=ri(5,30),b=ri(2,12);return[`${a} + ${b}`,a+b]}if(t===1){const a=ri(10,30),b=ri(2,9);return[`${a} − ${b}`,a-b]}const a=ri(2,6),b=ri(2,9);return[`${a} × ${b}`,a*b]});
   api.stage.insertAdjacentHTML('beforeend',`<div class="center"><div class="calc"><div class="q" id="kq"></div><div class="ans" id="ka"></div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="del" aria-label="Effacer">⌫</button><button data-n="0">0</button><button data-n="ok" class="ok">OK</button></div></div></div>`);
   const kq=api.stage.querySelector('#kq'),ka=api.stage.querySelector('#ka');
   let i=0,input='',pen=0,t0=performance.now(),lock=false,iv=0;
-  const hud=()=>api.hud([[`${Math.min(i+1,N)}/${N}`,'Calcul'],[sec(performance.now()-t0+pen),'Temps'],[pen/5000,'Erreurs']]);
+  const hud=()=>api.hud([[`${Math.min(i+1,N)}/${N}`,'Calcul'],[sec(performance.now()-t0+pen),'Temps'],[pen/3000,'Erreurs']]);
   const show=()=>{kq.textContent=qs[i][0]+' =';ka.textContent='';ka.classList.remove('bad');input='';hud()};
   function ok(){
     if(!input||lock)return;
-    if(+input===qs[i][1]){beep(700+i*20,.06,'triangle');i++;if(i>=N){clearInterval(iv);api.done(performance.now()-t0+pen,[pen/5000]);return}show()}
-    else{pen+=5000;hudFlash('Temps','+5 s');lock=true;ka.classList.add('bad');ka.textContent=qs[i][1];beep(150,.25,'sawtooth',.06);hud();setTimeout(()=>{lock=false;i++;if(i>=N){clearInterval(iv);api.done(performance.now()-t0+pen,[pen/5000]);return}show()},900)}
+    if(+input===qs[i][1]){beep(700+i*20,.06,'triangle');i++;if(i>=N){clearInterval(iv);api.done(performance.now()-t0+pen,[pen/3000]);return}show()}
+    else{pen+=3000;hudFlash('Temps','+3 s');lock=true;ka.classList.add('bad');ka.textContent=qs[i][1];beep(150,.25,'sawtooth',.06);hud();setTimeout(()=>{lock=false;i++;if(i>=N){clearInterval(iv);api.done(performance.now()-t0+pen,[pen/3000]);return}show()},900)}
   }
   api.stage.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||lock)return;const n=b.dataset.n;
     if(n==='ok')return ok();if(n==='del')input=input.slice(0,-1);else if(input.length<4)input+=n;ka.textContent=input;
