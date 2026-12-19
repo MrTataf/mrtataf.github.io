@@ -886,17 +886,20 @@ function renderAdmin(d){
   <div class="abox"><h3>Derniers scores (${sc.length})</h3>${sc.length?sc.slice(0,60).map(r=>`<div class="arow"><span><b>${esc(r.player)}</b> · ${esc(GAMES[r.game]?.name||r.game)} · ${esc(GAMES[r.game]?GAMES[r.game].fmt(r.strokes):r.strokes)}<br><small>Défi du ${esc(shortDay(r.day))} · joué ${esc(fdt(r.created_at))}</small></span><button data-del="${+r.id}">Supprimer</button></div>`).join(''):'<p>Aucun score pour l\'instant.</p>'}</div>
   <div class="abox danger"><h3>Remise à zéro</h3><p>Efface pour de bon, sans retour en arrière. Les tablettes se mettent à jour à leur prochaine ouverture.</p>
     <button id="aR1">Remettre les scores à zéro</button><button id="aR2">Tout effacer (scores + statistiques)</button><div class="aerr" id="aRE"></div></div>
-  <div class="abox"><p>Total d'événements enregistrés : ${+d.total_events||0}</p><button class="ghost" id="aOut" style="width:100%;margin-top:8px">Se déconnecter de l'admin</button></div>`;
+  <div class="abox"><p>Total d'événements enregistrés : ${+d.total_events||0}</p><button class="ghost" id="aOut" style="width:100%;margin-top:8px">Se déconnecter et oublier ce téléphone</button></div>`;
   const confirm2=(b,label,fn)=>{b.onclick=async()=>{if(b.dataset.s!=='1'){b.dataset.s='1';const old=b.textContent;b.textContent=label;setTimeout(()=>{if(b.isConnected){b.dataset.s='';b.textContent=old}},4000);return}b.disabled=true;const r=await fn();if(!r.ok){b.disabled=false;$('aRE').textContent=r.error||'Erreur.';return}const nd=await rpc('duel_admin_data',{p_code:adminCode});if(nd.ok)renderAdmin(nd)}};
   B.querySelectorAll('[data-del]').forEach(b=>confirm2(b,'Sûr ?',()=>rpc('duel_admin_delete',{p_code:adminCode,p_id:+b.dataset.del})));
   confirm2($('aR1'),'Sûr ? Appuie encore pour tout remettre à zéro',()=>rpc('duel_admin_reset',{p_code:adminCode,p_what:'scores'}));
   confirm2($('aR2'),'Sûr ? Scores ET statistiques effacés',()=>rpc('duel_admin_reset',{p_code:adminCode,p_what:'tout'}));
-  $('aOut').onclick=()=>{adminCode=null;LS.del('adminCode');home()};
+  $('aOut').onclick=()=>{adminCode=null;LS.del('adminCode');LS.del('adminDevice');home()};
   B.querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>{fromAdmin=true;openGame(tab?tab[0]:'Léa',b.dataset.train)}));
   const tb=$('aTab');tb.onclick=()=>{if(tb.dataset.s!=='1'){tb.dataset.s='1';tb.textContent='Sûr ? Appuie encore';setTimeout(()=>{if(tb.isConnected){tb.dataset.s='';tb.textContent='Changer de tablette'}},3000);return}LS.del('tab');tab=null;me=null;go('who')};
 }
 $('aClose').addEventListener('click',()=>home());
-$('logo').addEventListener('click',openAdmin);
+/* le logo n'ouvre l'admin que sur le téléphone de François : il s'active une fois avec le lien secret …/#admin-francois */
+try{if(location.hash==='#admin-francois'){LS.set('adminDevice',true);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+const isAdminDevice=()=>LS.get('adminDevice',false)||!!LS.get('adminCode',null);
+$('logo').addEventListener('click',()=>{if(isAdminDevice())openAdmin()});
 
 /* journal d'utilisation : ouverture de l'appli (au plus une fois par demi-heure) et entraînements */
 function logEvent(kind,player,game){try{fetch(`${SB_URL}/rest/v1/duel_events`,{method:'POST',headers:{...hdr,Prefer:'return=minimal'},body:JSON.stringify({kind,player:player||null,game:game||null})}).catch(()=>{})}catch(e){}}
