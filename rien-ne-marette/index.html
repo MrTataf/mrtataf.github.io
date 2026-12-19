@@ -188,7 +188,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.25</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.26</span></div>
   </div>
 </div>
 
@@ -1602,7 +1602,7 @@ function tourSlides(){
       go:()=>tourLater(()=>confetti(160),1400)}},
     ()=>({h:`<div class="tav">${tab.map(p=>`<span class="tpop">${av(p,90)}</span>`).join('')}</div><h2>${TT('À toi','À vous')} de jouer !</h2><p>${TT('Tu peux t\'entraîner autant que tu veux','Vous pouvez vous entraîner autant que vous voulez')}, ça ne compte pas.</p>
       <div class="tend"><button class="btn" id="tTrain">S'entraîner</button><button class="ghost" id="tHome">Voir le défi du jour</button></div>`,
-      go:()=>{$('tTrain').onclick=()=>{tourEnd(false);const R=rng('t'+Date.now()),g=ORDER.filter(x=>x!==gameOf(dayKey()));openGame(tab[0],g[Math.floor(R()*g.length)])};$('tHome').onclick=()=>tourEnd()}}),
+      go:()=>{$('tTrain').onclick=()=>{tourEnd(false);const R=rng('t'+Date.now()),g=gamesAt(dayKey()).filter(x=>x!==gameOf(dayKey()));openGame(tab[0],g[Math.floor(R()*g.length)])};$('tHome').onclick=()=>tourEnd()}}),
   ];
 }
 function tourShow(i){tourT.forEach(t=>{clearTimeout(t);clearInterval(t)});tourT=[];
