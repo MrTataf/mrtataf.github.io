@@ -190,7 +190,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.53</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.54</span></div>
   </div>
 </div>
 
@@ -356,13 +356,14 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .tcard:active{transform:scale(.95)}.tci{font-size:38px;line-height:1.1}.tcard b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:17px;line-height:1.15;text-align:center}
 .tcard small{color:var(--yel);font-weight:800;font-size:13px}
 .tcard.lock{background:#0b1c2c;border:2px dashed #ffffff1f;box-shadow:none;color:#ffffff40}.tcard.lock .tci{font-size:26px;opacity:.5;margin:6px 0}
-#tsheet{position:fixed;inset:0;z-index:30;background:#0a1826cc;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s both}
-.tsheet{width:100%;max-width:560px;background:var(--bg2);border-radius:28px 28px 0 0;padding:22px 18px 28px;text-align:center;animation:sheetUp .32s cubic-bezier(.2,1,.3,1) both}
-@keyframes sheetUp{from{transform:translateY(100%)}}
+#tsheet{position:fixed;inset:0;z-index:59;background:#0a182699;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;animation:fadeIn .2s both}
+.tsheet{width:100%;max-width:440px;background:#1a3650f2;border:1px solid #ffffff1f;border-radius:28px;padding:22px 18px 18px;text-align:center;box-shadow:0 24px 60px #000a;animation:sheetUp .3s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes sheetUp{from{opacity:0;transform:scale(.88)}}
+.tsheet .ghost{width:100%;margin-top:8px}
 .tsi{font-size:64px;line-height:1.1}.tsheet h2{font-size:32px;margin:2px 0 0}.tsheet .pk{display:block;margin-bottom:16px}
 .tmults{display:grid;gap:8px;margin-bottom:18px}
 .tmult{background:#0b1c2c;color:#fff;border:3px solid transparent;border-radius:16px;min-height:74px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-.tmult.on{border-color:var(--yel);background:#14304a}.tmult b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:20px}.tmult small{color:var(--yel);font-weight:800;font-size:12px;white-space:nowrap}
+.tmult.on{border-color:var(--yel);background:#14304a}.tmult b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:18px}.tmult small{color:var(--yel);font-weight:800;font-size:12px;white-space:nowrap}
 .tsheet .btn{width:100%}
 .tend{display:flex;flex-direction:column;gap:10px;margin-top:10px;width:100%;max-width:300px}
 </style>
@@ -413,7 +414,8 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   <div class="ahead"><button class="ghost" id="trBack" aria-label="Retour" style="min-width:52px;padding:0">‹</button><h2 style="flex:1;text-align:center;font-size:30px;margin:0">Entraînement</h2><span class="tcount" id="trCount"></span></div>
   <div class="pvrow" id="trWhoRow" style="margin-bottom:14px"></div>
   <div class="tgridg" id="trGrid"></div></div>
-  <div id="tsheet" class="hide"><div class="tsheet" id="tsBody"></div></div></div>
+</div>
+<div id="tsheet" class="hide"><div class="tsheet" id="tsBody"></div></div>
 <div id="profile" class="screen hide"><div class="wrap ov"><div id="pfBody"></div><button class="btn" id="pfOk">Fermer</button></div></div>
 <div id="podium" class="screen hide"><div class="wrap ov"><small class="pk">La semaine dernière</small><h2 id="podTitle"></h2><div class="pod" id="podBlocks"></div><button class="btn" id="podOk">C'est reparti !</button></div></div>
 <div id="end" class="screen hide">
@@ -1889,7 +1891,7 @@ function showInbox(){if(!inboxQ.length||!$('inbox').classList.contains('hide')||
   const b=$('ibOk');b.disabled=true;setTimeout(()=>{b.disabled=false},900);b.onclick=()=>{$('inbox').classList.add('hide');setTimeout(showInbox,300)}}
 
 /* =================== SECTION ENTRAÎNEMENT (jeux déjà terminés, longueurs ×1 ×3 ×5 ×10, records perso) =================== */
-const GICON={golf:'⛳',cibles:'🎯',memoire:'🧠',chrono:'⏱️',taquin:'🧩',tour:'🏗️',calcul:'➕',sprint:'⚖️',intrus:'🎨',aiguille:'🧭',couleurs:'🌈',combien:'👀',labyrinthe:'🌀',paires:'🃏',tetris:'🧱',fleches:'↔️',cote:'👈',gros:'🔍',jacques:'🗣️',compte:'🧮',pareil:'👯',nage:'🏊'};
+const GICON={golf:'⛳',cibles:'🎯',memoire:'🧠',chrono:'⏱️',taquin:'🧩',tour:'🏗️',calcul:'➕',sprint:'⚖️',intrus:'🎨',aiguille:'🧭',couleurs:'🌈',combien:'👀',labyrinthe:'🌀',paires:'🃏',tetris:'🧱',fleches:'↔️',cote:'👈',gros:'🔍',jacques:'🗣️',compte:'🧮',pareil:'🔁',nage:'🏊'};
 const FIXED=['memoire','tour','taquin','labyrinthe','paires','nage'],MULTS=[1,3,5,10];
 let trainP=null,trainSel=null;
 const trainKey=(g,m)=>g+'|'+m;
@@ -1912,8 +1914,9 @@ function renderTrain(){
 function openSheet(g){const G=GAMES[g],ms=FIXED.includes(g)?[1]:MULTS;trainSel={g,m:1};
   const draw=()=>{$('tsBody').innerHTML=`<div class="tsi">${GICON[g]||'🎲'}</div><h2>${esc(G.name)}</h2><small class="pk">${esc(G.kind)}</small>
     <div class="tmults" style="grid-template-columns:repeat(${ms.length},minmax(0,1fr))">${ms.map(m=>{const b=trainBest(trainP,g,m);return `<button class="tmult ${m===trainSel.m?'on':''}" data-m="${m}"><b>${m===1?'Normal':'×'+m}</b><small>${b!=null?'★ '+esc(G.fmt(b,m)):'–'}</small></button>`}).join('')}</div>
-    <button class="btn" id="tsGo">Jouer</button>`;
+    <button class="btn" id="tsGo">Jouer</button><button class="ghost" id="tsNo">Annuler</button>`;
     $('tsBody').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{trainSel.m=+b.dataset.m;beep(600,.04);draw()});
+    $('tsNo').onclick=()=>$('tsheet').classList.add('hide');
     $('tsGo').onclick=()=>{$('tsheet').classList.add('hide');startTraining(trainP,g,trainSel.m)}};
   draw();$('tsheet').classList.remove('hide')}
 $('tsheet').addEventListener('click',e=>{if(e.target===$('tsheet'))$('tsheet').classList.add('hide')});
