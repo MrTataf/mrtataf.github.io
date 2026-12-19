@@ -188,7 +188,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.27</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.28</span></div>
   </div>
 </div>
 
@@ -562,7 +562,10 @@ function gameOf(k){
 }
 
 /* =================== joueurs et serveur =================== */
-let tab=LS.get('tab',null);if(tab)tab=tab.filter(p=>PLAYERS.includes(p));if(tab&&!tab.length)tab=null;
+/* mode visite (lien …/#visite) : on regarde tout, rien ne compte ni n'est envoyé */
+try{if(location.hash==='#visite'){LS.set('visit',1);history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+const VISIT=!!LS.get('visit',0);
+let tab=LS.get('tab',null);if(VISIT)tab=['Léa','Yaël','Anaïs'];if(tab)tab=tab.filter(p=>PLAYERS.includes(p));if(tab&&!tab.length)tab=null;
 let me=tab?tab[0]:null;
 const others=()=>PLAYERS.filter(p=>p!==me);
 const runKey=p=>'run:'+p;
@@ -598,7 +601,7 @@ const JOKERS=3;
 const weekOf=k=>Math.floor((dayNum(k)+3)/7);
 function jokersLeft(p){const w=weekOf(dayKey());return Math.max(0,JOKERS-rows.filter(r=>r.player===p&&weekOf(r.day)===w).reduce((a,r)=>a+Math.max(0,(r.tries||1)-1),0))}
 const hearts=n=>Array.from({length:JOKERS},(_,i)=>`<i class="hrt ${i<n?'on':''}"></i>`).join('');
-async function useJoker(p,btn){
+async function useJoker(p,btn){if(VISIT)return;
   if(btn.dataset.s!=='1'){btn.dataset.s='1';btn.querySelector('span').textContent='Sûr ?';setTimeout(()=>{if(btn.isConnected){btn.dataset.s='';renderHome()}},3500);return}
   btn.disabled=true;const r=await rpc('duel_joker_start',{p_player:p});
   if(!r.ok){btn.disabled=false;btn.dataset.s='';btn.querySelector('span').textContent=r.error||'Erreur';return}
@@ -665,7 +668,8 @@ function renderHome(){
   $('today').querySelectorAll('[data-play]').forEach(b=>b.addEventListener('click',()=>openGame(b.dataset.play)));
   renderTrophies();
   {const days=dayNum(NEW_DAY)-dayNum(today);$('mystery').innerHTML=days>0?`<div class="myst"><span>🔒</span><div><b>Jeu mystère</b>Arrive dans ${plural(days,'jour')}</div></div>`:''}
-  $('offline').classList.toggle('hide',online!==false);{const sb=$('simBadge');sb.classList.toggle('hide',!OFF);sb.textContent='TEST J+'+OFF}renderNask();
+  $('offline').classList.toggle('hide',online!==false);{const sb=$('simBadge');sb.classList.toggle('hide',!OFF&&!VISIT);sb.textContent=VISIT?'VISITE':'TEST J+'+OFF}
+  if(VISIT)$('today').querySelectorAll('.jokers').forEach(e=>e.remove());renderNask();
   const past=Object.keys(m).filter(d=>closed(d,m,today)).sort().reverse().slice(0,14);
   $('hist').innerHTML=past.length?`<h3>Les derniers jours</h3><div class="r head"><span>Jour</span>${PLAYERS.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`+past.map(d=>{const gd=gameOf(d),x=winnerOf(m[d],gd),F=GAMES[gd].fmt;return `<div class="r"><span>${esc(shortDay(d))}<small>${esc(GAMES[gd].name)}</small></span>${PLAYERS.map(p=>`<span class="${x===p?'w':''}">${m[d][p]?esc((isForfeit(m[d][p])?'Abandon':F(m[d][p].strokes)).replace(/ (coups?|étages?|points?)$/,'').replace(/^Niveau /,'')):'–'}</span>`).join('')}</div>`}).join(''):'';
 }
@@ -783,6 +787,7 @@ function setHud(items){$('hud').innerHTML=items.map(([v,l])=>`<div class="pill">
 function pop(t,s,ms=1300){$('pop').innerHTML=`<div>${esc(t)}<small>${esc(s||'')}</small></div>`;clearTimeout(pop.h);pop.h=setTimeout(()=>{$('pop').innerHTML=''},ms)}
 /* train = nom d'un jeu pour l'entraînement : défi au hasard, rien n'est enregistré */
 function openGame(p,train,joker){
+  if(VISIT&&!train){train=gameOf(dayKey());joker=false}
   me=p;const day=dayKey(),g=train||gameOf(day),G=GAMES[g];
   go('game');$('stage').innerHTML='';setHud([]);
   $('iKind').textContent=train?'Entraînement · ne compte pas':joker?'Joker · '+me:G.kind+' · '+me;$('iName').textContent=G.name;$('iRule').textContent=G.rule;$('iWin').textContent=G.win;$('quit').classList.add('hide');
@@ -816,7 +821,7 @@ async function endRun(score,detail,ms){
   const g=cur.g,G=GAMES[g];$('quit').classList.add('hide');if(!cur.train)LS.del('try:'+me);
   if(cur.train){
     $('eShare').classList.add('hide');
-    if(!fromAdmin)logEvent('train',me,g);
+    if(!fromAdmin&&!VISIT)logEvent('train',me,g);
     LS.del('run:entrainement');
     $('eAv').innerHTML='';$('eTitle').textContent='Entraînement terminé';countText($('eScore'),G.fmt(score));$('eDet').textContent=`${G.name} · entraînement`;
     $('eRes').textContent='C\'était pour s\'entraîner : ce score ne compte pas et n\'est envoyé à personne.';
@@ -1438,7 +1443,7 @@ const isAdminDevice=()=>LS.get('adminDevice',false)||!!LS.get('adminCode',null);
 
 /* journal d'utilisation : ouverture de l'appli (au plus une fois par demi-heure) et entraînements */
 function logEvent(kind,player,game){try{fetch(`${SB_URL}/rest/v1/duel_events`,{method:'POST',headers:{...hdr,Prefer:'return=minimal'},body:JSON.stringify({kind,player:player||null,game:game||null})}).catch(()=>{})}catch(e){}}
-function logOpen(){if(!tab)return;const t=LS.get('lastOpenLog',0);if(Date.now()-t<30*60e3)return;LS.set('lastOpenLog',Date.now());logEvent('open',tab.length===1?tab[0]:null,'tab:'+tab.join('+'))}
+function logOpen(){if(!tab||VISIT)return;const t=LS.get('lastOpenLog',0);if(Date.now()-t<30*60e3)return;LS.set('lastOpenLog',Date.now());logEvent('open',tab.length===1?tab[0]:null,'tab:'+tab.join('+'))}
 
 /* =================== v1.2 : son, musique, chiffres animés, tutoriels, profils, rappel =================== */
 /* --- son / musique --- */
@@ -1551,7 +1556,7 @@ function showProfile(p){
   $('pfBody').querySelectorAll('[data-c]').forEach((el,i)=>setTimeout(()=>countText(el,el.dataset.c,0,800),250+i*120));
 }
 $('pfOk').addEventListener('click',()=>$('profile').classList.add('hide'));
-$('provBtn').addEventListener('click',()=>openProvoc());
+$('provBtn').addEventListener('click',()=>openProvoc());if(VISIT)$('provBtn').parentNode.classList.add('hide');
 $('profile').addEventListener('click',e=>{if(e.target===$('profile'))$('profile').classList.add('hide')});
 
 /* --- rappel du soir (au plus un par jour, seulement si on n'a pas joué) --- */
@@ -1566,12 +1571,12 @@ async function pushSub(){const reg=await navigator.serviceWorker.ready;let s=awa
   if(r.dead){try{await s.unsubscribe()}catch(e){}s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});r=await save()}
   return !!r.ok}
 function renderNask(){const el=$('nask');
-  if(!pushOK()||!tab||Notification.permission!=='default'||LS.get('nask',0)||!rows.some(r=>tab.includes(r.player))){el.innerHTML='';return}
+  if(VISIT||!pushOK()||!tab||Notification.permission!=='default'||LS.get('nask',0)||!rows.some(r=>tab.includes(r.player))){el.innerHTML='';return}
   el.innerHTML=`<div class="nask"><span class="bell">🔔</span><span>Un petit rappel le soir si ${tab.length>1?'vous n\'avez':'tu n\'as'} pas joué ?</span><div><button class="jbtn" id="nYes">Oui</button><button class="ghost" id="nNo">Non</button></div></div>`;
   $('nYes').onclick=async()=>{el.innerHTML='';try{const p=await Notification.requestPermission();if(p!=='default')LS.set('nask',1);if(p==='granted')await pushSub()}catch(e){}};
   $('nNo').onclick=()=>{LS.set('nask',1);el.innerHTML=''}}
 /* à chaque ouverture (au plus toutes les 30 min, ou dès que la tablette change) : l'abonnement est renvoyé au serveur */
-async function pushRefresh(){if(!pushOK()||!tab||Notification.permission!=='granted')return;const k=tab.join('+')+'|'+Math.floor(Date.now()/18e5);if(LS.get('pushKey',null)===k)return;try{if(await pushSub())LS.set('pushKey',k)}catch(e){}}
+async function pushRefresh(){if(VISIT||!pushOK()||!tab||Notification.permission!=='granted')return;const k=tab.join('+')+'|'+Math.floor(Date.now()/18e5);if(LS.get('pushKey',null)===k)return;try{if(await pushSub())LS.set('pushKey',k)}catch(e){}}
 
 /* =================== MODE DÉCOUVERTE (visite guidée, la première fois) =================== */
 let tourI=0,tourT=[];
@@ -1679,7 +1684,7 @@ $('pvClose').addEventListener('click',()=>$('provoc').classList.add('hide'));
 $('provoc').addEventListener('click',e=>{if(e.target===$('provoc'))$('provoc').classList.add('hide')});
 /* messages reçus : affichés un par un à l'ouverture */
 let inboxQ=[];
-async function checkInbox(){if(!tab||online===false||!$('inbox').classList.contains('hide'))return;
+async function checkInbox(){if(VISIT||!tab||online===false||!$('inbox').classList.contains('hide'))return;
   try{const since=new Date(Date.now()-24*3600e3).toISOString();
     const r=await fetch(`${SB_URL}/rest/v1/duel_msgs?select=id,sender,recipient,msg&seen=is.false&created_at=gt.${since}&recipient=in.(${tab.map(encodeURIComponent).join(',')})&order=id.desc&limit=30`,{headers:hdr});if(!r.ok)return;
     const seen=new Set([...LS.get('seenMsgs',[]),...inboxQ.map(m=>m.id)]),ms=(await r.json()).filter(m=>!seen.has(m.id));if(!ms.length)return;
