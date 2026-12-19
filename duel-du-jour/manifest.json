@@ -1,0 +1,17 @@
+{
+  "name": "Duel du Jour",
+  "short_name": "Duel du Jour",
+  "description": "Un défi par jour, le même pour tout le monde. Affronte ta famille et tes potes.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#12111a",
+  "theme_color": "#12111a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
