@@ -185,7 +185,10 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div id="mystery"></div>
     <div class="trophies" id="trophies"></div>
     <div class="hist" id="hist"></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.22</span></div>
+    <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
+      <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
+      <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.23</span></div>
   </div>
 </div>
 
@@ -315,6 +318,11 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #inbox h2{font-size:clamp(32px,9vw,46px);margin:12px 0 0}#inbox .pk{display:block;margin-top:14px}
 .myst{margin-top:14px;background:repeating-linear-gradient(135deg,#1a3650 0 14px,#1d3b58 14px 28px);border:2px dashed #ffffff33;border-radius:20px;padding:14px;display:flex;align-items:center;gap:12px;color:var(--mut);font-weight:800}
 .myst span{font-size:32px}.myst b{color:#fff;display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:20px}
+.more{margin-top:26px}.more h3{font-size:16px;margin:0 0 8px;color:var(--mut)}
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mapp{display:flex;align-items:center;gap:12px;background:var(--bg2);border-radius:18px;padding:12px;color:#fff;text-decoration:none;transition:transform .14s cubic-bezier(.3,1.6,.5,1)}
+.mapp:active{transform:scale(.95)}.mapp img{width:52px;height:52px;border-radius:14px;flex:none;box-shadow:0 4px 10px #0006}
+.mapp b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:18px;line-height:1.1}
 .tend{display:flex;flex-direction:column;gap:10px;margin-top:10px;width:100%;max-width:300px}
 </style>
 <style>
