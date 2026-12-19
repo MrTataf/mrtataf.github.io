@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   <div>
     <small>François présente</small>
     <div class="big">Rien ne<br><span>Marette&nbsp;!</span></div>
-    <img class="slogo" id="slogo" alt=""><div class="shad"></div>
+    <img class="slogo" id="slogo" alt=""><div class="shad"></div><div class="tap" id="tapHint">Touche pour entrer</div>
   </div>
 </div>
 
@@ -188,7 +188,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.28</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.29</span></div>
   </div>
 </div>
 
@@ -245,6 +245,8 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .btn,.ghost,.jbtn,.pick button,.games button,.ic,.tb,.ops .btn{transition:transform .14s cubic-bezier(.3,1.6,.5,1),filter .14s,opacity .25s}
 .btn:active:not(:disabled),.ghost:active:not(:disabled),.jbtn:active,.pick button:active,.games button:active,.ic:active,.tb:active{transform:scale(.94);filter:brightness(.9)}
 #splash .slogo{display:block;width:84px;height:84px;border-radius:20px;margin:24px auto 0;box-shadow:0 8px 20px #0006;transform-origin:50% 100%;animation:up .6s .7s ease both,lb 1s 1.3s ease-in-out infinite}
+#splash .tap{margin-top:30px;font-weight:800;color:var(--yel);font-size:17px;letter-spacing:.03em;opacity:0;transition:opacity .4s}#splash .tap.on{opacity:1;animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.35}}
 #splash .shad{width:54px;height:8px;border-radius:50%;background:#0006;margin:6px auto 0;animation:up .6s .7s ease both,ls 1s 1.3s ease-in-out infinite}
 @keyframes lb{0%,100%{transform:translateY(0) scale(1.12,.88)}12%{transform:translateY(-6px) scale(.94,1.06)}50%{transform:translateY(-34px) scale(1)}88%{transform:translateY(-6px) scale(.96,1.04)}}
 @keyframes ls{0%,100%{transform:scale(1);opacity:.9}50%{transform:scale(.55);opacity:.4}}
@@ -1711,8 +1713,13 @@ let homeDay=dayKey();setInterval(()=>{if(document.hidden||$('home').classList.co
 try{if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 $('slogo').src=$('logo').src;
 const firstLoad=tab?Promise.race([(async()=>{await flush();await pull()})(),new Promise(r=>setTimeout(r,4500))]):Promise.resolve();
-let booted=false;const skip=async()=>{if(booted)return;booted=true;await firstLoad;checkForfeits();tab?(LS.get('tourDone',0)?home():startTour()):go('who')};
-$('splash').addEventListener('click',skip);setTimeout(skip,2400);
+firstLoad.then(()=>$('tapHint').classList.add('on'));
+/* le toucher d'entrée débloque le son : la musique peut démarrer tout de suite */
+let booted=false;const skip=async()=>{if(booted)return;booted=true;
+  try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+  if(SND&&MUS){try{MUSIC.volume=0;const pr=MUSIC.play();if(pr)pr.catch(()=>{})}catch(e){}}
+  await firstLoad;checkForfeits();tab?(LS.get('tourDone',0)?home():startTour()):go('who')};
+$('splash').addEventListener('click',skip);
 }
 </script>
 </body>
