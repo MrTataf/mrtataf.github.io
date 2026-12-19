@@ -98,6 +98,10 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .today .st b{display:block;font-size:19px;line-height:1.15;font-family:"Lilita One",sans-serif;font-weight:400}
 .plays{display:grid;gap:10px;margin-top:6px}
 .win{font-family:"Lilita One",sans-serif;font-size:24px;color:var(--red)}
+.pun.lea{background:#ff7a59;transform:rotate(2deg)}
+.legend{text-align:center;margin:12px 0 0}
+.legend small{display:block;font-family:Nunito,sans-serif;font-weight:800;font-size:13px;opacity:.9}
+.legend span{display:inline-block;background:#ff7a59;color:#fff;font-family:"Lilita One",sans-serif;font-size:20px;border-radius:14px;padding:6px 16px;transform:rotate(-1.5deg)}
 .pun{display:inline-block;background:#b98cff;color:#fff;font-family:"Lilita One",sans-serif;font-size:20px;border-radius:14px;padding:6px 14px;margin:6px 0;transform:rotate(-2deg)}
 .hist h3{font-size:16px;margin:26px 0 8px;color:var(--mut)}
 .hist .r{display:grid;grid-template-columns:1fr 64px 64px 64px;gap:4px;padding:10px 2px;border-bottom:1px solid #ffffff14;font-size:14px;align-items:center}
@@ -122,6 +126,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div id="banner"></div>
     <div class="board" id="board"></div>
     <p class="lab">Journées gagnées</p>
+    <div class="legend" id="legend"></div>
     <div class="today" id="today"></div>
     <p class="net" id="net"></p>
     <div class="hist" id="hist"></div>
@@ -381,6 +386,9 @@ function renderHome(){
   const m=byDay(),today=dayKey(),g=gameOf(today),G=GAMES[g],w=Object.fromEntries(PLAYERS.map(p=>[p,0]));
   for(const d in m){if(!closed(d,m,today))continue;const x=winnerOf(m[d],gameOf(d));if(x in w)w[x]++}
   $('banner').innerHTML=tab.includes('Yaël')?`<div class="banner"><img src="${COUPLE}" alt="Yaël et Anaïs"><span>Yaël &amp; Anaïs<small>La team de choc</small></span></div>`:'';
+  /* série de victoires d'affilée (journées terminées, la plus récente d'abord) */
+  {let st=0;for(const d of Object.keys(m).filter(d=>closed(d,m,today)).sort().reverse()){if(winnerOf(m[d],gameOf(d))==='Léa')st++;else break}
+   $('legend').innerHTML=st>=2?`<span>La Léa-gende est en marche<small>${st} victoires d'affilée</small></span>`:''}
   $('board').innerHTML=PLAYERS.map(p=>`<div class="${tab.length===1&&p===tab[0]?'me':''}">${av(p,56)}<div class="n" style="color:${COL[p]}">${w[p]}</div><div class="nm">${esc(p)}</div></div>`).join('');
   const t=m[today]||{},todo=tab.filter(p=>!t[p]),reveal=!todo.length;
   const going=p=>{const r=LS.get(runKey(p),null);return r&&r.day===today&&r.game===g?r:null};
@@ -396,7 +404,9 @@ function renderHome(){
     else if(x)h+=`<p class="win">${esc(x)} ${wait.length?'est en tête':'gagne la journée'}</p>`;
     const tn=tieNote(t,g);if(tn)h+=`<p style="font-size:14px">${esc(tn)}</p>`;
     /* clin d'œil : Anaïs devant Yaël */
-    {const rk=ranked(t,g).map(r=>r.player);if(t['Anaïs']&&t['Yaël']&&rk.indexOf('Anaïs')<rk.indexOf('Yaël'))h+=`<p class="pun">Yaël s'est fait Anaïs-thésier</p>`}
+    {const rk=ranked(t,g).map(r=>r.player),before=p=>t[p]&&t['Yaël']&&rk.indexOf(p)<rk.indexOf('Yaël');
+     if(before('Anaïs'))h+=`<p class="pun">Yaël s'est fait Anaïs-thésier</p>`;
+     if(before('Léa'))h+=`<p class="pun lea">Yaël s'est fait Léa-miner !</p>`}
     if(wait.length)h+=`<p>En attente de ${esc(list(wait))}.</p>`;
     h+=`<p style="font-size:14px;color:#5b6b7f">Demain, un autre jeu !</p>`;
   }
@@ -465,7 +475,7 @@ async function endRun(score,detail,ms){
   if(!mate.length&&x){const tn=tieNote(t,g);if(tn)msg+=' '+tn}
   if(online===false)msg+=' (Score gardé, il sera envoyé dès qu\'il y a internet.)';
   $('eRes').textContent=msg;
-  if(x===me&&!mate.length&&!cur?.train)cheer();if(x===me&&!mate.length)$('eTitle').innerHTML='Yeah !<br>Rien ne Marette&nbsp;!';
+  if(x===me&&!mate.length&&!cur?.train)cheer();if(x===me&&!mate.length)$('eTitle').innerHTML=(me==='Léa'&&['cibles','calcul','couleurs','intrus','sprint'].includes(g))?'Léa-ccélération&nbsp;!':'Yeah !<br>Rien ne Marette&nbsp;!';
 }
 
 /* =================== 1. MINI-GOLF =================== */
