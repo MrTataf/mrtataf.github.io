@@ -191,7 +191,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.72</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.73</span></div>
   </div>
 </div>
 
@@ -226,7 +226,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   <div class="hud" id="hud"></div>
   <div id="stage"></div>
   <div class="quitbar"><button class="ghost hide" id="quit">Abandonner</button></div>
-  <div id="intro" class="hide"><div><div class="kind" id="iKind"></div><h2 id="iName"></h2><div id="tuto"></div><p id="iRule"></p><p id="iWin" style="font-size:15px"></p><button class="btn" id="iGo">C'est parti</button></div></div>
+  <div id="intro" class="hide"><div><div class="kind" id="iKind"></div><h2 id="iName"></h2><div id="tuto"></div><p id="iRule"></p><p id="iWin" style="font-size:15px"></p><button class="btn" id="iGo">C'est parti</button><button class="ghost" id="iBack" style="display:block;margin:10px auto 0;min-width:160px">Retour</button></div></div>
   <div id="count" class="hide"></div>
 </div>
 
@@ -911,6 +911,8 @@ function openGame(p,train,joker){
   go('game');$('stage').innerHTML='';setHud([]);
   $('iKind').textContent=train&&trainCtx?('Entraînement'+(trainCtx.mult>1?' ×'+trainCtx.mult:'')):train?'Entraînement · ne compte pas':joker?'Joker · '+me:G.kind+' · '+me;$('iName').textContent=G.name;$('iRule').textContent=train&&trainCtx?'':G.rule;$('iWin').textContent=train&&trainCtx?'':G.win;$('quit').classList.add('hide');
   $('intro').classList.remove('hide');
+  /* on peut encore reculer tant que la partie n'est pas lancée (sauf joker : il est déjà utilisé) */
+  {const ib=$('iBack');ib.style.display=joker?'none':'block';ib.onclick=()=>{beep(440,.04);$('tuto').innerHTML='';$('intro').classList.add('hide');if(train&&trainCtx)openTrain();else home()}}
   const tu=!LS.get('tuto:'+g,0)&&showTuto(g);
   $('iGo').onclick=()=>{beep(660,.05);if(tu)LS.set('tuto:'+g,1);$('tuto').innerHTML='';$('intro').classList.add('hide');countdown(()=>launch(g,day,!!train,!!joker),!!train)};
 }
