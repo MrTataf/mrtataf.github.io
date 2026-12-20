@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.90</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.91</span></div>
   </div>
 </div>
 
@@ -264,9 +264,22 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #songBtn::before{content:'♪ ';color:var(--yel)}#songBtn:active{opacity:.6}
 #player{background:transparent}
 .plw{position:fixed;left:0;right:0;top:0;padding:14px 14px 16px;background:linear-gradient(#0b1c2cee,#0b1c2c00);transition:opacity .8s;display:flex;flex-direction:column;align-items:center;gap:8px}
-.plw.dim{opacity:.12}
+.plw>*:not(.plbar),.plbar .ghost{transition:opacity .8s}
+.plw{transition:background .8s}
+.plw.dim{background:transparent}
+.plw.dim>*:not(.plbar),.plw.dim .plbar .ghost{opacity:0;pointer-events:none}
+.pltt b{text-shadow:0 0 18px #ffd23f66,0 2px 8px #000a;letter-spacing:.01em}
+.plw.dim .pltt b{font-size:30px;animation:ttGlow 4s ease-in-out infinite}
+@keyframes ttGlow{0%,100%{text-shadow:0 0 14px #ffd23f44,0 2px 8px #000a}50%{text-shadow:0 0 26px #ffd23f99,0 2px 8px #000a}}
+.pltt small{display:inline-flex!important;align-items:center;gap:6px}
+.eq{display:inline-flex;align-items:flex-end;gap:2px;height:11px}.eq u{width:3px;background:var(--yel);border-radius:2px;animation:eqb .9s ease-in-out infinite}
+.eq u:nth-child(2){animation-delay:-.3s}.eq u:nth-child(3){animation-delay:-.6s}.eq u:nth-child(4){animation-delay:-.15s}
+.eq.stop u{animation:none;height:3px}
+@keyframes eqb{0%,100%{height:3px}50%{height:11px}}
+.plopts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .plbar{display:flex;align-items:center;gap:10px;width:100%}.plbar .ghost{min-width:46px;min-height:44px;padding:0;font-size:24px}
-.pltt{flex:1;text-align:center;margin-right:56px}.pltt small{display:block;color:var(--mut);font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.pltt{flex:1;text-align:center;margin-right:56px;transition:transform .8s}
+.plw.dim .pltt{transform:translateY(6px)}.pltt small{display:block;color:var(--mut);font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .pltt b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:24px;line-height:1.1}
 .plctl{display:flex;align-items:center;gap:18px}.plctl .ic{width:50px;height:50px;font-size:20px}.plctl .big{width:64px;height:64px;font-size:26px;background:var(--yel);color:#2a1d00}
 .plvol{display:flex;align-items:center;gap:10px;width:min(80vw,320px);font-size:16px}
@@ -483,11 +496,11 @@ body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#tmem,#tring,.cbub,.tbub,.tdr
 <div id="inbox" class="screen hide"><div class="wrap ov"><div id="ibBody"></div><div class="tend" style="margin:22px auto 0"><button class="btn" id="ibReply">Répondre</button><button class="ghost" id="ibOk">OK</button></div></div></div>
 <div id="player" class="screen hide"><div class="plw" id="plw">
   <div class="plbar"><button class="ghost" id="plBack" aria-label="Retour">‹</button>
-    <div class="pltt"><small>En écoute</small><b id="plTitle"></b></div></div>
+    <div class="pltt"><small><i class="eq" id="plEq"><u></u><u></u><u></u><u></u></i>En écoute</small><b id="plTitle"></b></div></div>
   <div class="plctl"><button class="ic" id="plPrev" aria-label="Chanson précédente">⏮</button><button class="ic big" id="plPlay" aria-label="Lecture ou pause"></button><button class="ic" id="plNext" aria-label="Chanson suivante">⏭</button></div>
   <label class="plvol"><span>🔈</span><input type="range" id="plVol" min="0" max="100" step="1" aria-label="Volume de la musique"><span>🔊</span></label>
   <div class="pldots" id="plDots"></div>
-  <button class="pldef" id="plDef"></button></div><div id="plLyr"><p id="plL1"></p><p id="plL2"></p></div></div>
+  <div class="plopts"><button class="pldef" id="plLyrBtn"></button><button class="pldef" id="plDef"></button></div></div><div id="plLyr"><p id="plL1"></p><p id="plL2"></p></div></div>
 <div id="train" class="screen hide"><div class="wrap">
   <div class="ahead"><button class="ghost" id="trBack" aria-label="Retour" style="min-width:52px;padding:0">‹</button><h2 style="flex:1;text-align:center;font-size:30px;margin:0">Entraînement</h2><span class="tcount" id="trCount"></span></div>
   <div class="pvrow" id="trWhoRow" style="margin-bottom:14px"></div>
@@ -2320,7 +2333,7 @@ function renderAdmin(d){
 
   /* remise à zéro de l'appareil : on oublie la tablette, l'admin, les découvertes… (les scores du serveur ne bougent pas) */
   {const w=$('aWipe');w.onclick=()=>{if(w.dataset.s!=='1'){w.dataset.s='1';w.textContent='Sûr ? Appuie encore';setTimeout(()=>{if(w.isConnected){w.dataset.s='';w.textContent='Remettre à zéro (comme neuve)'}},3500);return}
-    const keys=['tab','rows','pending','mine','fete','vday','vmatin','podium','tourDone','nask','pushKey','snd','mus','simOff','simRows','simBackup','unlockSeen','seenMsgs','jokerq','lastOpenLog','homeDay','archSeen','archBest','trainRec','trainAll','trainLog','trainOth','vox','vmatinT'],pre=['try:','run:','troph:','tuto:'];
+    const keys=['tab','rows','pending','mine','fete','vday','vmatin','podium','tourDone','nask','pushKey','snd','mus','simOff','simRows','simBackup','unlockSeen','seenMsgs','jokerq','lastOpenLog','homeDay','archSeen','archBest','trainRec','trainAll','trainLog','trainOth','vox','vmatinT','lyrOn'],pre=['try:','run:','troph:','tuto:'];
     try{const all=[];for(let i=0;i<localStorage.length;i++)all.push(localStorage.key(i));all.filter(k=>keys.includes(k)||pre.some(x=>k.startsWith(x))).forEach(k=>localStorage.removeItem(k))}catch(e){}
     location.replace(location.pathname)}}
   $('aNext').onclick=()=>simDay(OFF+1);
@@ -2376,7 +2389,7 @@ const songBtn=$('songBtn'),SHORT=t=>t.split(' · ')[0];
 function songUI(){songBtn.textContent=SHORT(SONGI.t);$('plTitle').textContent=SHORT(SONGI.t);const k=SONGS.indexOf(SONGI);
   $('plDots').innerHTML=SONGS.map((x,i)=>`<button class="${i===k?'on':''}" data-i="${i}" aria-label="${esc(SHORT(x.t))}"></button>`).join('');
   const def=LS.get('songDef','')===SONGI.f;$('plDef').classList.toggle('on',def);$('plDef').innerHTML=def?'★ Chanson par défaut':'☆ Mettre par défaut';
-  $('plPlay').textContent=MUS&&SND?'⏸':'▶';$('plVol').value=Math.round(MUS_VOL/.7*100);$('plPlay').disabled=!SND}
+  $('plPlay').textContent=MUS&&SND?'⏸':'▶';$('plVol').value=Math.round(MUS_VOL/.7*100);{const on=LS.get('lyrOn',false);$('plLyrBtn').classList.toggle('on',on);$('plLyrBtn').textContent=on?'🎤 Paroles affichées':'🎤 Afficher les paroles';$('plLyr').classList.toggle('hide',!on);$('plEq').classList.toggle('stop',!(MUS&&SND))}$('plPlay').disabled=!SND}
 function setSong(i){SONGI=SONGS[(i+SONGS.length)%SONGS.length];if(!MUS){MUS=true;LS.set('mus',true);setSoundUI()}MUSIC.change();songUI();songDeco(musOn);ambi(true);plWake()}
 songBtn.addEventListener('click',()=>{go('player');songUI();plWake()});
 $('plBack').addEventListener('click',()=>home());
@@ -2384,6 +2397,7 @@ $('plPrev').addEventListener('click',()=>setSong(SONGS.indexOf(SONGI)-1));
 $('plNext').addEventListener('click',()=>setSong(SONGS.indexOf(SONGI)+1));
 $('plDots').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)setSong(+b.dataset.i)});
 $('plPlay').addEventListener('click',()=>{MUS=!MUS;LS.set('mus',MUS);setSoundUI();ambi(true);songUI();plWake()});
+$('plLyrBtn').addEventListener('click',()=>{LS.set('lyrOn',!LS.get('lyrOn',false));songUI();plWake()});
 $('plDef').addEventListener('click',()=>{LS.set('songDef',LS.get('songDef','')===SONGI.f?'':SONGI.f);songUI();plWake()});
 /* les boutons du lecteur s'effacent presque d'eux-mêmes pour laisser voir l'animation ; un toucher les fait revenir */
 /* paroles qui défilent en bas du lecteur, mot par mot (minutage relevé sur chaque chanson) */
