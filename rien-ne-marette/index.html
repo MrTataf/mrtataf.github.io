@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.79</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.80</span></div>
   </div>
 </div>
 
@@ -337,6 +337,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #demoNote{background:#ffd23f;color:#2b2100;border-radius:18px;padding:12px 16px;margin:0 0 14px;font-size:14px;font-weight:700;line-height:1.4;text-align:center}#demoNote b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:20px}
 #nowPlaying{text-align:center;margin-top:2px;padding:10px 0;font-size:11px;color:#9fb3c8;opacity:0;pointer-events:none;cursor:pointer;z-index:40;transition:opacity 1s;letter-spacing:.03em}#nowPlaying.on{opacity:.35;pointer-events:auto}#nowPlaying:active{opacity:.8}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+#breizh{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;transition:opacity .9s}
 .nage{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#1b6fa8 0 22px,#1f7cbb 22px 44px);overflow:hidden}
 #archV{position:absolute;left:0;right:0;top:50%;transform:translateY(-55%);width:100%;max-height:70%;object-fit:contain;filter:saturate(1.25) contrast(1.05) sepia(.15);box-shadow:0 0 0 4px #0003}
 .vhs{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000001f 2px 4px);animation:vhs .15s steps(2) infinite}
@@ -2300,7 +2301,7 @@ $('musBtn').addEventListener('click',()=>{MUS=!MUS;LS.set('mus',MUS);setSoundUI(
 setSoundUI();
 /* musique d'accueil : la chanson de François (fichier à part), en boucle, assez bas */
 /* les chansons de l'accueil : une tirée au hasard à chaque ouverture, jouée en boucle sans blanc */
-const SONGS=[{f:'musique/1.opus?v2',t:'Rien ne Marette'},{f:'musique/2.opus',t:'Un jour, un jeu'},{f:'musique/3.opus',t:'Il neige sur la maison',snow:1},{f:'musique/4.opus',t:'Trois prénoms'}];
+const SONGS=[{f:'musique/1.opus?v2',t:'Rien ne Marette'},{f:'musique/2.opus',t:'Un jour, un jeu'},{f:'musique/3.opus',t:'Il neige sur la maison',snow:1},{f:'musique/4.opus',t:'Trois prénoms'},{f:'musique/5.opus',t:'Hissez haut · Carnac, Crac\'h, Locoal-Mendon',breizh:1}];
 let SONGI=SONGS[Math.floor(Math.random()*SONGS.length)];const MUS_VOL=.35;
 const MUSIC=(()=>{let buf=null,src=null,g=null,vol=0,paused=true,startAt=0,offset=0,loading=null,fb=null,gen=0;
   const ensure=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(!g){g=AC.createGain();g.gain.value=vol;g.connect(AC.destination)}};
@@ -2322,7 +2323,7 @@ function ambi(on){const ok=SND&&MUS&&!document.hidden;on=on&&ok;songDeco(on);con
 const npEl=document.createElement('div');npEl.id='nowPlaying';npEl.textContent='♪ '+SONGI.t;document.querySelector('#home .wrap').appendChild(npEl);
 npEl.addEventListener('click',()=>{if(SONGS.length<2)return;let n=SONGI;while(n===SONGI)n=SONGS[Math.floor(Math.random()*SONGS.length)];SONGI=n;npEl.textContent='♪ '+SONGI.t;MUSIC.change();songDeco(musOn)});
 let snow=null;
-function songDeco(on){npEl.classList.toggle('on',!!on);if(SONGI.snow&&on&&!matchMedia('(prefers-reduced-motion:reduce)').matches)snowStart();else snowStop()}
+function songDeco(on){npEl.classList.toggle('on',!!on);const mv=on&&!matchMedia('(prefers-reduced-motion:reduce)').matches;if(SONGI.snow&&mv)snowStart();else snowStop();if(SONGI.breizh&&mv)breizhStart();else breizhStop()}
 function snowStart(){if(snow)return;const c=document.createElement('canvas');c.id='snow';document.body.appendChild(c);const x=c.getContext('2d');let W,H,dpr;
   const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr};size();addEventListener('resize',size);
   const fl=Array.from({length:38},()=>({x:Math.random(),y:Math.random(),r:.8+Math.random()*1.8,v:.012+Math.random()*.025,p:Math.random()*6.28,a:.25+Math.random()*.35}));
@@ -2331,6 +2332,47 @@ function snowStart(){if(snow)return;const c=document.createElement('canvas');c.i
     for(const s of fl){s.y+=s.v*dt*(.6+s.r*.3);s.p+=dt*.8;if(s.y>1.02){s.y=-.02;s.x=Math.random()}
       x.globalAlpha=s.a;x.fillStyle='#fff';x.beginPath();x.arc((s.x+Math.sin(s.p)*.012)*W,s.y*H,s.r,0,7);x.fill()}
     snow.raf=requestAnimationFrame(f)})(last)}
+/* décor breton pour « Hissez haut » : derrière l'accueil, la mer, les menhirs de Carnac, un phare, un sinagot et des goélands */
+let breizh=null;
+function breizhStart(){if(breizh)return;const c=document.createElement('canvas');c.id='breizh';document.body.prepend(c);const x=c.getContext('2d');let W,H,dpr;
+  const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr};size();addEventListener('resize',size);
+  /* menhirs : trois files qui fuient vers l'horizon, comme les alignements */
+  const R=rng('carnac'),men=[];for(let row=0;row<2;row++)for(let k=0;k<9;k++){const d=row*.55+R()*.15;men.push({u:.04+k/8*.66+(row?.04:0)+R()*.02,h:.6+R()*.55,w:.75+R()*.35,d,lean:(R()-.5)*.1})}
+  men.sort((a,b)=>a.d-b.d);
+  const gulls=Array.from({length:3},(_,i)=>({x:-.2-i*.45,y:.18+i*.11,v:.018+i*.004,p:i*2}));
+  let boat=-.15,last=performance.now(),t0=last;breizh={c,size,raf:0};
+  c.style.opacity=0;requestAnimationFrame(()=>c.style.opacity=1);
+  (function f(t){if(!breizh)return;const dt=Math.min(.05,(t-last)/1000),T=(t-t0)/1000;last=t;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+    const sea=H*.8,land=H*.86;
+    /* lueur du phare qui balaie lentement le ciel */
+    const lx=W*.9,ly=sea-H*.11,a=Math.sin(T*.45)*.9-Math.PI/2-.35;
+    const g=x.createRadialGradient(lx,ly,2,lx,ly,Math.max(W,H)*.9);g.addColorStop(0,'rgba(255,236,170,.16)');g.addColorStop(1,'rgba(255,236,170,0)');
+    x.fillStyle=g;x.beginPath();x.moveTo(lx,ly);x.arc(lx,ly,Math.max(W,H),a-.13,a+.13);x.closePath();x.fill();
+    /* goélands */
+    x.strokeStyle='rgba(225,236,246,.45)';x.lineWidth=1.6;x.lineCap='round';
+    for(const s of gulls){s.x+=s.v*dt;if(s.x>1.15){s.x=-.15;s.y=.12+Math.random()*.25}const gx=s.x*W,gy=s.y*H+Math.sin(T*.7+s.p)*8,fl=Math.sin(T*3+s.p)*3,w=9;
+      x.beginPath();x.moveTo(gx-w,gy-2+fl);x.quadraticCurveTo(gx-w/2,gy-6-fl,gx,gy);x.quadraticCurveTo(gx+w/2,gy-6-fl,gx+w,gy-2+fl);x.stroke()}
+    /* la mer et ses vagues */
+    for(let k=0;k<3;k++){const y0=sea+k*H*.022,amp=2+k,sp=.5+k*.25;x.fillStyle=['rgba(43,103,148,.40)','rgba(33,86,128,.50)','rgba(24,68,104,.60)'][k];
+      x.beginPath();x.moveTo(0,H);x.lineTo(0,y0);for(let px=0;px<=W;px+=8)x.lineTo(px,y0+Math.sin(px/W*7+T*sp+k)*amp);x.lineTo(W,H);x.closePath();x.fill()}
+    /* reflets */
+    x.fillStyle='rgba(255,255,255,.18)';for(let k=0;k<14;k++){const px=((k*137.5+T*6*(k%2?1:-1))%W+W)%W,py=sea+6+(k%4)*H*.012;x.fillRect(px,py,10+(k%3)*6,1.2)}
+    /* le sinagot, voiles rouges du golfe */
+    boat+=dt*.012;if(boat>1.15)boat=-.15;{const bx=boat*W,by=sea+H*.012+Math.sin(T*1.2)*1.5,s=Math.min(1.2,W/360);x.save();x.translate(bx,by);x.scale(s,s);x.rotate(Math.sin(T*1.1)*.04);
+      x.fillStyle='rgba(14,30,46,.85)';x.beginPath();x.moveTo(-18,0);x.lineTo(18,0);x.lineTo(13,6);x.lineTo(-14,6);x.closePath();x.fill();
+      x.fillStyle='rgba(190,84,52,.85)';x.beginPath();x.moveTo(-2,-3);x.lineTo(-2,-30);x.lineTo(-16,-4);x.closePath();x.fill();x.beginPath();x.moveTo(3,-3);x.lineTo(4,-24);x.lineTo(15,-4);x.closePath();x.fill();x.restore()}
+    /* la lande et les menhirs */
+    {const lg=x.createLinearGradient(0,land,0,H);lg.addColorStop(0,'rgba(22,44,38,.85)');lg.addColorStop(1,'rgba(22,44,38,0)');x.fillStyle=lg}x.beginPath();x.moveTo(0,H);x.lineTo(0,land);for(let px=0;px<=W*.78;px+=10)x.lineTo(px,land-Math.sin(px/W*3)*H*.008);x.lineTo(W*.78,H);x.closePath();x.fill();
+    for(const m of men){const sc=1-m.d*.5,px=m.u*W,base=land+(1-m.d)*H*.05+H*.006,h=Math.min(H*.08,W*.19)*m.h*sc,w=h*.3*m.w;
+      x.save();x.translate(px,base);x.rotate(m.lean);x.fillStyle=`rgba(${84-m.d*22},${96-m.d*22},${106-m.d*22},${.62-m.d*.18})`;
+      x.beginPath();x.moveTo(-w/2,0);x.lineTo(-w*.58,-h*.55);x.lineTo(-w*.25,-h*.95);x.lineTo(w*.05,-h);x.lineTo(w*.42,-h*.7);x.lineTo(w*.55,-h*.3);x.lineTo(w/2,0);x.closePath();x.fill();x.restore()}
+    /* le phare sur son rocher */
+    x.fillStyle='rgba(16,36,30,.95)';x.beginPath();x.ellipse(lx,sea+H*.01,W*.07,H*.02,0,Math.PI,0);x.fill();
+    {const h=H*.1,w=h*.16;x.fillStyle='rgba(235,240,245,.9)';x.beginPath();x.moveTo(lx-w*.75,sea);x.lineTo(lx-w*.5,ly+4);x.lineTo(lx+w*.5,ly+4);x.lineTo(lx+w*.75,sea);x.closePath();x.fill();
+      x.fillStyle='rgba(200,55,48,.9)';for(let k=0;k<3;k++){const y1=sea-h*(.18+k*.3),y2=y1-h*.13,f=(yy)=>w*(.75-(sea-yy)/h*.25);x.beginPath();x.moveTo(lx-f(y1),y1);x.lineTo(lx-f(y2),y2);x.lineTo(lx+f(y2),y2);x.lineTo(lx+f(y1),y1);x.closePath();x.fill()}
+      x.fillStyle=`rgba(255,232,150,${.75+Math.sin(T*.9)*.2})`;x.beginPath();x.arc(lx,ly,w*.42,0,7);x.fill();x.fillStyle='rgba(20,36,58,.95)';x.beginPath();x.moveTo(lx-w*.6,ly-w*.35);x.lineTo(lx,ly-w*1.1);x.lineTo(lx+w*.6,ly-w*.35);x.closePath();x.fill()}
+    breizh.raf=requestAnimationFrame(f)})(last)}
+function breizhStop(){if(!breizh)return;const b=breizh;breizh=null;cancelAnimationFrame(b.raf);removeEventListener('resize',b.size);b.c.style.opacity=0;setTimeout(()=>b.c.remove(),900)}
 function snowStop(){if(!snow)return;cancelAnimationFrame(snow.raf);removeEventListener('resize',snow.size);snow.c.remove();snow=null}
 /* le premier toucher débloque le son (règle des navigateurs) */
 document.addEventListener('pointerdown',()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}if(musOn&&MUSIC.paused){const pr=MUSIC.play();if(pr)pr.catch(()=>{})}},true);
