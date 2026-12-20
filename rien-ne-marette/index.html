@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.02</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.03</span></div>
   </div>
 </div>
 
@@ -1037,7 +1037,7 @@ function countdown(fn,train){
   const iv=setInterval(()=>{n--;if(n>0){c.textContent=n;beep(520,.12)}else{clearInterval(iv);c.classList.add('hide');beep(880,.18);fn()}},700);
 }
 /* pendant un jeu : une voix pour les beaux coups et les ratés, pas plus d'une toutes les 12 secondes */
-let lastGvox=0;function gvox(good){if(VOX<2||Date.now()-lastGvox<12000)return;if(family(good?(Math.random()<.5&&VWIN[me]?VWIN[me]:VGOOD):VMEH[me]))lastGvox=Date.now()}
+let lastGvox=0;function gvox(good){if(VOX<2||Date.now()-lastGvox<12000)return;if(good&&cur&&cur.train)return; /* à l'entraînement, on ne félicite que pour un record */if(family(good?(Math.random()<.5&&VWIN[me]?VWIN[me]:VGOOD):VMEH[me]))lastGvox=Date.now()}
 function launch(g,day,train=false,joker=false){
   if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}}
   const st=$('stage');st.innerHTML='<div id="pop"></div>';
@@ -3574,8 +3574,9 @@ function trainEnd(score,G){
   $('eBack').textContent='Retour';$('eAgain').classList.remove('hide');
   setTimeout(()=>go('end'),900);if(rec)setTimeout(()=>confetti(140),1100);
   {const oth=PLAYERS.filter(q=>q!==p).map(q=>trainAny(q,k,hi)).filter(v=>v!=null),beats=oth.length&&oth.every(v=>hi?score>v:score<v),near=old!=null&&Math.abs(score-old)<=Math.abs(old)*.1;
-   if(rec){if(!(VOX>1&&beats&&Math.random()<.4&&family(VFACILE,1300)))family(VREC,1300)}
-   else if(VOX>1){lastVoice=0;family(old==null||near?(beats?VWIN[p]:VGOOD):VMEH[p],1300)}}}
+   /* bravo seulement quand un record tombe : le sien, ou celui de tout le monde */
+   if(rec||(old==null&&beats)){lastVoice=0;if(beats){if(!(VOX>1&&Math.random()<.3&&family(VFACILE,1300)))family(VWIN[p],1300)}else family(VREC,1300)}
+   else if(VOX>1&&old!=null&&!near){lastVoice=0;family(VMEH[p],1300)}}}
 $('eAgain').addEventListener('click',()=>{if(trainCtx)startTraining(trainCtx.p,trainCtx.g,trainCtx.mult)});
 
 /* =================== navigation =================== */
