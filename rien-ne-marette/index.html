@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.87</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.88</span></div>
   </div>
 </div>
 
@@ -269,6 +269,8 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .pltt{flex:1;text-align:center;margin-right:56px}.pltt small{display:block;color:var(--mut);font-weight:800;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .pltt b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:24px;line-height:1.1}
 .plctl{display:flex;align-items:center;gap:18px}.plctl .ic{width:50px;height:50px;font-size:20px}.plctl .big{width:64px;height:64px;font-size:26px;background:var(--yel);color:#2a1d00}
+.plvol{display:flex;align-items:center;gap:10px;width:min(80vw,320px);font-size:16px}
+.plvol input{flex:1;accent-color:var(--yel);height:28px}
 .pldots{display:flex;gap:7px}.pldots button{width:9px;height:9px;min-height:0;padding:0;border-radius:50%;background:#ffffff40;border:0;box-shadow:none}.pldots button.on{background:var(--yel);width:22px;border-radius:5px}
 .pldef{min-height:0;padding:6px 14px;border-radius:20px;background:#ffffff14;border:0;box-shadow:none;color:#cfe0f0;font:800 13px Nunito,sans-serif}.pldef.on{color:var(--yel);background:#ffd23f22}
 .topbar{position:absolute;top:14px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
@@ -474,6 +476,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
   <div class="plbar"><button class="ghost" id="plBack" aria-label="Retour">‹</button>
     <div class="pltt"><small>En écoute</small><b id="plTitle"></b></div></div>
   <div class="plctl"><button class="ic" id="plPrev" aria-label="Chanson précédente">⏮</button><button class="ic big" id="plPlay" aria-label="Lecture ou pause"></button><button class="ic" id="plNext" aria-label="Chanson suivante">⏭</button></div>
+  <label class="plvol"><span>🔈</span><input type="range" id="plVol" min="0" max="100" step="1" aria-label="Volume de la musique"><span>🔊</span></label>
   <div class="pldots" id="plDots"></div>
   <button class="pldef" id="plDef"></button></div></div>
 <div id="train" class="screen hide"><div class="wrap">
@@ -2341,7 +2344,7 @@ setSoundUI();
 /* musique d'accueil : la chanson de François (fichier à part), en boucle, assez bas */
 /* les chansons de l'accueil : une tirée au hasard à chaque ouverture, jouée en boucle sans blanc */
 const SONGS=[{f:'musique/1.opus?v2',t:'Rien ne Marette'},{f:'musique/2.opus',t:'Un jour, un jeu'},{f:'musique/3.opus',t:'Il neige sur la maison',snow:1},{f:'musique/4.opus',t:'Trois prénoms'},{f:'musique/5.opus',t:'Hissez haut · Carnac, Crac\'h, Locoal-Mendon',breizh:1},{f:'musique/6.opus',t:'La route de Crac\'h',crach:1},{f:'musique/7.opus',t:'En camping-car',ccar:1},{f:'musique/8.opus',t:'Le temps qui passe',tps:1}];
-let SONGI=SONGS.find(x=>x.f===LS.get('songDef',''))||SONGS[Math.floor(Math.random()*SONGS.length)];const MUS_VOL=.35;
+let SONGI=SONGS.find(x=>x.f===LS.get('songDef',''))||SONGS[Math.floor(Math.random()*SONGS.length)];let MUS_VOL=LS.get('musVol',.35); /* volume de la musique, réglable dans le lecteur */
 const MUSIC=(()=>{let buf=null,src=null,g=null,vol=0,paused=true,startAt=0,offset=0,loading=null,fb=null,gen=0;
   const ensure=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(!g){g=AC.createGain();g.gain.value=vol;g.connect(AC.destination)}};
   const load=()=>{if(loading)return loading;const my=gen;return loading=fetch(SONGI.f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(b=>{if(my===gen)buf=b}).catch(()=>{if(my===gen){fb=new Audio('musique.mp3');fb.loop=true;fb.volume=vol}})};
@@ -2364,7 +2367,7 @@ const songBtn=$('songBtn'),SHORT=t=>t.split(' · ')[0];
 function songUI(){songBtn.textContent=SHORT(SONGI.t);$('plTitle').textContent=SHORT(SONGI.t);const k=SONGS.indexOf(SONGI);
   $('plDots').innerHTML=SONGS.map((x,i)=>`<button class="${i===k?'on':''}" data-i="${i}" aria-label="${esc(SHORT(x.t))}"></button>`).join('');
   const def=LS.get('songDef','')===SONGI.f;$('plDef').classList.toggle('on',def);$('plDef').innerHTML=def?'★ Chanson par défaut':'☆ Mettre par défaut';
-  $('plPlay').textContent=MUS&&SND?'⏸':'▶';$('plPlay').disabled=!SND}
+  $('plPlay').textContent=MUS&&SND?'⏸':'▶';$('plVol').value=Math.round(MUS_VOL/.7*100);$('plPlay').disabled=!SND}
 function setSong(i){SONGI=SONGS[(i+SONGS.length)%SONGS.length];if(!MUS){MUS=true;LS.set('mus',true);setSoundUI()}MUSIC.change();songUI();songDeco(musOn);ambi(true);plWake()}
 songBtn.addEventListener('click',()=>{go('player');songUI();plWake()});
 $('plBack').addEventListener('click',()=>home());
@@ -2376,6 +2379,7 @@ $('plDef').addEventListener('click',()=>{LS.set('songDef',LS.get('songDef','')==
 /* les boutons du lecteur s'effacent presque d'eux-mêmes pour laisser voir l'animation ; un toucher les fait revenir */
 function plWake(){const w=$('plw');w.classList.remove('dim');clearTimeout(plWake.h);plWake.h=setTimeout(()=>w.classList.add('dim'),4000)}
 $('player').addEventListener('pointerdown',plWake);
+$('plVol').addEventListener('input',e=>{MUS_VOL=+e.target.value/100*.7;LS.set('musVol',MUS_VOL);if(MUS&&SND){clearInterval(musFade);musLvl=MUS_VOL;MUSIC.volume=MUS_VOL;if(MUS_VOL>0&&MUSIC.paused)ambi(true)}plWake()});
 songUI();
 let snow=null;
 function songDeco(on){const mv=on&&!matchMedia('(prefers-reduced-motion:reduce)').matches;if(SONGI.snow&&mv)snowStart();else snowStop();if(SONGI.breizh&&mv)breizhStart();else breizhStop();if(SONGI.crach&&mv)crachStart();else crachStop();if(SONGI.ccar&&mv)ccarStart();else ccarStop();if(SONGI.tps&&mv)tpsStart();else tpsStop()}
