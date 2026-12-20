@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.29</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.30</span></div>
   </div>
 </div>
 
@@ -424,7 +424,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 /* décors des chansons : à moitié transparents sur l'accueil, en entier dans le lecteur */
 #snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tmem,#tring,.cbub,.tbub,.tdrop{filter:opacity(.5);transition:filter .8s}
 body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tmem,#tring,.cbub,.tbub,.tdrop){filter:none}
-#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;transition:opacity .9s}
+#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;transition:opacity .9s}
 .tbub{position:fixed;bottom:6vh;z-index:46;pointer-events:none;width:78px;height:78px;margin-left:-39px;border-radius:50%;animation:tbubUp 4.6s cubic-bezier(.35,.1,.4,1) both}
 .tbub img{position:absolute;inset:7px;width:64px;height:64px;border-radius:50%;object-fit:cover}
 .tbub i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ffffffcc 0 8%,transparent 14%),radial-gradient(circle,transparent 58%,#bfefff55 72%,#ffffffaa 100%);box-shadow:0 0 18px #9fe6ff66}
@@ -433,7 +433,7 @@ body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tmem,#tring,
 @keyframes tbubPop{0%{transform:translate(6px,-70vh) scale(1);opacity:1}100%{transform:translate(6px,-70vh) scale(1.45);opacity:0}}
 .tdrop{position:fixed;z-index:46;width:7px;height:7px;margin:-3px;border-radius:50%;background:#dff6ff;pointer-events:none;animation:tdrop .7s ease-out forwards}
 @keyframes tdrop{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
-#tmem{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity 1.2s}
+#tmem{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:0;transition:opacity 1.2s}
 #tmem.on{opacity:1}#tmem.out{opacity:0;transition:opacity 1.4s}
 .tpol{position:absolute;width:min(30vw,150px);background:#fbf8f1;padding:6px 6px 22px;border-radius:3px;box-shadow:0 12px 30px #0009;transform:rotate(var(--r));opacity:0;animation:tpol .9s cubic-bezier(.2,1.3,.4,1) forwards}
 .tpol img{display:block;width:100%;height:auto;border-radius:1px}
@@ -3333,7 +3333,7 @@ function tpsEvent(what){
     setTimeout(()=>{if(!b.isConnected)return;const r=b.getBoundingClientRect();b.classList.add('pop');
       for(let k=0;k<12;k++){const d=document.createElement('span');d.className='tdrop';const a=k/12*6.283,dd=50+Math.random()*30;d.style.left=r.left+r.width/2+'px';d.style.top=r.top+r.height/2+'px';d.style.setProperty('--dx',Math.cos(a)*dd+'px');d.style.setProperty('--dy',Math.sin(a)*dd+'px');document.body.appendChild(d);setTimeout(()=>d.remove(),800)}
       setTimeout(()=>b.remove(),400)},4600);return}
-  if(what==='souvenirs'){const m=document.createElement('div');m.id='tmem';document.body.appendChild(m);
+  if(what==='souvenirs'){const m=document.createElement('div');m.id='tmem';document.body.prepend(m);
     const pol=(src,css,rot,delay,cap='')=>{const p=document.createElement('div');p.className='tpol';Object.assign(p.style,css);p.style.setProperty('--r',rot+'deg');p.style.animationDelay=delay+'s';p.innerHTML=`<img src="${src}" alt="">${cap?`<b>${cap}</b>`:''}`;m.appendChild(p)};
     [['p1',{left:'4%',top:'9%'},-9],['p2',{left:'8%',top:'35%'},6],['p3',{left:'3%',top:'60%'},-4]].forEach(([f,css,r],i)=>pol(`decor/temps/${f}.jpg`,css,r,i*.4));
     [['m1',{right:'4%',top:'6%'},8],['m2',{right:'9%',top:'28%'},-6],['m3',{right:'3%',top:'49%'},5],['m4',{right:'8%',top:'69%'},-7]].forEach(([f,css,r],i)=>pol(`decor/temps/${f}.jpg`,css,r,.9+i*.4));
