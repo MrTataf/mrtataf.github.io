@@ -19,7 +19,8 @@
 :root{color-scheme:dark;--bg:#10263a;--bg2:#1a3650;--ink:#f3f6fa;--mut:#9fb3c8;--yel:#ffd23f;--red:#e2483d;--lea:#ff7a59;--yael:#4cc3ff;--ana:#b98cff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overscroll-behavior:none}.screen>.wrap{margin-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
+html{background:var(--bg)} /* le fond va sur la page entière (pas de bande blanche en haut) */
+body{margin:0;background:transparent;color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none}
 h1,h2,.big{font-family:"Lilita One",Nunito,sans-serif;font-weight:400}
 input{-webkit-user-select:text;user-select:text}
 button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:16px;min-height:52px;padding:0 22px;touch-action:manipulation}
@@ -198,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.28</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.29</span></div>
   </div>
 </div>
 
