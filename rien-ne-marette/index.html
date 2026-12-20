@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.34</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.35</span></div>
   </div>
 </div>
 
@@ -800,7 +800,7 @@ const GAMES={
   fruits:{name:'Le Coupe-fruits',kind:'Réflexes',rule:'Glisse le doigt pour couper les fruits. Trois d\'un coup : 2 points en plus. Une bombe fait perdre 5 points. 40 secondes.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:fruits},
   voix:{name:'Qui a dit ça ?',kind:'Famille',rule:'Une voix de la famille parle : touche vite la bonne personne. 10 voix, une erreur coûte 3 secondes. Touche le haut-parleur pour réécouter. Monte le son !',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:voix},
   photo:{name:'La Photo mystère',kind:'Famille',rule:'Une photo de famille apparaît toute floue et se précise petit à petit. Réponds le plus tôt possible : plus la photo est floue, plus ça rapporte. Une erreur ne rapporte rien.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:photo},
-  voisines:{name:'Les Voisines',kind:'Concentration',rule:'Touche le côté où pointe la flèche du milieu, sans te laisser piéger par ses voisines. 20 rangées, une erreur coûte 2 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:voisines},
+  voisines:{name:'Les Voisines',kind:'Concentration',rule:'Une rangée de flèches apparaît n\'importe où, juste un instant. Touche la direction de celle du milieu, sans te laisser piéger par ses voisines. 20 rangées, une erreur coûte 2 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:voisines},
   navon:{name:'Grande ou petite ?',kind:'Concentration',rule:'Une grande lettre est faite de petites lettres. Lis bien la consigne : la grande, ou les petites ? 20 manches, une erreur coûte 2 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:navon},
   tri:{name:'Le Tri',kind:'Logique',rule:'Range chaque carte sous l\'une des 4 cartes du haut. La règle est secrète (couleur, forme ou nombre) : devine-la grâce au vert et au rouge. Attention, elle change sans prévenir ! 24 cartes, une erreur coûte 2 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:tri},
   parite:{name:'Pair ou Plus ?',kind:'Concentration',rule:'Chiffre bleu : pair ou impair ? Chiffre orange : plus ou moins de 5 ? Touche le bon côté. 20 chiffres, une erreur coûte 2 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:parite},
@@ -2833,11 +2833,15 @@ function pareil(api){const K=Object.keys(SHP),C=['#4cc3ff','#ffd23f','#ff7a59'];
 const TAPOK=(el,ans,cb)=>{el.onpointerdown=e=>{const t=e.target.closest('[data-ok]');if(t){cb&&cb(t);ans(t.dataset.ok==='1')}}};
 const ARWL=(c,w)=>`<svg viewBox="0 0 100 100" width="${w}" height="${w}" style="display:block"><path d="M6 50 L48 12 V36 H94 V64 H48 V88 Z" fill="${c}"/></svg>`;
 
-/* Les Voisines (Flanker) : la flèche du milieu, pas ses voisines */
-function voisines(api){rounds(api,20,'vo',(el,R,i,ans)=>{const d=R()<.5?0:1,same=R()<.35,o=same?d:1-d,n=i<6?5:7,w=Math.min(64,Math.floor(Math.min(innerWidth*.9,460)/n));
-    const row=Array.from({length:n},(_,k)=>{const dir=k===(n>>1)?d:o;return `<div style="transform:scaleX(${dir?-1:1})">${ARWL('#fff',w)}</div>`}).join('');
-    el.innerHTML=`<div style="display:flex;gap:2px;animation:pop .15s ease both;pointer-events:none;margin-bottom:10px">${row}</div><div class="duo short">${[0,1].map(k=>`<button class="zone" data-ok="${k===d?1:0}"><span style="display:block;transform:scaleX(${k?-1:1})">${ARWL('#ffffff55',70)}</span></button>`).join('')}</div>`;
-    TAPOK(el,ans)})}
+/* Les Voisines (Flanker) : la flèche du milieu, pas ses voisines — rangée furtive, placée au hasard, 4 directions */
+function voisines(api){const ANG=[0,90,180,270],AR=['←','↑','→','↓'];
+  rounds(api,20,'vo',(el,R,i,ans)=>{const d=Math.floor(R()*4),u=R(),o=u<.25?d:u<.75?(d+2)%4:(d+(R()<.5?1:3))%4,n=i<8?5:7,w=Math.min(46,Math.floor(Math.min(innerWidth*.8,400)/n)),dur=Math.max(380,900-i*30);
+    const fx=R(),fy=R(),rw=n*(w+2);
+    const row=Array.from({length:n},(_,k)=>{const mid=k===(n>>1);return `<div class="${mid?'vmid':'vnb'}" style="transform:rotate(${ANG[mid?d:o]}deg)">${ARWL('#fff',w)}</div>`}).join('');
+    el.innerHTML=`<div style="position:relative;width:min(94vw,460px);height:min(44vh,330px);border-radius:24px;background:#0c1d2e;pointer-events:none"><div class="vrow" style="position:absolute;left:calc((100% - ${rw+16}px)*${fx} + 8px);top:calc((100% - ${w+16}px)*${fy} + 8px);display:flex;gap:2px">${row}</div></div><div class="five" style="grid-template-columns:repeat(4,1fr)">${[0,1,3,2].map(k=>`<button class="btn" style="min-height:84px;min-width:0;margin:0;font-size:40px" data-ok="${k===d?1:0}">${AR[k]}</button>`).join('')}</div>`;
+    const r=el.querySelector('.vrow'),m=el.querySelector('.vmid');m.style.visibility='hidden';
+    const t1=setTimeout(()=>{m.style.visibility=''},110),t2=setTimeout(()=>{r.style.visibility='hidden'},110+dur);
+    el.onpointerdown=e=>{const t=e.target.closest('[data-ok]');if(t){clearTimeout(t1);clearTimeout(t2);ans(t.dataset.ok==='1')}}})}
 
 /* Grande ou petite ? (Navon) : une grande lettre faite de petites lettres */
 const NAVF={H:'10001100011111110001100011000110001',E:'11111100001111010000100001000011111',L:'10000100001000010000100001000011111',T:'11111001000010000100001000010000100',U:'10001100011000110001100011000101110',F:'11111100001111010000100001000010000'};
