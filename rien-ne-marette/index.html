@@ -107,6 +107,11 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .tgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 .tb{aspect-ratio:1;min-height:0;padding:0;border-radius:12px;background:#0b1c2c;color:#ffffff40;font-size:clamp(20px,6vw,30px);border:2px dashed #ffffff1f}
 .tb.on{background:radial-gradient(circle at 50% 35%,#ffd23f55,#1a3650 70%);border:2px solid #ffd23f88;color:#fff}
+.tb.sel{border:2px solid #fff;transform:scale(1.08)}.tb{transition:transform .12s}
+#ttip{position:fixed;z-index:70;background:#fff;color:#14243a;border-radius:16px;padding:12px 14px;box-shadow:0 12px 30px #000a;display:flex;flex-direction:column;gap:3px;text-align:center;opacity:0;transform:translateY(8px) scale(.96);pointer-events:none;transition:opacity .15s,transform .18s cubic-bezier(.2,1.4,.4,1)}
+#ttip.on{opacity:1;transform:none}#ttip b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:19px;line-height:1.15}#ttip span{font-size:14px;line-height:1.3;font-weight:700;color:#3a4d63}
+#ttip small{font-size:12px;font-weight:800;color:#8a99ab;margin-top:2px}#ttip small.ok{color:#2fa84f}
+#ttip i{position:absolute;bottom:-7px;width:16px;height:16px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:3px}#ttip.below i{bottom:auto;top:-7px}
 .thint{color:var(--mut);font-size:14px;text-align:center;min-height:42px}
 #trophy,#podium{z-index:55;background:#0a1826f2;align-items:center;justify-content:center;text-align:center}
 .ov h2{font-size:clamp(34px,9vw,48px);line-height:1.05;margin:6px 0 10px}
@@ -191,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.78</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.79</span></div>
   </div>
 </div>
 
@@ -870,8 +875,19 @@ function checkTrophies(){
 }
 function renderTrophies(){
   $('trophies').innerHTML=`<h3>Trophées</h3>`+[...tab,...PLAYERS.filter(x=>!tab.includes(x))].map(p=>{const got=earned(p);return `<div class="tshelf"><div class="tname">${av(p,30)}<b>${esc(p)}</b><span>${got.size}/${TROPHIES.length}</span></div><div class="tgrid">${TROPHIES.map(t=>`<button class="tb ${got.has(t.id)?'on':''}" data-t="${t.id}" aria-label="${esc(t.name)}"><span>${got.has(t.id)?t.ic:'?'}</span></button>`).join('')}</div></div>`}).join('')+`<p class="thint" id="thint"></p>`;
-  $('trophies').querySelectorAll('.tb').forEach(b=>b.addEventListener('click',()=>{const t=TROPHIES.find(x=>x.id===b.dataset.t);$('thint').innerHTML=`<b>${esc(t.name)}</b> : ${esc(t.desc)}${b.classList.contains('on')?' · débloqué !':''}`}));
+  $('trophies').querySelectorAll('.tb').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const t=TROPHIES.find(x=>x.id===b.dataset.t);trophyTip(b,t,b.classList.contains('on'))}));
 }
+/* bulle d'explication juste au-dessus du trophée touché (le doigt ne la cache pas) */
+function trophyTip(b,t,on){let tip=$('ttip');if(!tip){tip=document.createElement('div');tip.id='ttip';document.body.appendChild(tip);
+    const hide=()=>{tip.classList.remove('on');document.querySelectorAll('.tb.sel').forEach(x=>x.classList.remove('sel'))};trophyTip.hide=hide;
+    document.addEventListener('click',hide);addEventListener('scroll',hide,true);addEventListener('resize',hide)}
+  if(b.classList.contains('sel')){trophyTip.hide();return}
+  trophyTip.hide();b.classList.add('sel');
+  tip.innerHTML=`<b>${on?t.ic+' ':''}${esc(t.name)}</b><span>${esc(t.desc)}</span><small class="${on?'ok':''}">${on?'✓ Débloqué':'Pas encore débloqué'}</small><i></i>`;
+  const r=b.getBoundingClientRect(),vw=document.documentElement.clientWidth,w=Math.min(280,vw-24);tip.style.width=w+'px';
+  const cx=r.left+r.width/2,left=Math.max(12,Math.min(vw-w-12,cx-w/2));tip.style.left=left+'px';tip.querySelector('i').style.left=Math.max(18,Math.min(w-18,cx-left))+'px';
+  const h=tip.offsetHeight,above=r.top-h-12>8;tip.classList.toggle('below',!above);tip.style.top=(above?r.top-h-12:r.bottom+12)+'px';
+  void tip.offsetWidth;tip.classList.add('on');clearTimeout(trophyTip.h);trophyTip.h=setTimeout(trophyTip.hide,5000)}
 
 /* =================== CARTE À PARTAGER =================== */
 let lastShare=null;
