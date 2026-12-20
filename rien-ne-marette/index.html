@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.80</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.81</span></div>
   </div>
 </div>
 
@@ -2340,10 +2340,13 @@ function breizhStart(){if(breizh)return;const c=document.createElement('canvas')
   const R=rng('carnac'),men=[];for(let row=0;row<2;row++)for(let k=0;k<9;k++){const d=row*.55+R()*.15;men.push({u:.04+k/8*.66+(row?.04:0)+R()*.02,h:.6+R()*.55,w:.75+R()*.35,d,lean:(R()-.5)*.1})}
   men.sort((a,b)=>a.d-b.d);
   const gulls=Array.from({length:3},(_,i)=>({x:-.2-i*.45,y:.18+i*.11,v:.018+i*.004,p:i*2}));
+  const ph=new Image();ph.src='decor/bourg.webp';
   let boat=-.15,last=performance.now(),t0=last;breizh={c,size,raf:0};
   c.style.opacity=0;requestAnimationFrame(()=>c.style.opacity=1);
   (function f(t){if(!breizh)return;const dt=Math.min(.05,(t-last)/1000),T=(t-t0)/1000;last=t;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
     const sea=H*.8,land=H*.86;
+    /* la photo du bourg, en haut, fondue dans la nuit */
+    if(ph.complete&&ph.naturalWidth){const pw=Math.min(W*1.15,H*.75),phh=pw*ph.naturalHeight/ph.naturalWidth;x.globalAlpha=.42*Math.min(1,T/2);x.drawImage(ph,(W-pw)/2,-phh*.04,pw,phh);x.globalAlpha=1}
     /* lueur du phare qui balaie lentement le ciel */
     const lx=W*.9,ly=sea-H*.11,a=Math.sin(T*.45)*.9-Math.PI/2-.35;
     const g=x.createRadialGradient(lx,ly,2,lx,ly,Math.max(W,H)*.9);g.addColorStop(0,'rgba(255,236,170,.16)');g.addColorStop(1,'rgba(255,236,170,0)');
