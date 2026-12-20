@@ -191,7 +191,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.71</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.72</span></div>
   </div>
 </div>
 
@@ -2360,8 +2360,10 @@ function trainChart(p,g,m){const G=GAMES[g],H=((trainLog[p]||{})[trainKey(g,m)]|
     ${H.map((e,i)=>`<g class="tcpt" data-tip="${esc(fd(e[1])+' · '+G.fmt(e[0],m))}"><circle cx="${X(i).toFixed(1)}" cy="${Y(e[0]).toFixed(1)}" r="13" fill="transparent"/><circle cx="${X(i).toFixed(1)}" cy="${Y(e[0]).toFixed(1)}" r="${i===bi||i===H.length-1?4.5:3}" fill="${i===bi?'#fff':'#ffd23f'}" stroke="#1a3650" stroke-width="2"/></g>`).join('')}</svg>
     <div class="tctip">★ ${esc(G.fmt(best,m))} · dernier : ${esc(G.fmt(v[v.length-1],m))}</div></div>`}
 /* records des trois joueurs pour ce jeu et cette difficulté : visibles seulement si le joueur a fait son défi du jour */
+/* record connu d'un joueur : le meilleur entre ce que cet appareil a en mémoire et ce que dit le serveur */
+function trainAny(q,k,hi){const v=[(trainRec[q]||{})[k],(trainOth[q]||{})[k]].filter(x=>x!=null);return v.length?(hi?Math.max(...v):Math.min(...v)):undefined}
 function trainBoard(p,g,m){const G=GAMES[g],hi=G.better==='high',k=trainKey(g,m),open=VISIT||rows.some(r=>r.day===dayKey()&&r.player===p);
-  const rec=q=>(tab.includes(q)?trainRec[q]:trainOth[q]||{})?.[k],all=PLAYERS.map(q=>[q,rec(q)]),v=all.filter(e=>e[1]!=null).map(e=>e[1]),top=v.length?(hi?Math.max(...v):Math.min(...v)):null;
+  const rec=q=>trainAny(q,k,hi),all=PLAYERS.map(q=>[q,rec(q)]),v=all.filter(e=>e[1]!=null).map(e=>e[1]),top=v.length?(hi?Math.max(...v):Math.min(...v)):null;
   return `<div class="tboard">${all.map(([q,b])=>{const lock=!open&&q!==p;return `<div class="tb${q===p?' me':''}${lock?' lock':''}">${!lock&&b!=null&&b===top&&v.length>1?'<i>👑</i>':''}${av(q,40)}<b>${esc(q)}</b><small>${lock?'🔒':b!=null?esc(G.fmt(b,m)):'–'}</small></div>`}).join('')}</div>${open?'':'<small class="tbhint">Joue ton défi du jour pour voir leurs records</small>'}`}
 function openSheet(g){const G=GAMES[g],ms=FIXED.includes(g)?[1]:MULTS;trainSel={g,m:1};
   const draw=()=>{$('tsBody').innerHTML=`<div class="tsi">${GICON[g]||'🎲'}</div><h2>${esc(G.name)}</h2><small class="pk">${esc(G.kind)}</small>
@@ -2386,7 +2388,7 @@ function trainEnd(score,G){
   $('eRes').innerHTML=rec?`<span class="rec">Ancien record : ${esc(G.fmt(old,mult))}</span>`:`★ Ton record : ${esc(G.fmt(best,mult))}`;
   $('eBack').textContent='Retour';$('eAgain').classList.remove('hide');
   setTimeout(()=>go('end'),900);if(rec)setTimeout(()=>confetti(140),1100);
-  {const oth=PLAYERS.filter(q=>q!==p).map(q=>(tab.includes(q)?trainRec[q]:trainOth[q]||{})?.[k]).filter(v=>v!=null),beats=oth.length&&oth.every(v=>hi?score>v:score<v),near=old!=null&&Math.abs(score-old)<=Math.abs(old)*.1;
+  {const oth=PLAYERS.filter(q=>q!==p).map(q=>trainAny(q,k,hi)).filter(v=>v!=null),beats=oth.length&&oth.every(v=>hi?score>v:score<v),near=old!=null&&Math.abs(score-old)<=Math.abs(old)*.1;
    if(rec){if(!(VOX>1&&beats&&Math.random()<.4&&family(VFACILE,1300)))family(VREC,1300)}
    else if(VOX>1){lastVoice=0;family(old==null||near?(beats?VWIN[p]:VGOOD):VMEH[p],1300)}}}
 $('eAgain').addEventListener('click',()=>{if(trainCtx)startTraining(trainCtx.p,trainCtx.g,trainCtx.mult)});
