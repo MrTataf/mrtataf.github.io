@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.85</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.86</span></div>
   </div>
 </div>
 
@@ -2414,7 +2414,7 @@ function crachStart(){if(crach)return;const c=document.createElement('canvas');c
     b.style.left=(i?62:20)+Math.random()*10+'%';b.style.animationDelay=i*.5+'s';document.body.appendChild(b);setTimeout(()=>b.remove(),7600+i*500)});
   (function f(t){if(!crach)return;const dt=Math.min(.05,(t-last)/1000),T=(t-t0)/1000;last=t;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
     /* les moments de la chanson */
-    const pos=MUSIC.pos();if(pos>=0){if(lastPos>=0)for(const[e,what]of CRACH_EV){const hit=lastPos<=pos?(e>lastPos&&e<=pos):(e>lastPos||e<=pos);if(hit){if(what==='splash')splash();else if(what==='sun')flare=1;else bubbles(what)}}lastPos=pos}
+    const pos=MUSIC.pos();if(pos>=0){if(lastPos>=0)for(const[e,what]of CRACH_EV){const hit=lastPos<=pos?(e>lastPos&&e<=pos):(lastPos>50&&pos<3&&(e>lastPos||e<=pos));if(hit){if(what==='splash')splash();else if(what==='sun')flare=1;else bubbles(what)}}lastPos=pos}
     /* lumière dorée du soir */
     const sx=W*.82,sy=H*.07,gr=x.createRadialGradient(sx,sy,0,sx,sy,Math.max(W,H)*.75);gr.addColorStop(0,`rgba(255,190,110,${.28+flare*.25})`);gr.addColorStop(.35,`rgba(255,150,90,${.10+flare*.1})`);gr.addColorStop(1,'rgba(255,150,90,0)');x.fillStyle=gr;x.fillRect(0,0,W,H);
     x.fillStyle=`rgba(255,214,140,${.55+flare*.4})`;x.beginPath();x.arc(sx,sy,18+flare*6,0,7);x.fill();flare=Math.max(0,flare-dt*.35);
@@ -2451,7 +2451,7 @@ function ccarStart(){if(ccar)return;const c=document.createElement('canvas');c.i
   const sm=(a,b,v)=>Math.max(0,Math.min(1,(v-a)/(b-a)));
   const face=(im,cx,cy,r,al)=>{if(al<=0||!im.complete||!im.naturalWidth)return;x.save();x.globalAlpha=al;x.beginPath();x.arc(cx,cy,r,0,7);x.clip();const s=Math.max(2*r/im.naturalWidth,2*r/im.naturalHeight);x.drawImage(im,cx-im.naturalWidth*s/2,cy-im.naturalHeight*s/2,im.naturalWidth*s,im.naturalHeight*s);x.restore()};
   (function f(t){if(!ccar)return;const dt=Math.min(.05,(t-last)/1000),T=(t-t0)/1000;last=t;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
-    let pos=MUSIC.pos();if(pos<0)pos=T%CC_LEN;
+    let pos=MUSIC.pos();if(pos<0)pos=0;
     /* heure du jour : jour → soir (« Le soir ») → nuit (« on s'endormait ») → retour du matin */
     const dusk=sm(24.5,28,pos)*(1-sm(38.5,40.3,pos)),night=sm(30.5,33,pos)*(1-sm(38.5,40.3,pos));
     const pepe=sm(6.8,7.6,pos)*(1-sm(13,14,pos)),kids=sm(14.6,15.4,pos)*(1-sm(29,30.5,pos)),sun=sm(20.4,21,pos)*(1-sm(23.5,25,pos));
@@ -2514,8 +2514,8 @@ function tpsStart(){if(tps)return;const c=document.createElement('canvas');c.id=
   const weights=p=>{const S=TPS_SEASONS,w=[0,0,0,0];for(let i=0;i<4;i++){const a=S[i],b=i<3?S[i+1]:TPS_LEN-1.4;w[i]=sm(a-.4,a+.8,p)*(1-sm(b-.4,b+.8,p))}return w};
   function fall(arr,dt,wt,draw){if(wt<=.01)return;x.globalAlpha=wt;for(const q of arr){q.y+=q.v*dt;q.p+=dt;if(q.y>1.05){q.y=-.05;q.x=rnd()}draw(q)}x.globalAlpha=1}
   (function f(t){if(!tps)return;const dt=Math.min(.05,(t-last)/1000),T=(t-t0)/1000;last=t;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
-    let pos=MUSIC.pos();if(pos<0)pos=T%TPS_LEN;
-    if(lastPos>=0)for(const[e,what]of TPS_EV){const hit=lastPos<=pos?(e>lastPos&&e<=pos):(e>lastPos||e<=pos);if(hit)tpsEvent(what)}lastPos=pos;
+    const real=MUSIC.pos();let pos=real<0?0:real;
+    if(real>=0){if(lastPos>=0){const wrap=lastPos>TPS_LEN-3&&pos<3;for(const[e,what]of TPS_EV){const hit=lastPos<=pos?(e>lastPos&&e<=pos):(wrap&&(e>lastPos||e<=pos));if(hit)tpsEvent(what)}}lastPos=pos}
     const [sp,su,au,wi]=weights(pos);
     /* teintes des saisons */
     const tint=(wt,a,b)=>{if(wt<=.01)return;const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(1,b);x.globalAlpha=wt;x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1};
