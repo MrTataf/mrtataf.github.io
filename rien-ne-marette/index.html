@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.05</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.06</span></div>
   </div>
 </div>
 
@@ -760,7 +760,7 @@ const GAMES={
   casse:{name:'Le Casse-briques',kind:'Adresse',rule:'Renvoie la balle avec la raquette pour casser les briques. Une seule balle : si elle tombe, c\'est fini.',win:'Le plus de briques gagne.',better:'high',fmt:s=>plural(s,'brique'),start:casse},
   oiseau:{name:'L\'Oiseau',kind:'Réflexes',rule:'Touche l\'écran pour battre des ailes et passe entre les tuyaux, sans rien toucher.',win:'Celui qui va le plus loin gagne.',better:'high',fmt:s=>plural(s,'obstacle'),start:oiseau},
   flechettes:{name:'Les Fléchettes',kind:'Adresse',rule:'Le viseur bouge tout seul : touche l\'écran au bon moment pour lancer. 9 fléchettes. Le centre vaut 50, les anneaux fins comptent double ou triple.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:flechettes},
-  serpent:{name:'Le Serpent',kind:'Réflexes',rule:'Glisse le doigt pour diriger le serpent et mange les pommes. Il grandit et accélère : ne touche ni les bords, ni ta queue. La pomme dorée vaut 3, mais elle ne reste pas longtemps.',win:'Le plus de pommes gagne.',better:'high',fmt:s=>plural(s,'pomme'),start:serpent},
+  serpent:{name:'Le Serpent',kind:'Réflexes',rule:'Dirige le serpent avec les flèches (ou en glissant le doigt) et mange les pommes. Il grandit et accélère : ne touche ni les bords, ni ta queue. La pomme dorée vaut 3, mais elle ne reste pas longtemps.',win:'Le plus de pommes gagne.',better:'high',fmt:s=>plural(s,'pomme'),start:serpent},
   bowling:{name:'Le Bowling',kind:'Adresse',rule:'5 lancers. Pose le doigt d\'où tu veux partir et glisse vers les quilles : plus le geste est long, plus la boule va vite. Un strike rapporte 15 points.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:bowling},
   horloge:{name:'L\'Horloge',kind:'Coup d\'œil',rule:'Lis l\'heure sur l\'horloge et touche la bonne réponse. 12 horloges, une erreur coûte 3 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:horloge},
   mots:{name:'Le Mot mêlé',kind:'Lettres',rule:'Devine le mot grâce au dessin et remets les lettres dans l\'ordre. Une minute pour en trouver le plus possible. Passer un mot coûte 3 secondes.',win:'Le plus de mots gagne.',better:'high',fmt:s=>plural(s,'mot'),start:mots},
@@ -1686,13 +1686,14 @@ function flechettes(api){
 
 /* =================== LE SERPENT =================== */
 function serpent(api){
-  const W=300,H=440,R=api.rng('sp'),g=gcanvas(api,W,H),ctx=g.ctx,C=15,RW=20,S=20,OY=20;
-  api.stage.insertAdjacentHTML('beforeend','<div class="tip">Glisse le doigt pour tourner</div>');const tip=api.stage.querySelector('.tip');
+  const W=300,H=440,R=api.rng('sp'),g=gcanvas(api,W,H),ctx=g.ctx,C=15,RW=15,S=20,OY=8,PADY=OY+RW*S+8;
+  api.stage.insertAdjacentHTML('beforeend','<div class="tip">Utilise les flèches, ou glisse le doigt sur l\'herbe</div>');const tip=api.stage.querySelector('.tip');
   /* touffes d'herbe fixes, pour un vrai gazon */
   const tufts=Array.from({length:70},()=>({x:Math.random()*W,y:OY+Math.random()*RW*S,s:.6+Math.random()*.8}));
-  let sn=[{x:7,y:14},{x:7,y:15},{x:7,y:16}],prev=sn.map(p=>({...p})),dir={x:0,y:-1},q=[],apple=null,gold=null,n=0,acc=0,over=false,alive=true,raf=0,last=0,started=false;
-  let bump=0,parts=[],pops=[],deadT=0,T=0,blink=0,eaten=0;
+  let sn=[{x:7,y:10},{x:7,y:11},{x:7,y:12}],prev=sn.map(p=>({...p})),dir={x:0,y:-1},q=[],apple=null,gold=null,n=0,acc=0,over=false,alive=true,raf=0,last=0,started=false;
+  let press=[0,0,0,0],bump=0,parts=[],pops=[],deadT=0,T=0,blink=0,eaten=0;
   const hud=()=>api.hud([[n,'Pommes']]);
+  const BW=78,BH=54,BTN=[{x:150-BW/2,y:PADY,w:BW,h:BH,d:{x:0,y:-1}},{x:150-BW/2-BW-8,y:PADY+BH+8,w:BW,h:BH,d:{x:-1,y:0}},{x:150-BW/2,y:PADY+BH+8,w:BW,h:BH,d:{x:0,y:1}},{x:150+BW/2+8,y:PADY+BH+8,w:BW,h:BH,d:{x:1,y:0}}];
   const step=()=>Math.max(.075,.165-n*.004);
   const free=p=>!sn.some(s=>s.x===p.x&&s.y===p.y)&&!(apple&&apple.x===p.x&&apple.y===p.y)&&!(gold&&gold.x===p.x&&gold.y===p.y);
   function cell(){for(let k=0;k<400;k++){const p={x:Math.floor(R()*C),y:Math.floor(R()*RW)};if(free(p))return p}return null}
@@ -1745,8 +1746,11 @@ function serpent(api){
       ctx.fillStyle='#1b5e2a';ctx.beginPath();ctx.arc(hr-1,-2.2,.9,0,6.283);ctx.arc(hr-1,2.2,.9,0,6.283);ctx.fill();ctx.restore()}
     for(const p of parts){ctx.globalAlpha=Math.max(0,p.l/.6);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,2.4,0,6.283);ctx.fill()}ctx.globalAlpha=1;
     ctx.textAlign='center';ctx.font='20px "Lilita One",sans-serif';for(const p of pops){ctx.globalAlpha=Math.max(0,Math.min(1,p.l*1.5));ctx.fillStyle='#0006';ctx.fillText(p.t,p.x+1,p.y+2);ctx.fillStyle=p.c;ctx.fillText(p.t,p.x,p.y)}ctx.globalAlpha=1;
+    /* la manette */
+    BTN.forEach((b,k)=>{const pr=press[k],y=b.y+pr*3;ctx.fillStyle='#0005';grr(ctx,b.x,b.y+5,b.w,b.h,14);ctx.fill();const bg=ctx.createLinearGradient(0,y,0,y+b.h);bg.addColorStop(0,pr?'#ffe36b':'#3b6f47');bg.addColorStop(1,pr?'#f2b705':'#2a5534');ctx.fillStyle=bg;grr(ctx,b.x,y,b.w,b.h,14);ctx.fill();
+      ctx.strokeStyle='#ffffff22';ctx.lineWidth=2;grr(ctx,b.x+1,y+1,b.w-2,b.h-2,13);ctx.stroke();ctx.save();ctx.translate(b.x+b.w/2,y+b.h/2);ctx.rotate(Math.atan2(b.d.y,b.d.x));ctx.fillStyle=pr?'#3a2a00':'#e8f5e9';ctx.beginPath();ctx.moveTo(11,0);ctx.lineTo(-7,-10);ctx.lineTo(-7,10);ctx.closePath();ctx.fill();ctx.restore()});
     if(over){ctx.fillStyle=`rgba(0,0,0,${dead*.35})`;ctx.fillRect(0,0,W,H)}ctx.restore()}
-  function loop(now){if(!alive)return;const dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;bump=Math.max(0,bump-dt*4);
+  function loop(now){if(!alive)return;const dt=Math.min(.05,(now-last)/1000||0);last=now;T+=dt;bump=Math.max(0,bump-dt*4);press=press.map(v=>Math.max(0,v-dt*5));
     blink-=dt;if(blink<-2.5-Math.random()*2)blink=.14;
     for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;p.l-=dt}parts=parts.filter(p=>p.l>0);for(const p of pops){p.l-=dt;p.y-=dt*30}pops=pops.filter(p=>p.l>0);
     if(gold&&!over){gold.t-=dt;if(gold.t<=0)gold=null}
@@ -1755,7 +1759,7 @@ function serpent(api){
     draw(started&&!over?Math.min(1,acc/step()):1);raf=requestAnimationFrame(loop)}
   let p0=null;
   const turn=d=>{const lastD=q.length?q[q.length-1]:dir;if((d.x!==lastD.x||d.y!==lastD.y)&&(d.x!==-lastD.x||d.y!==-lastD.y)&&q.length<3)q.push(d);if(!started){started=true;tip.style.opacity=0}};
-  g.cv.addEventListener('pointerdown',e=>{p0=g.pos(e);try{g.cv.setPointerCapture(e.pointerId)}catch(_){}});
+  g.cv.addEventListener('pointerdown',e=>{const p=g.pos(e);if(p.y>=PADY-4){const k=BTN.findIndex(b=>p.x>=b.x-6&&p.x<=b.x+b.w+6&&p.y>=b.y-6&&p.y<=b.y+b.h+6);if(k>=0){press[k]=1;beep(500,.02,'square',.02);turn(BTN[k].d)}return}p0=p;try{g.cv.setPointerCapture(e.pointerId)}catch(_){}});
   g.cv.addEventListener('pointermove',e=>{if(!p0)return;const p=g.pos(e),dx=p.x-p0.x,dy=p.y-p0.y;if(Math.hypot(dx,dy)<12)return;
     turn(Math.abs(dx)>Math.abs(dy)?{x:Math.sign(dx),y:0}:{x:0,y:Math.sign(dy)});p0=p});
   const up=()=>{if(!started&&p0){started=true;tip.style.opacity=0}p0=null};g.cv.addEventListener('pointerup',up);g.cv.addEventListener('pointercancel',up);
