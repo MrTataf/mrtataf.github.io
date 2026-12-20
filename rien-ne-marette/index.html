@@ -191,7 +191,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.74</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.75</span></div>
   </div>
 </div>
 
@@ -385,6 +385,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .diffw{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
 #stage .diffw canvas{position:static;inset:auto;display:block;border-radius:14px;box-shadow:0 6px 16px #0007;touch-action:manipulation}
 .dmiss{position:absolute;transform:translate(-50%,-50%);color:#ff5a5f;font:900 34px Nunito,sans-serif;font-style:normal;pointer-events:none;text-shadow:0 2px 4px #000a;animation:pop .2s ease both;z-index:6}
+.tfam{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;max-width:340px}.tfam span{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px}.tfam img{width:74px;height:74px;border-radius:50%;object-fit:cover;border:3px solid var(--yel)}.tfam b{font-weight:800}
 .tend{display:flex;flex-direction:column;gap:10px;margin-top:10px;width:100%;max-width:300px}
 </style>
 <style>
@@ -2269,8 +2270,12 @@ function tourSlides(){
     ()=>{const pos=solo?['Yaël','Léa','Anaïs']:['Anaïs','Yaël','Léa'],hts=[110,160,80];
       return {h:`<h2>Le Marette d'or</h2><div class="pod tpod">${pos.map((p,i)=>`<div class="pcol" style="animation-delay:${[.5,1.1,0][i]}s">${i===1?CROWN.replace('class="crown"','class="pcrown"'):''}${av(p,i===1?72:54)}<b>${esc(p)}</b><div class="pblock" style="height:${hts[i]}px;background:${COL[p]}"><span>${[2,1,3][i]}</span></div></div>`).join('')}</div><p>Chaque lundi, le champion de la semaine reçoit la couronne.</p>`,
       go:()=>tourLater(()=>confetti(160),1400)}},
-    ()=>({h:`<div class="tav">${tab.map(p=>`<span class="tpop">${av(p,90)}</span>`).join('')}</div><h2>${TT('À toi','À vous')} de jouer !</h2><p>${TT('Tu peux t\'entraîner autant que tu veux','Vous pouvez vous entraîner autant que vous voulez')}, ça ne compte pas.</p>
-      <div class="tend"><button class="btn" id="tTrain">S'entraîner</button><button class="ghost" id="tHome">Voir le défi du jour</button></div>`,
+    ()=>({h:`<h2>Toute la famille ${TT('te','vous')} regarde</h2><div class="tfam">${Object.keys(FAM).map((n,i)=>`<span class="tpop" style="animation-delay:${.2+i*.2}s"><img src="${FAM[n]}" alt=""><b>${esc(n)}</b></span>`).join('')}</div><p>Ils commentent ${TT('tes','vos')} exploits… et ${TT('tes','vos')} ratés.</p>`,
+      go:()=>{tourLater(()=>family(VWIN[tab[0]],0),1500)}}),
+    ()=>({h:`<h2>L'entraînement</h2><div class="ttro" style="grid-template-columns:repeat(4,1fr)">${['⛳','🎯','🥤','⚽','🧱','🎲','🎁','🧠'].map((e,i)=>`<span class="tpop" style="animation-delay:${.15+i*.12}s">${e}</span>`).join('')}</div><p>Chaque défi terminé débloque son jeu : à rejouer autant que ${TT('tu veux','vous voulez')}, pour battre les records des autres.</p>`,
+      go:()=>{[0,1,2,3].forEach(i=>tourLater(()=>beep(560+i*90,.05,'triangle'),200+i*240))}}),
+    ()=>({h:`<div class="tav">${tab.map(p=>`<span class="tpop">${av(p,90)}</span>`).join('')}</div><h2>${TT('À toi','À vous')} de jouer !</h2><p>${TT('Essaie','Essayez')} un jeu au hasard pour voir, ça ne compte pas.</p>
+      <div class="tend"><button class="btn" id="tTrain">Essayer un jeu</button><button class="ghost" id="tHome">Voir le défi du jour</button></div>`,
       go:()=>{$('tTrain').onclick=()=>{trainCtx=null;tourEnd(false);const R=rng('t'+Date.now()),g=gamesAt(dayKey()).filter(x=>x!==gameOf(dayKey()));openGame(tab[0],g[Math.floor(R()*g.length)])};$('tHome').onclick=()=>tourEnd()}}),
   ];
 }
