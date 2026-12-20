@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.81</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.82</span></div>
   </div>
 </div>
 
@@ -337,7 +337,10 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #demoNote{background:#ffd23f;color:#2b2100;border-radius:18px;padding:12px 16px;margin:0 0 14px;font-size:14px;font-weight:700;line-height:1.4;text-align:center}#demoNote b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:20px}
 #nowPlaying{text-align:center;margin-top:2px;padding:10px 0;font-size:11px;color:#9fb3c8;opacity:0;pointer-events:none;cursor:pointer;z-index:40;transition:opacity 1s;letter-spacing:.03em}#nowPlaying.on{opacity:.35;pointer-events:auto}#nowPlaying:active{opacity:.8}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
-#breizh{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;transition:opacity .9s}
+#breizh,#crach{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;transition:opacity .9s}
+.cbub{position:fixed;bottom:9vh;z-index:46;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;animation:cbub 7s ease-in-out both}
+.cbub img{width:64px;height:64px;border-radius:50%;object-fit:cover;border:3px solid #ffffffcc;box-shadow:0 0 0 6px #7fe0f033,0 8px 20px #0007}.cbub b{font-size:13px;font-weight:800;color:#fff;text-shadow:0 2px 6px #000a}
+@keyframes cbub{0%{opacity:0;transform:translateY(30px) scale(.6)}12%{opacity:1;transform:translateY(0) scale(1)}80%{opacity:1;transform:translate(10px,-34vh) scale(1)}100%{opacity:0;transform:translate(-6px,-44vh) scale(1.15)}}
 .nage{position:absolute;inset:0;background:repeating-linear-gradient(0deg,#1b6fa8 0 22px,#1f7cbb 22px 44px);overflow:hidden}
 #archV{position:absolute;left:0;right:0;top:50%;transform:translateY(-55%);width:100%;max-height:70%;object-fit:contain;filter:saturate(1.25) contrast(1.05) sepia(.15);box-shadow:0 0 0 4px #0003}
 .vhs{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0000001f 2px 4px);animation:vhs .15s steps(2) infinite}
@@ -2301,12 +2304,12 @@ $('musBtn').addEventListener('click',()=>{MUS=!MUS;LS.set('mus',MUS);setSoundUI(
 setSoundUI();
 /* musique d'accueil : la chanson de François (fichier à part), en boucle, assez bas */
 /* les chansons de l'accueil : une tirée au hasard à chaque ouverture, jouée en boucle sans blanc */
-const SONGS=[{f:'musique/1.opus?v2',t:'Rien ne Marette'},{f:'musique/2.opus',t:'Un jour, un jeu'},{f:'musique/3.opus',t:'Il neige sur la maison',snow:1},{f:'musique/4.opus',t:'Trois prénoms'},{f:'musique/5.opus',t:'Hissez haut · Carnac, Crac\'h, Locoal-Mendon',breizh:1}];
+const SONGS=[{f:'musique/1.opus?v2',t:'Rien ne Marette'},{f:'musique/2.opus',t:'Un jour, un jeu'},{f:'musique/3.opus',t:'Il neige sur la maison',snow:1},{f:'musique/4.opus',t:'Trois prénoms'},{f:'musique/5.opus',t:'Hissez haut · Carnac, Crac\'h, Locoal-Mendon',breizh:1},{f:'musique/6.opus',t:'La route de Crac\'h',crach:1}];
 let SONGI=SONGS[Math.floor(Math.random()*SONGS.length)];const MUS_VOL=.35;
 const MUSIC=(()=>{let buf=null,src=null,g=null,vol=0,paused=true,startAt=0,offset=0,loading=null,fb=null,gen=0;
   const ensure=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(!g){g=AC.createGain();g.gain.value=vol;g.connect(AC.destination)}};
   const load=()=>{if(loading)return loading;const my=gen;return loading=fetch(SONGI.f).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,ko)=>AC.decodeAudioData(b,ok,ko))).then(b=>{if(my===gen)buf=b}).catch(()=>{if(my===gen){fb=new Audio('musique.mp3');fb.loop=true;fb.volume=vol}})};
-  return{change(){const was=!paused;this.pause();gen++;buf=null;loading=null;offset=0;if(fb){fb.pause();fb=null}if(was)this.play()},get volume(){return vol},set volume(v){vol=v;if(g)g.gain.setTargetAtTime(v,AC.currentTime,.02);if(fb)fb.volume=v},get paused(){return paused},
+  return{change(){const was=!paused;this.pause();gen++;buf=null;loading=null;offset=0;if(fb){fb.pause();fb=null}if(was)this.play()},get volume(){return vol},set volume(v){vol=v;if(g)g.gain.setTargetAtTime(v,AC.currentTime,.02);if(fb)fb.volume=v},get paused(){return paused},pos(){return src&&buf&&!paused?((AC.currentTime-startAt)%buf.duration+buf.duration)%buf.duration:-1},
     play(){try{ensure()}catch(e){return Promise.resolve()}paused=false;if(AC.state!=='running')AC.resume().catch(()=>{});
       const my=gen;return load().then(()=>{if(paused||my!==gen)return;if(fb){fb.volume=vol;return fb.play().catch(()=>{})}if(!buf||src)return;
         src=AC.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);const o=offset%buf.duration;startAt=AC.currentTime-o;src.start(0,o)})},
@@ -2323,7 +2326,7 @@ function ambi(on){const ok=SND&&MUS&&!document.hidden;on=on&&ok;songDeco(on);con
 const npEl=document.createElement('div');npEl.id='nowPlaying';npEl.textContent='♪ '+SONGI.t;document.querySelector('#home .wrap').appendChild(npEl);
 npEl.addEventListener('click',()=>{if(SONGS.length<2)return;let n=SONGI;while(n===SONGI)n=SONGS[Math.floor(Math.random()*SONGS.length)];SONGI=n;npEl.textContent='♪ '+SONGI.t;MUSIC.change();songDeco(musOn)});
 let snow=null;
-function songDeco(on){npEl.classList.toggle('on',!!on);const mv=on&&!matchMedia('(prefers-reduced-motion:reduce)').matches;if(SONGI.snow&&mv)snowStart();else snowStop();if(SONGI.breizh&&mv)breizhStart();else breizhStop()}
+function songDeco(on){npEl.classList.toggle('on',!!on);const mv=on&&!matchMedia('(prefers-reduced-motion:reduce)').matches;if(SONGI.snow&&mv)snowStart();else snowStop();if(SONGI.breizh&&mv)breizhStart();else breizhStop();if(SONGI.crach&&mv)crachStart();else crachStop()}
 function snowStart(){if(snow)return;const c=document.createElement('canvas');c.id='snow';document.body.appendChild(c);const x=c.getContext('2d');let W,H,dpr;
   const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr};size();addEventListener('resize',size);
   const fl=Array.from({length:38},()=>({x:Math.random(),y:Math.random(),r:.8+Math.random()*1.8,v:.012+Math.random()*.025,p:Math.random()*6.28,a:.25+Math.random()*.35}));
@@ -2376,6 +2379,44 @@ function breizhStart(){if(breizh)return;const c=document.createElement('canvas')
       x.fillStyle=`rgba(255,232,150,${.75+Math.sin(T*.9)*.2})`;x.beginPath();x.arc(lx,ly,w*.42,0,7);x.fill();x.fillStyle='rgba(20,36,58,.95)';x.beginPath();x.moveTo(lx-w*.6,ly-w*.35);x.lineTo(lx,ly-w*1.1);x.lineTo(lx+w*.6,ly-w*.35);x.closePath();x.fill()}
     breizh.raf=requestAnimationFrame(f)})(last)}
 function breizhStop(){if(!breizh)return;const b=breizh;breizh=null;cancelAnimationFrame(b.raf);removeEventListener('resize',b.size);b.c.style.opacity=0;setTimeout(()=>b.c.remove(),900)}
+/* décor « La route de Crac'h » : un soir d'été, la piscine de Pépé et Manou ; les photos remontent comme des bulles au fil des paroles */
+let crach=null;
+const CRACH_EV=[[9.2,['Léa','Yaël']],[16.4,'splash'],[34.0,['Pépé','Manou']],[37.6,'sun']]; /* secondes dans la boucle */
+function crachStart(){if(crach)return;const c=document.createElement('canvas');c.id='crach';document.body.prepend(c);const x=c.getContext('2d');let W,H,dpr;
+  const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr};size();addEventListener('resize',size);
+  const motes=Array.from({length:22},()=>({x:Math.random(),y:Math.random()*.7,r:.8+Math.random()*1.8,v:.004+Math.random()*.01,p:Math.random()*6.28}));
+  let drops=[],rings=[],flare=0,lastPos=-1,last=performance.now(),t0=last;crach={c,size,raf:0};
+  c.style.opacity=0;requestAnimationFrame(()=>c.style.opacity=1);
+  const splash=()=>{const cx=W*(.35+Math.random()*.3),y0=H*.86;for(let k=0;k<26;k++){const a=-Math.PI/2+(Math.random()-.5)*1.5,v=H*(.25+Math.random()*.35);drops.push({x:cx,y:y0,vx:Math.cos(a)*v*.6,vy:Math.sin(a)*v,r:1.5+Math.random()*2.5,l:1.2})}
+    rings.push({x:cx,y:y0+H*.02,r:4,l:1})};
+  const bubbles=names=>names.forEach((n,i)=>{const src=FAM[n]||AV[n];if(!src)return;const b=document.createElement('div');b.className='cbub';b.innerHTML=`<img src="${src}" alt=""><b>${esc(n)}</b>`;
+    b.style.left=(i?62:20)+Math.random()*10+'%';b.style.animationDelay=i*.5+'s';document.body.appendChild(b);setTimeout(()=>b.remove(),7600+i*500)});
+  (function f(t){if(!crach)return;const dt=Math.min(.05,(t-last)/1000),T=(t-t0)/1000;last=t;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+    /* les moments de la chanson */
+    const pos=MUSIC.pos();if(pos>=0){if(lastPos>=0)for(const[e,what]of CRACH_EV){const hit=lastPos<=pos?(e>lastPos&&e<=pos):(e>lastPos||e<=pos);if(hit){if(what==='splash')splash();else if(what==='sun')flare=1;else bubbles(what)}}lastPos=pos}
+    /* lumière dorée du soir */
+    const sx=W*.82,sy=H*.07,gr=x.createRadialGradient(sx,sy,0,sx,sy,Math.max(W,H)*.75);gr.addColorStop(0,`rgba(255,190,110,${.28+flare*.25})`);gr.addColorStop(.35,`rgba(255,150,90,${.10+flare*.1})`);gr.addColorStop(1,'rgba(255,150,90,0)');x.fillStyle=gr;x.fillRect(0,0,W,H);
+    x.fillStyle=`rgba(255,214,140,${.55+flare*.4})`;x.beginPath();x.arc(sx,sy,18+flare*6,0,7);x.fill();flare=Math.max(0,flare-dt*.35);
+    /* rayons */
+    x.save();x.translate(sx,sy);x.rotate(T*.03);x.fillStyle=`rgba(255,220,160,${.05+flare*.08})`;for(let k=0;k<9;k++){x.rotate(Math.PI*2/9);x.beginPath();x.moveTo(0,0);x.lineTo(Math.max(W,H),-26);x.lineTo(Math.max(W,H),26);x.closePath();x.fill()}x.restore();
+    /* poussières dorées */
+    for(const m of motes){m.y-=m.v*dt;m.p+=dt;if(m.y<-.02){m.y=.72;m.x=Math.random()}x.globalAlpha=.35+Math.sin(m.p*2)*.2;x.fillStyle='#ffe3a8';x.beginPath();x.arc((m.x+Math.sin(m.p*.6)*.01)*W,m.y*H,m.r,0,7);x.fill()}x.globalAlpha=1;
+    /* la piscine */
+    const py=H*.84,pg=x.createLinearGradient(0,py,0,H);pg.addColorStop(0,'rgba(64,196,214,.55)');pg.addColorStop(1,'rgba(20,110,150,.7)');
+    x.fillStyle='rgba(235,226,205,.45)';x.fillRect(0,py-H*.018,W,H*.018);
+    x.fillStyle=pg;x.beginPath();x.moveTo(0,H);x.lineTo(0,py);for(let px=0;px<=W;px+=8)x.lineTo(px,py+Math.sin(px/W*9+T*1.6)*1.6);x.lineTo(W,H);x.closePath();x.fill();
+    /* reflets de lumière au fond de l'eau */
+    x.save();x.beginPath();x.rect(0,py,W,H-py);x.clip();x.strokeStyle='rgba(220,255,255,.30)';x.lineWidth=1.4;
+    for(let k=0;k<7;k++){x.beginPath();for(let px=-10;px<=W+10;px+=12){const yy=py+H*.022*(k+.6)+Math.sin(px*.045+T*(1.1+k*.13)+k*1.7)*5+Math.sin(px*.017-T*.7+k)*4;px<0?x.moveTo(px,yy):x.lineTo(px,yy)}x.stroke()}
+    for(const r of rings){r.r+=dt*W*.18;r.l-=dt*.8;x.globalAlpha=Math.max(0,r.l)*.6;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.ellipse(r.x,r.y,r.r,r.r*.25,0,0,7);x.stroke()}x.globalAlpha=1;rings=rings.filter(r=>r.l>0);
+    x.restore();
+    /* la bouée */
+    {const bx=W*(.5+.3*Math.sin(T*.08)),by=py+H*.012+Math.sin(T*1.6)*2,r=Math.min(26,W*.06);x.save();x.translate(bx,by);x.rotate(Math.sin(T*.9)*.08);x.scale(1,.42);
+      for(let k=0;k<8;k++){x.fillStyle=k%2?'rgba(255,255,255,.85)':'rgba(255,110,120,.85)';x.beginPath();x.arc(0,0,r,k*Math.PI/4,(k+1)*Math.PI/4);x.arc(0,0,r*.5,(k+1)*Math.PI/4,k*Math.PI/4,true);x.closePath();x.fill()}x.restore()}
+    /* éclaboussures */
+    for(const d of drops){d.vy+=H*.9*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.l-=dt;x.globalAlpha=Math.max(0,Math.min(1,d.l*1.5))*.8;x.fillStyle='#dff8ff';x.beginPath();x.arc(d.x,d.y,d.r,0,7);x.fill()}x.globalAlpha=1;drops=drops.filter(d=>d.l>0&&d.y<H*.9);
+    crach.raf=requestAnimationFrame(f)})(last)}
+function crachStop(){if(!crach)return;const b=crach;crach=null;cancelAnimationFrame(b.raf);removeEventListener('resize',b.size);b.c.style.opacity=0;setTimeout(()=>b.c.remove(),900);document.querySelectorAll('.cbub').forEach(e=>e.remove())}
 function snowStop(){if(!snow)return;cancelAnimationFrame(snow.raf);removeEventListener('resize',snow.size);snow.c.remove();snow=null}
 /* le premier toucher débloque le son (règle des navigateurs) */
 document.addEventListener('pointerdown',()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}if(musOn&&MUSIC.paused){const pr=MUSIC.play();if(pr)pr.catch(()=>{})}},true);
