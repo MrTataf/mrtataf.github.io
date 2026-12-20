@@ -191,7 +191,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.69</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.70</span></div>
   </div>
 </div>
 
@@ -467,6 +467,10 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .die{width:136px;height:136px;border-radius:28px;background:linear-gradient(145deg,#fff,#dfe8f2);box-shadow:0 8px 0 #93a7bd,0 14px 20px #0006;display:grid;grid-template-columns:repeat(3,1fr);place-items:center;padding:16px}
 .die i{width:24px;height:24px;border-radius:50%}.die i.on{background:#1a3650;box-shadow:inset 0 3px 0 #0006}.die b{grid-column:1/4;grid-row:1/4;font-family:"Lilita One",sans-serif;font-weight:400;font-size:78px;color:#1a3650;line-height:1}
 .die.roll{animation:dieRoll .22s ease-out}@keyframes dieRoll{0%{transform:rotate(-28deg) scale(.82)}60%{transform:rotate(6deg) scale(1.06)}100%{transform:none}}
+.tpad{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;z-index:3;touch-action:none}
+.tpad span{display:flex;gap:8px}.tpad button{width:64px;height:64px;min-height:0;padding:0;border-radius:50%;background:#1a3650;color:#fff;font-size:26px;line-height:1;box-shadow:0 5px 0 #0c1f30;border:2px solid #ffffff1f}
+.tpad button:active{transform:translateY(4px);box-shadow:0 1px 0 #0c1f30}.tpad .tr{background:var(--yel);color:#2a1d00;font-size:32px;width:72px;height:72px}.tpad .hd{background:#24507a}
+@media(max-width:380px){.tpad button{width:56px;height:56px}.tpad .tr{width:64px;height:64px}.tpad span{gap:6px}}
 .gbx{position:relative;width:min(94vw,470px)}
 .gcup{position:absolute;left:0;top:0;min-height:0;padding:0;background:none;border-radius:14px;z-index:2;will-change:transform;filter:drop-shadow(0 8px 0 #0005);-webkit-tap-highlight-color:transparent}
 .gcup svg{display:block;width:100%;height:auto;pointer-events:none}
@@ -1667,9 +1671,9 @@ function tetris(api){
   let bag=[];const nextT=()=>{if(!bag.length){bag=Object.keys(SH);for(let i=6;i>0;i--){const j=Math.floor(R()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}}return bag.pop()};
   const grid=Array.from({length:ROWS},()=>Array(COLS).fill(null));
   let cur,nxt=nextT(),score=0,lines=0,level=1,combo=-1,alive=true,over=false,raf=0,t0=performance.now(),last=t0,fall=0,lockT=0,clearing=null,parts=[],shake=0,flashTxt=null,iv=0;
-  const st=api.stage;st.insertAdjacentHTML('beforeend','<canvas></canvas><div class="tip">Touche pour tourner · glisse pour déplacer · glisse vite vers le bas pour lâcher</div>');
+  const st=api.stage;st.insertAdjacentHTML('beforeend','<canvas></canvas><div class="tpad"><span><button data-a="l" aria-label="Gauche">◀</button><button data-a="d" aria-label="Descendre">▼</button><button data-a="r" aria-label="Droite">▶</button></span><span><button data-a="h" class="hd" aria-label="Lâcher">⤓</button><button data-a="t" class="tr" aria-label="Tourner">⟳</button></span></div>');const PAD=92;
   const cv=st.querySelector('canvas'),ctx=cv.getContext('2d');let W=0,H=0,dpr=1,cs=20,ox=0,oy=0;
-  function size(){const r=st.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cs=Math.max(8,Math.floor(Math.min((H-16)/ROWS,(W-16)/(COLS+4.6))));ox=Math.floor((W-cs*(COLS+4.6))/2);oy=Math.floor((H-cs*ROWS)/2)}
+  function size(){const r=st.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cs=Math.max(8,Math.floor(Math.min((H-PAD-10)/ROWS,(W-16)/(COLS+4.6))));ox=Math.floor((W-cs*(COLS+4.6))/2);oy=Math.max(4,Math.floor((H-PAD-cs*ROWS)/2))}
   const ro=new ResizeObserver(size);ro.observe(st);size();
   const rot=(c,n)=>{let p=c.map(a=>a.slice());for(let k=0;k<n;k++){p=p.map(([x,y])=>[-y,x]);const mx=Math.min(...p.map(a=>a[0])),my=Math.min(...p.map(a=>a[1]));p=p.map(([x,y])=>[x-mx,y-my])}return p};
   const cells=(pc=cur)=>rot(SH[pc.t],pc.r).map(([x,y])=>[x+pc.x,y+pc.y]);
@@ -1692,6 +1696,13 @@ function tetris(api){
   function end(){if(over)return;over=true;cur=null;beep(196,.4,'sawtooth',.08);setTimeout(()=>api.done(score,[lines]),900)}
   const left=()=>Math.max(0,TIME-(performance.now()-t0));
   const hud=()=>api.hud([[score,'Points'],[lines,'Lignes'],[Math.ceil(left()/1000)+' s','Temps']]);
+  /* manette : boutons à l'écran (rester appuyé répète le déplacement) */
+  {const pad=st.querySelector('.tpad');let rp=0,rd=0;const stop=()=>{clearTimeout(rd);clearInterval(rp)};
+   const act=a=>{if(a==='l'||a==='r'){if(move(a==='l'?-1:1,0))beep(400,.015,'triangle',.03)}else if(a==='d'){if(move(0,1)){score+=1;fall=0}}else if(a==='t')turn();else hardDrop()};
+   pad.addEventListener('pointerdown',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b||over)return;e.preventDefault();stop();const a=b.dataset.a;act(a);try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+     if(a==='l'||a==='r'||a==='d')rd=setTimeout(()=>{rp=setInterval(()=>act(a),a==='d'?45:75)},210)});
+   for(const ev of ['pointerup','pointercancel','pointerleave'])pad.addEventListener(ev,e=>{e.stopPropagation();stop()});
+   pad.addEventListener('pointermove',e=>e.stopPropagation());api.padStop=stop}
   /* commandes tactiles */
   let tp=null;
   st.addEventListener('pointerdown',e=>{if(over)return;tp={x:e.clientX,y:e.clientY,t:performance.now(),mx:0,my:0,moved:false};const tip=st.querySelector('.tip');if(tip)tip.style.opacity=0});
@@ -1727,7 +1738,7 @@ function tetris(api){
     if(over){ctx.fillStyle='#0a1826cc';ctx.fillRect(ox,oy,COLS*cs,ROWS*cs);ctx.fillStyle='#fff';ctx.font=`${cs*1.5}px "Lilita One",sans-serif`;ctx.textAlign='center';ctx.fillText('Temps !',ox+COLS*cs/2,oy+ROWS*cs/2)}
     raf=requestAnimationFrame(frame)}
   spawn();hud();iv=setInterval(hud,250);
-  api.onStop(()=>{alive=false;cancelAnimationFrame(raf);ro.disconnect();clearInterval(iv);removeEventListener('keydown',kd)});raf=requestAnimationFrame(frame);
+  api.onStop(()=>{alive=false;api.padStop&&api.padStop();cancelAnimationFrame(raf);ro.disconnect();clearInterval(iv);removeEventListener('keydown',kd)});raf=requestAnimationFrame(frame);
 }
 
 /* =================== 6 JEUX « CERVEAU PIÉGÉ » (même moteur : N manches, une erreur coûte 2 s) =================== */
