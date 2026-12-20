@@ -191,7 +191,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.77</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.78</span></div>
   </div>
 </div>
 
@@ -374,9 +374,9 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .tmult.on{border-color:var(--yel);background:#14304a}.tmult b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:18px}.tmult small{color:var(--yel);font-weight:800;font-size:12px;white-space:nowrap}
 .tsheet .btn{width:100%}
 .tboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
-.tb{position:relative;background:#0b1c2c;border:2px solid transparent;border-radius:16px;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.tb.me{border-color:#ffffff33;background:#14304a}.tb b{font-size:13px;font-weight:800;color:#fff}.tb small{color:var(--yel);font-weight:800;font-size:12px;white-space:nowrap}
-.tb i{position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-8deg);font-style:normal;font-size:20px}.tb.lock .av{filter:grayscale(1);opacity:.45}.tb.lock b{color:var(--mut)}
+.tbd{position:relative;background:#0b1c2c;border:2px solid transparent;border-radius:16px;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tbd.me{border-color:#ffffff33;background:#14304a}.tbd b{font-size:13px;font-weight:800;color:#fff}.tbd small{color:var(--yel);font-weight:800;font-size:12px;white-space:nowrap}
+.tbd i{position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-8deg);font-style:normal;font-size:20px}.tbd.lock .av{filter:grayscale(1);opacity:.45}.tbd.lock b{color:var(--mut)}
 .tbhint{display:block;color:var(--mut);font-weight:700;font-size:12px;margin:-4px 0 12px}
 .tchart{background:#0b1c2c;border-radius:16px;padding:10px 10px 8px;margin-bottom:14px}
 .tch{display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:var(--mut);padding:0 4px 2px}
@@ -814,6 +814,12 @@ const TROPHIES=[
  {id:'or',ic:'👑',name:'Marette d\'or',desc:'Être champion d\'une semaine'},
  {id:'jokerwin',ic:'🃏',name:'Joker gagnant',desc:'Gagner une journée grâce à un joker'},
  {id:'nageur',ic:'🏊',name:'Nageur d\'or',desc:'Attraper 25 étoiles à la Nage'},
+ {id:'carreau',ic:'🎳',name:'Carreau !',desc:'Finir à moins de 2 cm du cochonnet à la Pétanque'},
+ {id:'buteur',ic:'⚽',name:'Buteur',desc:'Marquer 8 buts ou plus au Penalty'},
+ {id:'mainchaude',ic:'🏀',name:'Main chaude',desc:'Marquer 20 points ou plus au Basket'},
+ {id:'lynx',ic:'🥤',name:'Œil de lynx',desc:'Atteindre le niveau 8 aux Gobelets'},
+ {id:'pilote',ic:'🐤',name:'As du ciel',desc:'Passer 15 obstacles à l\'Oiseau'},
+ {id:'bosseur',ic:'💪',name:'Bosseur',desc:'Avoir un record d\'entraînement sur 15 jeux'},
 ];
 function earned(p){
   const mine=rows.filter(r=>r.player===p&&!isForfeit(r)),m=byDay(),today=dayKey(),got=new Set();
@@ -831,6 +837,12 @@ function earned(p){
   const wk={};for(const d in m){const w=Math.floor((dayNum(d)+3)/7);if(w>=Math.floor((dayNum(today)+3)/7))continue;const x=winnerOf(m[d],gameOf(d));if(PLAYERS.includes(x)){(wk[w]=wk[w]||{})[x]=(wk[w][x]||0)+1}}
   for(const d of days){const r=m[d][p];if(r&&(r.tries||1)>1&&winnerOf(m[d],gameOf(d))===p)got.add('jokerwin')}
   if(mine.some(r=>r.game==='nage'&&r.strokes>=25))got.add('nageur');
+  if(mine.some(r=>r.game==='petanque'&&r.strokes<20))got.add('carreau');
+  if(mine.some(r=>r.game==='penalty'&&r.strokes>=8))got.add('buteur');
+  if(mine.some(r=>r.game==='basket'&&r.strokes>=20))got.add('mainchaude');
+  if(mine.some(r=>r.game==='gobelets'&&r.strokes>=8))got.add('lynx');
+  if(mine.some(r=>r.game==='oiseau'&&r.strokes>=15))got.add('pilote');
+  {const tg=new Set([...Object.keys(trainRec[p]||{}),...Object.keys(trainOth[p]||{})].map(k=>k.split('|')[0]));if(tg.size>=15)got.add('bosseur')}
   for(const w in wk){const mx=Math.max(...Object.values(wk[w]));if(wk[w][p]===mx)got.add('or')}
   return got;
 }
@@ -2679,7 +2691,7 @@ function trainChart(p,g,m){const G=GAMES[g],H=((trainLog[p]||{})[trainKey(g,m)]|
 function trainAny(q,k,hi){const v=[(trainRec[q]||{})[k],(trainOth[q]||{})[k]].filter(x=>x!=null);return v.length?(hi?Math.max(...v):Math.min(...v)):undefined}
 function trainBoard(p,g,m){const G=GAMES[g],hi=G.better==='high',k=trainKey(g,m),open=VISIT||rows.some(r=>r.day===dayKey()&&r.player===p);
   const rec=q=>trainAny(q,k,hi),all=PLAYERS.map(q=>[q,rec(q)]),v=all.filter(e=>e[1]!=null).map(e=>e[1]),top=v.length?(hi?Math.max(...v):Math.min(...v)):null;
-  return `<div class="tboard">${all.map(([q,b])=>{const lock=!open&&q!==p;return `<div class="tb${q===p?' me':''}${lock?' lock':''}">${!lock&&b!=null&&b===top&&v.length>1?'<i>👑</i>':''}${av(q,40)}<b>${esc(q)}</b><small>${lock?'🔒':b!=null?esc(G.fmt(b,m)):'–'}</small></div>`}).join('')}</div>${open?'':'<small class="tbhint">Joue ton défi du jour pour voir leurs records</small>'}`}
+  return `<div class="tboard">${all.map(([q,b])=>{const lock=!open&&q!==p;return `<div class="tbd${q===p?' me':''}${lock?' lock':''}">${!lock&&b!=null&&b===top&&v.length>1?'<i>👑</i>':''}${av(q,40)}<b>${esc(q)}</b><small>${lock?'🔒':b!=null?esc(G.fmt(b,m)):'–'}</small></div>`}).join('')}</div>${open?'':'<small class="tbhint">Joue ton défi du jour pour voir leurs records</small>'}`}
 function openSheet(g){const G=GAMES[g],ms=FIXED.includes(g)?[1]:MULTS;trainSel={g,m:1};
   const draw=()=>{$('tsBody').innerHTML=`<div class="tsi">${GICON[g]||'🎲'}</div><h2>${esc(G.name)}</h2><small class="pk">${esc(G.kind)}</small>
     <div class="tmults" style="grid-template-columns:repeat(${ms.length},minmax(0,1fr))">${ms.map(m=>{const b=trainBest(trainP,g,m);return `<button class="tmult ${m===trainSel.m?'on':''}" data-m="${m}"><b>${m===1?'Normal':'×'+m}</b><small>${b!=null?'★ '+esc(G.fmt(b,m)):'–'}</small></button>`}).join('')}</div>
