@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.03</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.04</span></div>
   </div>
 </div>
 
@@ -311,6 +311,36 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #profile{z-index:56;background:#0a1826f2;align-items:center;justify-content:center;text-align:center}
 .pfav{margin:0 auto}.pfav .crown{width:46px;top:-22px}
 #profile h2{margin:10px 0 14px}
+/* tirage du jour */
+#roul{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(circle at 50% 42%,#1d4060f5,#081521f8);animation:fadeIn .35s both;text-align:center}
+#roul.out{animation:rOut .5s both}@keyframes rOut{to{opacity:0;transform:scale(1.06)}}
+#roul .rk{font-weight:900;letter-spacing:.18em;font-size:13px;color:#ffd23f}
+#roul .rd{font-family:"Lilita One",sans-serif;font-size:26px;color:#fff;margin-top:-8px}
+#roul .rw{position:relative;width:150px;height:150px;border-radius:30px;background:#0b1d2e;box-shadow:0 0 0 5px #ffd23f,0 0 40px #ffd23f55,inset 0 14px 22px #0008,inset 0 -14px 22px #0008;overflow:hidden}
+#roul .rs{position:absolute;left:0;right:0;top:0}
+#roul .rs span{display:flex;align-items:center;justify-content:center;height:150px;font-size:84px;line-height:1}
+#roul .rw.hit{animation:rHit .5s both}@keyframes rHit{30%{transform:scale(1.12)}to{transform:scale(1)}}
+#roul .rn{font-family:"Lilita One",sans-serif;font-size:34px;color:#fff;min-height:42px;opacity:0;transform:translateY(10px) scale(.8);transition:all .45s cubic-bezier(.2,1.6,.4,1)}
+#roul .rn.on{opacity:1;transform:none}
+#roul .rf{font-size:13px;color:#9fb3c8;font-weight:700;opacity:0;transition:opacity .6s .3s}#roul .rf.on{opacity:1}
+/* carte de joueur qui se retourne */
+.pcard{width:min(300px,78vw);aspect-ratio:3/4.3;perspective:1100px;margin:0 auto 18px;cursor:pointer;animation:pcIn .6s cubic-bezier(.2,1.4,.4,1) backwards}
+.pcin{position:relative;width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,1.25,.45,1)}
+@keyframes pcIn{from{transform:scale(.5) rotate(-6deg);opacity:0}}
+.pcard.flip .pcin{transform:rotateY(180deg)}
+.pcf,.pcb{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 18px 40px #0009}
+.pcf{background:var(--pc);padding:9px}
+.pcf .ph{position:absolute;inset:9px;border-radius:17px;background-size:cover;background-position:center}
+.pcf .ph::after{content:"";position:absolute;inset:0;border-radius:17px;background:linear-gradient(transparent 55%,#000b)}
+.pcf .nm{position:absolute;left:0;right:0;bottom:26px;font-family:"Lilita One",sans-serif;font-size:40px;color:#fff;text-shadow:0 3px 10px #000a;z-index:2}
+.pcf .sh{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff55 48%,transparent 60%);background-size:250% 100%;animation:pcSh 2.6s ease-in-out infinite;z-index:3;pointer-events:none}
+@keyframes pcSh{from{background-position:130% 0}to{background-position:-30% 0}}
+.pcf .cr{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:64px;z-index:4}
+.pcb{transform:rotateY(180deg);background:linear-gradient(160deg,#1d3b58,#10263a);border:4px solid var(--pc);padding:16px 14px;display:flex;flex-direction:column;justify-content:center}
+.pcb h2{margin:0 0 12px!important;font-size:28px}
+.pcb .pfrec{max-height:none;flex:1;min-height:0;margin-bottom:0}
+.pctap{font-size:12px;color:#9fb3c8;margin:-8px 0 14px}
+
 .pfk{margin-bottom:12px}.pfk div{background:var(--bg2)!important}
 .pfx{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}.pfx span{background:var(--bg2);border-radius:99px;padding:5px 14px;font-weight:800;font-size:14px}
 .pfrec{background:var(--bg2);border-radius:16px;padding:6px 14px;margin-bottom:20px;max-height:34vh;overflow-y:auto;text-align:left}
@@ -3335,12 +3365,16 @@ function showProfile(p){
   const bestOf=(pl,g)=>{const v=rows.filter(r=>r.player===pl&&r.game===g&&(r.game||'golf')===gameOf(r.day)&&!isForfeit(r)).map(r=>r.strokes);if(!v.length)return null;return GAMES[g].better==='high'?Math.max(...v):Math.min(...v)};
   const recs=ORDER.filter(g=>pg[g]).map(g=>{const v=bestOf(p,g),all=PLAYERS.map(x=>bestOf(x,g)).filter(x=>x!=null),top=GAMES[g].better==='high'?Math.max(...all):Math.min(...all);return `<div><span>${esc(GAMES[g].name)}</span><b>${v===top&&all.length>1?'🏅 ':''}${esc(GAMES[g].fmt(v))}</b></div>`}).join('');
   const champ=weekChamp(m);
-  $('pfBody').innerHTML=`<span class="avw pfav">${champ&&champ.who.includes(p)?CROWN:''}${av(p,112)}</span><h2 style="color:${COL[p]}">${esc(p)}</h2>
+  $('pfBody').innerHTML=`<div class="pcard" style="--pc:${COL[p]}"><div class="pcin">
+    <div class="pcf"><div class="ph" style="background-image:url('${AV[p]||''}')"></div>${champ&&champ.who.includes(p)?CROWN.replace('class="crown"','class="crown cr"'):''}<div class="nm">${esc(p)}</div><div class="sh"></div></div>
+    <div class="pcb"><h2 style="color:${COL[p]}">${esc(p)}</h2>
     <div class="kpis pfk"><div><b data-c="${wins}">0</b>Victoires</div><div><b data-c="${mine.length}">0</b>Défis</div><div><b data-c="${earned(p).size}">0</b>Trophées</div></div>
     ${fav||best>=2?`<div class="pfx">${fav?`<span>❤️ ${esc(GAMES[fav].name)}</span>`:''}${best>=2?`<span>🔥 ×${best}</span>`:''}</div>`:''}
-    ${recs?`<div class="pfrec">${recs}</div>`:''}`;
+    ${recs?`<div class="pfrec">${recs}</div>`:''}</div></div></div><div class="pctap">Touche la carte pour la retourner</div>`;
+  {const pc=$('pfBody').querySelector('.pcard');let counted=false;const flip=()=>{pc.classList.toggle('flip');beep(pc.classList.contains('flip')?520:440,.05,'triangle');
+      if(!counted&&pc.classList.contains('flip')){counted=true;$('pfBody').querySelectorAll('[data-c]').forEach((el,i)=>setTimeout(()=>countText(el,el.dataset.c,0,800),450+i*120))}};
+    pc.addEventListener('click',flip);setTimeout(()=>{if(!pc.classList.contains('flip')&&!$('profile').classList.contains('hide'))flip()},1500)}
   $('profile').classList.remove('hide');beep(700,.06);
-  $('pfBody').querySelectorAll('[data-c]').forEach((el,i)=>setTimeout(()=>countText(el,el.dataset.c,0,800),250+i*120));
 }
 $('pfOk').addEventListener('click',()=>$('profile').classList.add('hide'));
 $('provBtn').addEventListener('click',()=>openProvoc());if(VISIT)$('provBtn').parentNode.classList.add('hide');
@@ -3584,7 +3618,21 @@ document.querySelector('#who .l').style.background=`linear-gradient(#0000 30%,#0
 $('yaBtn').style.background=`linear-gradient(#0000 30%,#000c),url(${COUPLE}) center 35%/cover`;
 document.querySelectorAll('#who button').forEach(b=>b.addEventListener('click',()=>{tab=b.dataset.t.split('|');me=tab[0];LS.set('tab',tab);LS.get('tourDone',0)?home():startTour()}));
 $('eBack').addEventListener('click',()=>{if(trainCtx)openTrain();else if(fromAdmin){fromAdmin=false;openAdmin()}else home()});
-async function home(){if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}}cur=null;go('home');renderHome();logOpen();await flush();await pull();renderHome();pushRefresh();checkInbox();if(online!==false&&$('home').classList.contains('hide')===false){if(!maybePodium())checkTrophies()}}
+
+/* --- le tirage du jour : à la première ouverture de la journée, la machine à sous s'arrête sur le jeu du jour (le même pour toute la famille) --- */
+function rouletteDue(){const d=dayKey();return tab&&!VISIT&&LS.get('tourDone',0)&&LS.get('roulDay',null)!==d&&!rows.some(r=>r.day===d&&tab.includes(r.player))}
+function roulette(next){const d=dayKey(),g=gameOf(d);LS.set('roulDay',d);const ics=ORDER.map(k=>GICON[k]).filter(Boolean);
+  const N=34,strip=Array.from({length:N},(_,i)=>i===N-1?GICON[g]:ics[Math.floor(Math.random()*ics.length)]);
+  const o=document.createElement('div');o.id='roul';o.innerHTML=`<div class="rk">LE TIRAGE DU JOUR</div><div class="rd">${esc(dayLabel(d))}</div><div class="rw"><div class="rs">${strip.map(e=>`<span>${e}</span>`).join('')}</div></div><div class="rn">${esc(GAMES[g].name)}</div><div class="rf">Le même défi pour toute la famille</div>`;
+  document.body.appendChild(o);const rs=o.querySelector('.rs'),D=3600,t0=performance.now();let lastI=-1,closed=false;
+  const close=()=>{if(closed)return;closed=true;o.classList.add('out');setTimeout(()=>{o.remove();next&&next()},480)};
+  (function f(t){const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,4),y=e*(N-1)*150;rs.style.transform=`translateY(${-y}px)`;const i=Math.floor(y/150+.5);
+    if(i!==lastI){lastI=i;if(k<1)beep(900+((i%3)*80),.02,'square',.025)}
+    if(k<1&&!closed)requestAnimationFrame(f);else{o.querySelector('.rw').classList.add('hit');o.querySelector('.rn').classList.add('on');o.querySelector('.rf').classList.add('on');beep(784,.12,'triangle');setTimeout(()=>beep(1046,.2,'triangle'),120);
+      try{navigator.vibrate&&navigator.vibrate([20,40,30])}catch(_){}setTimeout(close,2600)}})(t0);
+  o.addEventListener('click',()=>{if(performance.now()-t0>D)close()});return true}
+
+async function home(){if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}}cur=null;go('home');renderHome();logOpen();await flush();await pull();renderHome();pushRefresh();checkInbox();if($('home').classList.contains('hide')===false&&rouletteDue())roulette(()=>{if(online!==false&&!maybePodium())checkTrophies()});else if(online!==false&&$('home').classList.contains('hide')===false){if(!maybePodium())checkTrophies()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ambi(false);if(!document.hidden&&!$('home').classList.contains('hide'))home()});
 addEventListener('online',()=>{flush()});
 let homeDay=dayKey();setInterval(()=>{if(document.hidden||$('home').classList.contains('hide')||!tab)return;if(dayKey()!==homeDay){homeDay=dayKey();home()}else renderHome()},60000);
