@@ -10,7 +10,7 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET'||u.origin!==location.origin)return;
   /* la page elle-même est toujours revérifiée auprès du serveur (pas de vieille copie gardée 10 minutes) */
   const nav=e.request.mode==='navigate'||/\/(index\.html)?$/.test(u.pathname);
-  e.respondWith(fetch(nav?new Request(e.request,{cache:'no-cache'}):e.request).then(r=>{if(r.status===200){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp)).catch(()=>{})}return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));
+  e.respondWith((nav?fetch(u.href,{cache:'no-cache',credentials:'same-origin'}):fetch(e.request)).then(r=>{if(r.status===200){const cp=r.clone();caches.open(CACHE).then(c=>c.put(e.request,cp)).catch(()=>{})}return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))));
 });
 
 /* rappel du soir (envoyé par le serveur, au plus une fois par jour) */
