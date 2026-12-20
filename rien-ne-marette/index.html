@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.26</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.27</span></div>
   </div>
 </div>
 
@@ -895,7 +895,7 @@ const closed=(d,m,today)=>d<today||PLAYERS.every(p=>m[d][p]);
 function renderHome(){
   const m=byDay(),today=dayKey(),g=gameOf(today),G=GAMES[g],w=Object.fromEntries(PLAYERS.map(p=>[p,0]));
   for(const d in m){if(!closed(d,m,today))continue;const x=winnerOf(m[d],gameOf(d));if(x in w)w[x]++}
-  $('banner').innerHTML=SPEC?`<div class="banner"><img src="decor/francois.webp" alt="François" style="object-position:center 24%"><span>François<small>Le best !</small></span></div>`:tab.includes('Yaël')?`<div class="banner"><img src="${COUPLE}" alt="Yaël et Anaïs"><span>Yaël &amp; Anaïs<small>La team de choc</small></span></div>`:`<div class="banner"><img src="${LEA_BAN}" alt="Léa"><span>Léa<small>La reine du défi</small></span></div>`;
+  $('banner').innerHTML=SPEC?`<div class="banner"><img src="decor/francois.webp" alt="François" style="object-position:center 24%;transform:scaleX(-1)"><span>François<small>Le best !</small></span></div>`:tab.includes('Yaël')?`<div class="banner"><img src="${COUPLE}" alt="Yaël et Anaïs"><span>Yaël &amp; Anaïs<small>La team de choc</small></span></div>`:`<div class="banner"><img src="${LEA_BAN}" alt="Léa"><span>Léa<small>La reine du défi</small></span></div>`;
   /* série de victoires d'affilée (journées terminées, la plus récente d'abord) */
   {let st=0;for(const d of Object.keys(m).filter(d=>closed(d,m,today)).sort().reverse()){if(winnerOf(m[d],gameOf(d))==='Léa')st++;else break}
    $('legend').innerHTML=st>=2?`<span>La Léa-gende est en marche<small>${st} victoires d'affilée</small></span>`:''}
