@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.93</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.94</span></div>
   </div>
 </div>
 
@@ -371,9 +371,9 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #nowPlaying{text-align:center;margin-top:2px;padding:10px 0;font-size:11px;color:#9fb3c8;opacity:0;pointer-events:none;cursor:pointer;z-index:40;transition:opacity 1s;letter-spacing:.03em}#nowPlaying.on{opacity:.35;pointer-events:auto}#nowPlaying:active{opacity:.8}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
 /* décors des chansons : à moitié transparents sur l'accueil, en entier dans le lecteur */
-#snow,#breizh,#crach,#ccar,#tps,#tmem,#tring,.cbub,.tbub,.tdrop{filter:opacity(.5);transition:filter .8s}
-body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#tmem,#tring,.cbub,.tbub,.tdrop){filter:none}
-#breizh,#crach,#ccar,#tps{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;transition:opacity .9s}
+#snow,#breizh,#crach,#ccar,#tps,#trio,#tmem,#tring,.cbub,.tbub,.tdrop{filter:opacity(.5);transition:filter .8s}
+body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#tmem,#tring,.cbub,.tbub,.tdrop){filter:none}
+#breizh,#crach,#ccar,#tps,#trio{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:-1;transition:opacity .9s}
 .tbub{position:fixed;bottom:6vh;z-index:46;pointer-events:none;width:78px;height:78px;margin-left:-39px;border-radius:50%;animation:tbubUp 4.6s cubic-bezier(.35,.1,.4,1) both}
 .tbub img{position:absolute;inset:7px;width:64px;height:64px;border-radius:50%;object-fit:cover}
 .tbub i{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 30% 25%,#ffffffcc 0 8%,transparent 14%),radial-gradient(circle,transparent 58%,#bfefff55 72%,#ffffffaa 100%);box-shadow:0 0 18px #9fe6ff66}
@@ -2365,7 +2365,7 @@ $('musBtn').addEventListener('click',()=>openPlayer()); /* le bouton musique ouv
 setSoundUI();
 /* musique d'accueil : la chanson de François (fichier à part), en boucle, assez bas */
 /* les chansons de l'accueil : une tirée au hasard à chaque ouverture, jouée en boucle sans blanc */
-const SONGS=[{f:'musique/1.opus?v2',t:'Rien ne Marette'},{f:'musique/2.opus',t:'Un jour, un jeu'},{f:'musique/3.opus',t:'Il neige sur la maison',snow:1},{f:'musique/4.opus?v2',t:'Trois prénoms'},{f:'musique/5.opus',t:'Hissez haut · Carnac, Crac\'h, Locoal-Mendon',breizh:1},{f:'musique/6.opus',t:'La route de Crac\'h',crach:1},{f:'musique/7.opus',t:'En camping-car',ccar:1},{f:'musique/8.opus',t:'Le temps qui passe',tps:1}];
+const SONGS=[{f:'musique/1.opus?v2',t:'Rien ne Marette'},{f:'musique/2.opus',t:'Un jour, un jeu'},{f:'musique/3.opus',t:'Il neige sur la maison',snow:1},{f:'musique/4.opus?v2',t:'Trois prénoms',trio:1},{f:'musique/5.opus',t:'Hissez haut · Carnac, Crac\'h, Locoal-Mendon',breizh:1},{f:'musique/6.opus',t:'La route de Crac\'h',crach:1},{f:'musique/7.opus',t:'En camping-car',ccar:1},{f:'musique/8.opus',t:'Le temps qui passe',tps:1}];
 let SONGI=SONGS.find(x=>x.f===LS.get('songDef',''))||SONGS[Math.floor(Math.random()*SONGS.length)];let MUS_VOL=LS.get('musVol',.35); /* volume de la musique, réglable dans le lecteur */
 const MUSIC=(()=>{let buf=null,src=null,g=null,vol=0,paused=true,startAt=0,offset=0,loading=null,fb=null,gen=0;
   const ensure=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(!g){g=AC.createGain();g.gain.value=vol;g.connect(AC.destination)}};
@@ -2418,7 +2418,7 @@ $('player').addEventListener('pointerdown',plWake);
 $('plVol').addEventListener('input',e=>{MUS_VOL=+e.target.value/100*.7;LS.set('musVol',MUS_VOL);if(MUS&&SND){clearInterval(musFade);musLvl=MUS_VOL;MUSIC.volume=MUS_VOL;if(MUS_VOL>0&&MUSIC.paused)ambi(true)}plWake()});
 songUI();
 let snow=null;
-function songDeco(on){const mv=on&&!matchMedia('(prefers-reduced-motion:reduce)').matches;if(SONGI.snow&&mv)snowStart();else snowStop();if(SONGI.breizh&&mv)breizhStart();else breizhStop();if(SONGI.crach&&mv)crachStart();else crachStop();if(SONGI.ccar&&mv)ccarStart();else ccarStop();if(SONGI.tps&&mv)tpsStart();else tpsStop()}
+function songDeco(on){const mv=on&&!matchMedia('(prefers-reduced-motion:reduce)').matches;if(SONGI.snow&&mv)snowStart();else snowStop();if(SONGI.breizh&&mv)breizhStart();else breizhStop();if(SONGI.crach&&mv)crachStart();else crachStop();if(SONGI.ccar&&mv)ccarStart();else ccarStop();if(SONGI.tps&&mv)tpsStart();else tpsStop();if(SONGI.trio&&mv)trioStart();else trioStop()}
 function snowStart(){if(snow)return;const c=document.createElement('canvas');c.id='snow';document.body.appendChild(c);const x=c.getContext('2d');let W,H,dpr;
   const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr};size();addEventListener('resize',size);
   const fl=Array.from({length:38},()=>({x:Math.random(),y:Math.random(),r:.8+Math.random()*1.8,v:.012+Math.random()*.025,p:Math.random()*6.28,a:.25+Math.random()*.35}));
@@ -2631,6 +2631,54 @@ function tpsEvent(what){
     setTimeout(()=>ring.classList.add('out'),6200);setTimeout(()=>ring.remove(),7400)}}
 function tpsStop(){if(!tps)return;const b=tps;tps=null;cancelAnimationFrame(b.raf);b.tm.forEach(clearTimeout);removeEventListener('resize',b.size);b.c.style.opacity=0;setTimeout(()=>b.c.remove(),900);
   document.querySelectorAll('.tbub,#tmem,#tring,.tdrop').forEach(e=>e.remove())}
+/* décor « Trois prénoms » : Léa, Yaël et Anaïs en trois étoiles ; chacun chez soi, puis le jeu les relie et les réunit */
+let trio=null;
+function trioStart(){if(trio)return;const c=document.createElement('canvas');c.id='trio';document.body.prepend(c);const x=c.getContext('2d');let W,H,dpr;
+  const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr};size();addEventListener('resize',size);
+  const P=['Léa','Yaël','Anaïs'],IM=P.map(n=>{const i=new Image();i.src=AV[n]||'';return i});
+  /* moments où chaque prénom est chanté (pris dans les paroles du lecteur) */
+  const NAMES=P.map(()=>[]);let LL=[];try{LL=LYR[SONGI.f]||[]}catch(e){}for(const l of LL)for(const w of l[2]){const k=P.findIndex(n=>w[0].startsWith(n));if(k>=0)NAMES[k].push(w[1])}
+  const stars=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.4+Math.random()*1.3,p:Math.random()*6}));
+  let parts=[],icons=[],last=performance.now(),t0=last,lastPos=-1;trio={c,size,raf:0};
+  c.style.opacity=0;requestAnimationFrame(()=>c.style.opacity=1);
+  const sm=(a,b,v)=>{const k=Math.max(0,Math.min(1,(v-a)/(b-a)));return k*k*(3-2*k)},mix=(a,b,k)=>a+(b-a)*k;
+  const boom=(px,py,col)=>{for(let k=0;k<46;k++){const a=Math.random()*6.283,v=60+Math.random()*170;parts.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1.4,c:col})}};
+  const EV=[[23.9,'icons'],[33.0,'fw0'],[33.8,'fw1'],[34.6,'fw2'],[35.6,'fwall']];
+  (function f(t){if(!trio)return;const dt=Math.min(.05,(t-last)/1000),T=(t-t0)/1000;last=t;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+    const real=MUSIC.pos(),pos=real<0?0:real;
+    if(real>=0){if(lastPos>=0&&pos>=lastPos)for(const[e,w]of EV)if(e>lastPos&&e<=pos){
+        if(w==='icons')['⛳','🎯','🧩','🎲','⚽','🏀','🎳','🧱','🐤','🥤'].forEach((ic,i)=>icons.push({ic,x:.08+i*.093+Math.random()*.02,y:1.08+Math.random()*.15,v:.09+Math.random()*.06,r:(Math.random()-.5)*2,s:22+Math.random()*10}));
+        else{const ks=w==='fwall'?[0,1,2]:[+w[2]];ks.forEach(k=>boom(W*(.2+.3*k),H*(.18+Math.random()*.12),COL[P[k]]))}}
+      lastPos=pos}
+    /* ciel étoilé */
+    for(const s of stars){x.globalAlpha=.25+Math.sin(T*1.5+s.p)*.2;x.fillStyle='#fff';x.beginPath();x.arc(s.x*W,s.y*H,s.r,0,7);x.fill()}x.globalAlpha=1;
+    /* position des trois : ensemble → chacun chez soi → reliés puis réunis → on relâche à la fin */
+    const cx=W/2,cy=H*.46,R0=Math.min(W,H)*.26,R1=Math.min(W,H)*.12,away=sm(8.6,11,pos)*(1-sm(15.6,18.4,pos)),near=sm(15.6,18.4,pos)*(1-sm(35.8,37.4,pos));
+    const far=[[W*.18,H*.22],[W*.82,H*.3],[W*.5,H*.76]];
+    const pts=P.map((n,k)=>{const a=-Math.PI/2+k*2.094+T*.08*(1-near),bx=cx+Math.cos(a)*mix(R0,R1,near),by=cy+Math.sin(a)*mix(R0,R1,near);
+      return[mix(bx,far[k][0],away)+Math.sin(T*.9+k*2)*6,mix(by,far[k][1],away)+Math.cos(T*.7+k)*6]});
+    /* maisons quand chacun est chez soi */
+    if(away>.02)pts.forEach(([px,py],k)=>{x.globalAlpha=away*.85;const s=46;x.fillStyle='rgba(255,255,255,.10)';x.strokeStyle=COL[P[k]];x.lineWidth=2;
+      x.beginPath();x.moveTo(px-s,py+s*.75);x.lineTo(px-s,py+s*.05);x.lineTo(px,py-s*.65);x.lineTo(px+s,py+s*.05);x.lineTo(px+s,py+s*.75);x.closePath();x.fill();x.stroke();x.globalAlpha=1});
+    /* fils de lumière qui les relient */
+    const link=sm(13.8,16.2,pos)*(1-sm(36.5,37.5,pos));
+    if(link>.01)for(let k=0;k<3;k++){const a=pts[k],b=pts[(k+1)%3],g=x.createLinearGradient(a[0],a[1],b[0],b[1]);g.addColorStop(0,COL[P[k]]);g.addColorStop(1,COL[P[(k+1)%3]]);
+      x.globalAlpha=.75*link;x.strokeStyle=g;x.lineWidth=3;x.shadowColor='#fff';x.shadowBlur=12;x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(mix(a[0],b[0],Math.min(1,link*1.2)),mix(a[1],b[1],Math.min(1,link*1.2)));x.stroke();x.shadowBlur=0;
+      const q=(T*.6+k/3)%1;x.fillStyle='#fff';x.beginPath();x.arc(mix(a[0],b[0],q),mix(a[1],b[1],q),2.5,0,7);x.fill();x.globalAlpha=1}
+    /* cœur de lumière quand ils sont réunis */
+    if(near>.05){const g=x.createRadialGradient(cx,cy,0,cx,cy,R0*1.3);g.addColorStop(0,`rgba(255,214,120,${.28*near})`);g.addColorStop(1,'rgba(255,214,120,0)');x.fillStyle=g;x.beginPath();x.arc(cx,cy,R0*1.3,0,7);x.fill()}
+    /* les trois visages, qui s'illuminent quand leur prénom est chanté */
+    pts.forEach(([px,py],k)=>{let pu=0;for(const tt of NAMES[k]){const d=pos-tt;if(d>=-.05&&d<1)pu=Math.max(pu,1-d)}
+      const r=30*(1+pu*.35),col=COL[P[k]],g=x.createRadialGradient(px,py,r*.6,px,py,r*2.2);g.addColorStop(0,col+'aa');g.addColorStop(1,col+'00');x.fillStyle=g;x.beginPath();x.arc(px,py,r*2.2,0,7);x.fill();
+      x.save();x.beginPath();x.arc(px,py,r,0,7);x.clip();const im=IM[k];if(im.complete&&im.naturalWidth){const s=Math.max(2*r/im.naturalWidth,2*r/im.naturalHeight);x.drawImage(im,px-im.naturalWidth*s/2,py-im.naturalHeight*s/2,im.naturalWidth*s,im.naturalHeight*s)}else{x.fillStyle=col;x.fill()}x.restore();
+      x.lineWidth=3+pu*3;x.strokeStyle=col;x.beginPath();x.arc(px,py,r,0,7);x.stroke();
+      if(pu>0){x.globalAlpha=pu;x.strokeStyle='#fff';x.lineWidth=2;x.beginPath();x.arc(px,py,r+10+(1-pu)*26,0,7);x.stroke();x.globalAlpha=1}});
+    /* les jeux qui montent sur « le défi du jour est servi » */
+    for(const ic of icons){ic.y-=ic.v*dt;ic.r+=dt*.6;x.save();x.globalAlpha=Math.max(0,Math.min(1,(ic.y+.05)*3));x.translate(ic.x*W,ic.y*H);x.rotate(Math.sin(ic.r)*.4);x.font=`${ic.s}px sans-serif`;x.textAlign='center';x.fillText(ic.ic,0,0);x.restore()}icons=icons.filter(i=>i.y>-.1);
+    /* feux d'artifice sur « Rien ne Marette » */
+    for(const p of parts){p.vy+=60*dt;p.vx*=.985;p.vy*=.985;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt;x.globalAlpha=Math.max(0,p.l/1.4);x.fillStyle=p.c;x.beginPath();x.arc(p.x,p.y,2.2,0,7);x.fill()}x.globalAlpha=1;parts=parts.filter(p=>p.l>0);
+    trio.raf=requestAnimationFrame(f)})(last)}
+function trioStop(){if(!trio)return;const b=trio;trio=null;cancelAnimationFrame(b.raf);removeEventListener('resize',b.size);b.c.style.opacity=0;setTimeout(()=>b.c.remove(),900)}
 function snowStop(){if(!snow)return;cancelAnimationFrame(snow.raf);removeEventListener('resize',snow.size);snow.c.remove();snow=null}
 /* le premier toucher débloque le son (règle des navigateurs) */
 document.addEventListener('pointerdown',()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}if(musOn&&MUSIC.paused){const pr=MUSIC.play();if(pr)pr.catch(()=>{})}},true);
