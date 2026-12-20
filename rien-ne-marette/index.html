@@ -191,7 +191,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.73</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v1.74</span></div>
   </div>
 </div>
 
@@ -630,7 +630,7 @@ const GAMES={
   couleurs:{name:'Les Couleurs piégées',kind:'Concentration',rule:'Un mot de couleur s\'affiche, écrit dans une autre couleur. Touche la couleur de l\'encre, pas celle du mot ! 20 mots, une erreur coûte 2 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:couleurs},
   combien:{name:'Combien ?',kind:'Coup d\'œil',rule:'Des points apparaissent une seconde. Combien y en avait-il ? Tu as moins de 2 secondes pour répondre. 8 manches.',win:'Le plus de bonnes réponses gagne.',better:'high',fmt:(s,M=1)=>`${s}/${8*M}`,start:combien},
   labyrinthe:{name:'Le Labyrinthe',kind:'Orientation',rule:'Sors la bille du labyrinthe, de en haut à gauche jusqu\'à la case verte en bas à droite. Glisse le doigt : la bille file jusqu\'au prochain carrefour.',win:'Le plus rapide gagne.',better:'low',fmt:s=>sec(s).replace(/,\d\d s$/,m=>m.slice(0,2)+' s'),start:labyrinthe},
-  tetris:{name:'Les Briques',kind:'Réflexes',rule:'Empile les briques qui tombent et complète des lignes pour les faire disparaître. Touche pour tourner, glisse pour déplacer, glisse vite vers le bas pour lâcher. 2 minutes !',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:tetris},
+  tetris:{name:'Les Briques',kind:'Réflexes',rule:'Empile les briques qui tombent et complète des lignes pour les faire disparaître. Avec les boutons : ◀ ▶ pour déplacer, ⟳ pour tourner, ⤓ pour lâcher. 2 minutes !',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:tetris},
   fleches:{name:'Les Flèches rebelles',kind:'Concentration',rule:'Glisse le doigt dans le sens de la flèche… sauf si elle est rouge : alors c\'est le sens inverse ! 20 flèches, une erreur coûte 2 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:fleches},
   cote:{name:'Gauche ou Droite ?',kind:'Concentration',rule:'Touche le côté qui est écrit, pas le côté où le mot apparaît ! 20 mots, une erreur coûte 2 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:cote},
   gros:{name:'Le Chiffre trompeur',kind:'Concentration',rule:'Touche le chiffre qui vaut le plus, pas celui qui est écrit le plus gros ! 20 manches, une erreur coûte 2 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:gros},
@@ -909,11 +909,11 @@ function openGame(p,train,joker){
   if(VISIT&&!train){train=gameOf(dayKey());joker=false}
   me=p;const day=dayKey(),g=train||gameOf(day),G=GAMES[g];
   go('game');$('stage').innerHTML='';setHud([]);
-  $('iKind').textContent=train&&trainCtx?('Entraînement'+(trainCtx.mult>1?' ×'+trainCtx.mult:'')):train?'Entraînement · ne compte pas':joker?'Joker · '+me:G.kind+' · '+me;$('iName').textContent=G.name;$('iRule').textContent=train&&trainCtx?'':G.rule;$('iWin').textContent=train&&trainCtx?'':G.win;$('quit').classList.add('hide');
+  $('iKind').textContent=train&&trainCtx?('Entraînement'+(trainCtx.mult>1?' ×'+trainCtx.mult:'')):train?'Entraînement · ne compte pas':joker?'Joker · '+me:G.kind+' · '+me;$('iName').textContent=G.name;$('iRule').textContent=G.rule;$('iWin').textContent=train&&trainCtx?'':G.win;$('quit').classList.add('hide');
   $('intro').classList.remove('hide');
   /* on peut encore reculer tant que la partie n'est pas lancée (sauf joker : il est déjà utilisé) */
   {const ib=$('iBack');ib.style.display=joker?'none':'block';ib.onclick=()=>{beep(440,.04);$('tuto').innerHTML='';$('intro').classList.add('hide');if(train&&trainCtx)openTrain();else home()}}
-  const tu=!LS.get('tuto:'+g,0)&&showTuto(g);
+  const tu=showTuto(g); /* la petite démo animée s'affiche à chaque fois, défi comme entraînement */
   $('iGo').onclick=()=>{beep(660,.05);if(tu)LS.set('tuto:'+g,1);$('tuto').innerHTML='';$('intro').classList.add('hide');countdown(()=>launch(g,day,!!train,!!joker),!!train)};
 }
 function countdown(fn,train){
@@ -2080,7 +2080,7 @@ const shownW={};
 function animBoard(){$('board').querySelectorAll('[data-n]').forEach(el=>{const p=el.dataset.p,n=+el.dataset.n;countText(el,String(n),shownW[p]||0,700+n*40);if((shownW[p]||0)!==n&&shownW[p]!=null)setTimeout(()=>{el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')},700);shownW[p]=n})}
 
 /* --- tutoriels animés (la première fois pour chaque jeu, sans texte) --- */
-const E=(x,y,w,h,st,inner='')=>`<i style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px;${st}">${inner}</i>`;
+const E=(x,y,w,h,st,inner='')=>`<i style="left:${x-w/2}px;top:${y-h/2}px;width:${w}px;height:${h}px;${st.replace(/"/g,"'")}">${inner}</i>`;
 const kf=(prop,pairs)=>{const p=pairs.slice();if(p[0][0]>0)p.unshift([0,p[0][1]]);if(p[p.length-1][0]<1)p.push([1,p[p.length-1][1]]);return p.map(([o,v])=>({offset:o,[prop]:v}))};
 const TR=(x,y,s=1)=>`translate(${x}px,${y}px) scale(${s})`;
 function fingerKF(pts){return pts.map(([o,x,y,s,op])=>({offset:o,transform:TR(x-15,y-3,s),opacity:op}))}
@@ -2140,6 +2140,58 @@ const TUTO={
     a:[[4,kf('opacity',[[0,0],[.29,0],[.32,1],[.97,1],[.98,0]])],[5,kf('opacity',[[0,0],[.59,0],[.62,1],[.97,1],[.98,0]])]],
     f:taps([[.3,60,75],[.6,140,75]])},
 };
+/* --- démos animées des 15 jeux les plus récents --- */
+{const ZONE='border-radius:14px;background:#1a3650;color:#fff;font:18px "Lilita One",sans-serif;display:flex;align-items:center;justify-content:center',
+  GREEN=(a=.55,b=.88)=>kf('background',[[0,'#1a3650'],[a-.01,'#1a3650'],[a+.01,'#2fa84f'],[b,'#2fa84f'],[b+.04,'#1a3650']]),
+  SHOW=(a,b=.96)=>kf('opacity',[[0,0],[Math.max(0,a-.02),0],[a,1],[b,1],[Math.min(1,b+.02),0]]),
+  HIDE=(a)=>kf('opacity',[[0,1],[a,1],[a+.03,0],[.97,0],[.99,1]]),
+  ARW=c=>`<svg viewBox="0 0 100 100" width="70" height="70" style="display:block;transform:rotate(90deg)"><path d="M50 6 L90 50 H65 V94 H35 V50 H10 Z" fill="${c}"/></svg>`,
+  CIRC='border-radius:50%',PIP=a=>a.map(([x,y])=>`<i style="left:${x}px;top:${y}px;width:10px;height:10px;border-radius:50%;background:#1a3650"></i>`).join(''),
+  DIE='border-radius:12px;background:#fff;box-shadow:0 4px 0 #93a7bd',CUP='clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);background:linear-gradient(90deg,#b3261e,#ff5a4d 40%,#a01d17)',
+  EMO=s=>`font-size:${s}px;line-height:1;text-align:center`,swipe=(x0,y0,x1,y1,a,b)=>[[Math.max(0,a-.1),x0,y0,1,0],[a-.04,x0,y0,1,1],[a,x0,y0,.8,1],[b,x1,y1,.8,1],[b+.05,x1,y1,1,1],[b+.12,x1,y1,1,0]];
+Object.assign(TUTO,{
+  fleches:{html:E(120,55,70,70,'',ARW('#fff'))+E(120,55,70,70,'',ARW('#ff5a5f')),
+    a:[[0,kf('opacity',[[0,1],[.44,1],[.47,0],[.97,0],[.99,1]])],[1,SHOW(.5)]],
+    f:fingerKF([...swipe(85,118,160,118,.16,.34),...swipe(160,118,85,118,.64,.82),[1,85,118,1,0]])},
+  cote:{html:E(62,75,108,120,ZONE,'DROITE')+E(178,75,108,120,ZONE),a:[[1,GREEN()]],f:taps([[.55,178,85]])},
+  gros:{html:E(62,75,108,120,ZONE+';font-size:84px','3')+E(178,75,108,120,ZONE+';font-size:26px','8'),a:[[1,GREEN()]],f:taps([[.55,178,90]])},
+  jacques:{html:E(120,20,230,26,'color:#fff;font:17px "Lilita One",sans-serif;text-align:center','<span style="color:#ff5a5f">Ne touche pas</span> le rond')+E(62,92,108,96,ZONE,'<i style="position:static;width:46px;height:46px;border-radius:50%;background:#4cc3ff"></i>')+E(178,92,108,96,ZONE,'<i style="position:static;width:44px;height:44px;border-radius:8px;background:#ffd23f"></i>'),
+    a:[[2,GREEN()]],f:taps([[.55,178,100]])},
+  compte:{html:E(120,40,220,56,'color:#fff;font:46px "Lilita One",sans-serif;text-align:center;letter-spacing:.16em','3333')+[1,2,3,4,5].map((n,i)=>E(40+i*40,112,34,38,KEY,n)).join(''),
+    a:[[4,GREEN()]],f:taps([[.55,160,116]])},
+  pareil:{html:E(120,48,64,64,CIRC+';background:#4cc3ff')+E(120,48,58,58,'border-radius:10px;background:#4cc3ff')+E(68,122,96,34,BTNY+';background:#5fd068;font-size:16px','Pareil')+E(172,122,96,34,BTNY+';background:#ff7a59;color:#fff;font-size:16px','Pas pareil'),
+    a:[[0,HIDE(.36)],[1,SHOW(.42)],[3,kf('transform',[[0,'scale(1)'],[.69,'scale(1)'],[.72,'scale(.9)'],[.78,'scale(1)']])]],f:taps([[.7,172,126]])},
+  nage:{bg:'#1f6f9a',html:E(170,18,30,30,EMO(24),'⭐')+E(75,8,30,30,EMO(24),'🦆')+E(75,122,34,34,EMO(28),'🏊'),
+    a:[[0,kf('transform',[[0,TR(0,0)],[.6,TR(0,100)],[.63,TR(0,100,0)],[.97,TR(0,100,0)],[.99,TR(0,0)]])],[1,kf('transform',[[0,TR(0,0)],[.1,TR(0,0)],[.9,TR(0,150)],[.97,TR(0,150)],[.99,TR(0,0)]])],[2,kf('transform',[[0,TR(0,0)],[.15,TR(0,0)],[.45,TR(95,0)],[.96,TR(95,0)],[.99,TR(0,0)]])]],
+    f:fingerKF([[0,75,128,1,0],[.1,75,128,1,1],[.15,75,128,.8,1],[.45,170,128,.8,1],[.72,170,128,.8,1],[.82,170,128,1,0],[1,170,128,1,0]])},
+  diff:{html:[38,112].map((y,k)=>E(120,y,210,66,'border-radius:10px;background:linear-gradient(#7fc8ff 62%,#5fb060 62%);overflow:hidden',`<i style="left:160px;top:8px;width:22px;height:22px;border-radius:50%;background:${k?'#ff7a59':'#ffd23f'}"></i><i style="left:34px;top:18px;width:26px;height:30px;border-radius:50% 50% 8px 8px;background:#2a8a4a"></i>`)).join('')+[38,112].map(y=>E(186,y-14,34,34,'border-radius:50%;border:3px solid #fff')).join(''),
+    a:[[2,SHOW(.56)],[3,SHOW(.56)]],f:taps([[.55,186,28]])},
+  gobelets:{html:E(60,104,16,16,CIRC+';background:#ffd23f')+E(120,104,16,16,CIRC+';background:#ffd23f')+[60,120,180].map(x=>E(x,88,46,54,CUP)).join(''),
+    a:[[0,kf('opacity',[[0,1],[.26,1],[.28,0],[.97,0],[.99,1]])],[1,SHOW(.75)],
+       [2,kf('transform',[[0,TR(0,0)],[.1,TR(0,-34)],[.18,TR(0,-34)],[.25,TR(0,0)],[.32,TR(0,0)],[.52,TR(60,0)],[.73,TR(60,0)],[.79,TR(60,-34)],[.96,TR(60,-34)],[.99,TR(0,0)]])],
+       [3,kf('transform',[[0,TR(0,0)],[.32,TR(0,0)],[.52,TR(-60,0)],[.96,TR(-60,0)],[.99,TR(0,0)]])]],
+    f:taps([[.72,120,96]])},
+  penalty:{bg:'#2f8a4a',html:E(120,30,150,44,'border:4px solid #fff;border-bottom:none;border-radius:4px 4px 0 0')+E(100,38,30,22,'border-radius:8px;background:#ffd23f')+E(120,124,16,16,CIRC+';background:#fff;box-shadow:0 3px 0 #0005'),
+    a:[[1,kf('transform',[[0,TR(0,0)],[.45,TR(-28,0)],[.9,TR(20,0)],[1,TR(0,0)]])],[2,kf('transform',[[0,TR(0,0)],[.5,TR(0,0)],[.68,TR(52,-92,.7)],[.96,TR(52,-92,.7)],[.99,TR(0,0)]])]],
+    f:fingerKF([...swipe(122,130,160,76,.3,.5),[1,160,76,1,0]])},
+  balle:{html:[[60,45],[170,40],[110,110],[190,115]].map(([x,y])=>E(x,y,26,26,CIRC+';background:#fff')).join(''),
+    a:[[0,kf('background',[[0,'#e2483d'],[.22,'#e2483d'],[.26,'#fff'],[.8,'#fff'],[.83,'#e2483d'],[.96,'#e2483d'],[.99,'#e2483d']])],
+       [0,kf('transform',[[0,TR(0,0)],[.28,TR(0,0)],[.7,TR(80,45)],[.97,TR(80,45)],[.99,TR(0,0)]])],[1,kf('transform',[[0,TR(0,0)],[.28,TR(0,0)],[.7,TR(-110,45)],[.97,TR(-110,45)],[.99,TR(0,0)]])],
+       [2,kf('transform',[[0,TR(0,0)],[.28,TR(0,0)],[.7,TR(40,-70)],[.97,TR(40,-70)],[.99,TR(0,0)]])],[3,kf('transform',[[0,TR(0,0)],[.28,TR(0,0)],[.7,TR(-20,-70)],[.97,TR(-20,-70)],[.99,TR(0,0)]])]],
+    f:taps([[.8,140,94]])},
+  de:{html:E(120,46,60,60,DIE,PIP([[12,12],[38,38]]))+E(120,46,60,60,DIE,PIP([[12,12],[38,12],[25,25],[12,38],[38,38]]))+E(96,118,70,36,KEY+';border:2px solid #ffd23f;background:#0b1c2c;font-size:22px','7')+E(176,118,54,36,BTNY+';font-size:18px','OK'),
+    a:[[0,kf('opacity',[[0,1],[.2,1],[.23,0],[.97,0],[.99,1]])],[1,kf('opacity',[[0,0],[.2,0],[.23,1],[.97,1],[.99,0]])],[1,kf('transform',[[0,'rotate(0)'],[.2,'rotate(-25deg) scale(.85)'],[.3,'rotate(0)']])],[2,SHOW(.55)]],
+    f:taps([[.52,96,122],[.8,176,122]])},
+  ballons:{bg:'#1f4a73',html:E(-20,40,30,34,EMO(28),'🎈')+E(-20,85,30,34,EMO(28),'🎈')+E(260,60,30,34,EMO(28),'🎈')+E(-20,112,26,26,EMO(20),'⭐')+E(120,76,64,44,BTNY+';font-size:26px','3'),
+    a:[[0,kf('transform',[[0,TR(0,0)],[.5,TR(290,0)],[1,TR(290,0)]])],[1,kf('transform',[[0,TR(0,0)],[.12,TR(0,0)],[.62,TR(290,0)],[1,TR(290,0)]])],[2,kf('transform',[[0,TR(0,0)],[.05,TR(0,0)],[.58,TR(-300,0)],[1,TR(-300,0)]])],[3,kf('transform',[[0,TR(0,0)],[.2,TR(0,0)],[.64,TR(290,0)],[1,TR(290,0)]])],[4,SHOW(.7)]],
+    f:taps([[.82,120,82]])},
+  fil:{html:E(120,75,240,150,'','<svg viewBox="0 0 240 150" width="240" height="150" style="display:block"><path d="M30 120 C80 120 60 40 120 40 S170 110 210 30" stroke="#1f4a73" stroke-width="28" fill="none" stroke-linecap="round"/><path d="M30 120 C80 120 60 40 120 40 S170 110 210 30" stroke="#ffffff40" stroke-width="2" fill="none"/></svg>')+E(210,30,20,20,CIRC+';background:#5fd068')+E(30,120,18,18,CIRC+';background:#ffd23f;border:2px solid #fff'),
+    a:[[2,kf('transform',[[0,TR(0,0)],[.14,TR(0,0)],[.32,TR(41,-40)],[.5,TR(90,-80)],[.68,TR(142,-55)],[.85,TR(180,-90)],[.96,TR(180,-90)],[.99,TR(0,0)]])]],
+    f:fingerKF([[0,30,126,1,0],[.08,30,126,1,1],[.14,30,126,.8,1],[.32,71,86,.8,1],[.5,120,46,.8,1],[.68,172,71,.8,1],[.85,210,36,.8,1],[.9,210,36,1,1],[.97,210,36,1,0],[1,210,36,1,0]])},
+  cadeaux:{bg:'#1f4a73',html:E(120,142,96,10,'border-radius:4px;background:#8a5a3a')+E(120,124,54,26,'border-radius:5px;background:#4cc3ff;box-shadow:inset 0 0 0 3px #ffffff55')+E(120,30,46,26,'border-radius:5px;background:#e2483d;box-shadow:inset 0 0 0 3px #ffffff55'),
+    a:[[2,kf('transform',[[0,TR(-70,0)],[.3,TR(70,0)],[.56,TR(4,0)],[.6,TR(4,0)],[.72,TR(4,68)],[.96,TR(4,68)],[.99,TR(-70,0)]])]],
+    f:taps([[.58,196,70]])},
+})}
 function showTuto(g,box=$('tuto')){const T=TUTO[g];box.innerHTML='';if(!T||matchMedia('(prefers-reduced-motion:reduce)').matches)return false;
   box.innerHTML=`<div class="tuto" style="${T.bg?'background:'+T.bg:''}">${T.html}<span class="fing">👆</span></div>`;
   const root=box.firstChild,els=[...root.children].filter(e=>e.tagName==='I'||e.tagName==='B'),o={duration:3000,iterations:Infinity};
