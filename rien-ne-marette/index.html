@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v1.99</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.00</span></div>
   </div>
 </div>
 
@@ -2478,7 +2478,7 @@ function crachStart(){if(crach)return;const c=document.createElement('canvas');c
   const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr};size();addEventListener('resize',size);
   const motes=Array.from({length:22},()=>({x:Math.random(),y:Math.random()*.7,r:.8+Math.random()*1.8,v:.004+Math.random()*.01,p:Math.random()*6.28}));
   let drops=[],rings=[],flare=0,lastPos=-1,last=performance.now(),t0=last;crach={c,size,raf:0};
-  const img=new Image();img.src='decor/crach.webp';const map=new Image();map.src='decor/carte.webp';let blur=null;
+  const img=new Image();img.src='decor/crach.webp';const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.setAttribute('muted','');vid.preload='auto';vid.src='decor/zoom.mp4';let oc=null,ox2=null,hold=null;crach.vid=vid;
   const rr=(g,X,Y,w,h,r)=>{g.beginPath();g.moveTo(X+r,Y);g.arcTo(X+w,Y,X+w,Y+h,r);g.arcTo(X+w,Y+h,X,Y+h,r);g.arcTo(X,Y+h,X,Y,r);g.arcTo(X,Y,X+w,Y,r);g.closePath()};
   c.style.opacity=0;requestAnimationFrame(()=>c.style.opacity=1);
   const splash=()=>{const cx=W*(.3+Math.random()*.4),y0=H*.9;for(let k=0;k<26;k++){const a=-Math.PI/2+(Math.random()-.5)*1.5,v=H*(.25+Math.random()*.35);drops.push({x:cx,y:y0,vx:Math.cos(a)*v*.6,vy:Math.sin(a)*v,r:1.5+Math.random()*2.5,l:1.2})}
@@ -2488,29 +2488,31 @@ function crachStart(){if(crach)return;const c=document.createElement('canvas');c
   (function f(t){if(!crach)return;const dt=Math.min(.05,(t-last)/1000),T=(t-t0)/1000;last=t;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
     /* les moments de la chanson */
     const pos=MUSIC.pos();if(pos>=0){if(lastPos>=0)for(const[e,what]of CRACH_EV){const hit=lastPos<=pos?(e>lastPos&&e<=pos):(lastPos>50&&pos<3&&(e>lastPos||e<=pos));if(hit){if(what==='splash')splash();else if(what==='sun')flare=1;else bubbles(what)}}lastPos=pos}
-    /* la boucle : la carte zoome jusqu'à Crac'h, puis la maison prend tout l'écran */
+    /* la boucle : de l'espace, la Terre zoome jusqu'à la maison, puis la photo de la maison */
     const P=pos>=0?pos:T%59.88,cl=v=>Math.max(0,Math.min(1,v)),es=v=>v*v*(3-2*v);
-    const pa=cl((P-28)/2.5)*(1-cl((P-57)/2.5)),ma=1-pa;
-    const cover=(im,fx,fy,z)=>{const iw=im.naturalWidth,ih=im.naturalHeight,k=Math.max(W/iw,H/ih)*z;let ox=W/2-fx*k,oy=H/2-fy*k;
-      ox=Math.min(0,Math.max(W-iw*k,ox));oy=Math.min(0,Math.max(H-ih*k,oy));x.drawImage(im,ox,oy,iw*k,ih*k);return[ox,oy,k]};
-    if(ma>.01&&map.complete&&map.naturalWidth){const Q=P>45?0:P,e=es(cl(Q/26.6)),z=1+.75*e+Math.max(0,Q-26.6)*.015,iw=map.naturalWidth,ih=map.naturalHeight,DX=iw*.545,DY=ih*.561;
-      x.globalAlpha=ma;const[ox,oy,k]=cover(map,iw/2+(DX-iw/2)*e,ih/2+(DY-ih/2)*e,z);const dx=ox+DX*k,dy=oy+DY*k;
-      for(let r=0;r<2;r++){const ph=((T*.6+r*.5)%1);x.strokeStyle=`rgba(40,90,255,${(1-ph)*.55})`;x.lineWidth=2.5;x.beginPath();x.arc(dx,dy,10+ph*46,0,7);x.stroke()}
-      const la=(P>45?0:cl((P-24.4)/.5))*ma;if(la>0){const sc=.6+.4*es(cl((P-24.4)/.5))+Math.sin(T*2)*.02;x.save();x.globalAlpha=la;x.translate(dx,dy-34);x.scale(sc,sc);
-        x.font='700 19px system-ui,sans-serif';const tw=x.measureText("Crac'h").width+28;x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=12;x.fillStyle='#fff';
-        x.beginPath();x.roundRect(-tw/2,-20,tw,36,18);x.fill();x.beginPath();x.moveTo(-7,15);x.lineTo(0,23);x.lineTo(7,15);x.fill();x.shadowColor='transparent';
-        x.fillStyle='#1d3557';x.textAlign='center';x.textBaseline='middle';x.fillText("Crac'h",0,-2);x.restore()}
-      x.globalAlpha=1}
-    if(pa>.01&&img.complete&&img.naturalWidth){const u=cl((P-28)/29),iw=img.naturalWidth,ih=img.naturalHeight;x.globalAlpha=pa;
-      if(!blur){blur=document.createElement('canvas');blur.width=48;blur.height=36;blur.getContext('2d').drawImage(img,0,0,48,36)}
-      x.drawImage(blur,-W*.1,-H*.1,W*1.2,H*1.2);x.fillStyle='rgba(8,18,32,.35)';x.fillRect(0,0,W,H);
-      const ph=Math.min(H*.56,W*1.15),k=ph/ih*(1+u*.05),pw=iw*k,phh=ih*k,ox=pw>W?-(pw-W)*(.15+.7*es(u)):(W-pw)/2,oy=H*.5-phh/2;
-      x.shadowColor='rgba(0,0,0,.5)';x.shadowBlur=30;x.drawImage(img,ox,oy,pw,phh);x.shadowColor='transparent';x.globalAlpha=1}
+    const pa=cl((P-23.5)/3)*(1-cl((P-57)/2.5)),ma=1-pa,V0=3;
+    /* la vidéo suit la chanson */
+    if(vid.readyState>=1){const D=vid.duration||20.4,tg=P>45?0:Math.max(0,Math.min(D-.05,P-V0)),run=P>=V0&&P<V0+D-.1&&P<=45;
+      if(run){if(vid.paused)vid.play().catch(()=>{});if(Math.abs(vid.currentTime-tg)>.4)vid.currentTime=tg}
+      else{if(!vid.paused)vid.pause();if(!vid.seeking&&Math.abs(vid.currentTime-tg)>.3)vid.currentTime=tg}}
+    if(vid.readyState>=2&&!vid.seeking){if(!hold){hold=document.createElement('canvas');hold.width=vid.videoWidth||580;hold.height=vid.videoHeight||740}hold.getContext('2d').drawImage(vid,0,0,hold.width,hold.height)}
+    /* dessine une image au milieu, fondue en haut et en bas (et sur les côtés si elle ne remplit pas la largeur) */
+    const band=(src,sw,sh,dw,dh,ox,oy,al,fx,fy)=>{if(!oc){oc=document.createElement('canvas');ox2=oc.getContext('2d')}if(oc.width!==Math.round(W*dpr)||oc.height!==Math.round(H*dpr)){oc.width=Math.round(W*dpr);oc.height=Math.round(H*dpr)}
+      const g=ox2;g.setTransform(dpr,0,0,dpr,0,0);g.globalCompositeOperation='source-over';g.clearRect(0,0,W,H);g.drawImage(src,ox,oy,dw,dh);g.globalCompositeOperation='destination-out';
+      const y0=Math.max(0,oy),y1=Math.min(H,oy+dh),fh=(y1-y0)*fy;let gr=g.createLinearGradient(0,y0,0,y0+fh);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,y0-1,W,fh+1);
+      gr=g.createLinearGradient(0,y1-fh,0,y1);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(0,y1-fh,W,fh+1);
+      if(dw<W-2){const fw=dw*fx;gr=g.createLinearGradient(ox,0,ox+fw,0);gr.addColorStop(0,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(ox-1,0,fw+1,H);
+        gr=g.createLinearGradient(ox+dw-fw,0,ox+dw,0);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(1,'#000');g.fillStyle=gr;g.fillRect(ox+dw-fw,0,fw+1,H)}
+      x.save();x.setTransform(1,0,0,1,0,0);x.globalAlpha=al;x.drawImage(oc,0,0);x.restore()};
+    if(ma>.01&&hold){const vw=vid.videoWidth||580,vh=vid.videoHeight||740,D=vid.duration||20.4,hz=1+.18*es(cl((P>45?0:P-(V0+D-1.5))/5)),
+      k=Math.min(W/vw,H*.82/vh)*hz,dw=vw*k,dh=vh*k,HX=.44,HY=.69;band(hold,vw,vh,dw,dh,W/2-HX*dw+(HX-.5)*vw*Math.min(W/vw,H*.82/vh),H*.5-dh/2-(HY-.5)*(hz-1)*vh*Math.min(W/vw,H*.82/vh),ma,.12,.25)}
+    if(pa>.01&&img.complete&&img.naturalWidth){const u=cl((P-23.5)/33),iw=img.naturalWidth,ih=img.naturalHeight,
+      ph=Math.min(H*.62,W*1.2),k=ph/ih*(1+u*.05),pw=iw*k,phh=ih*k,ox=pw>W?-(pw-W)*(.15+.7*es(u)):(W-pw)/2,oy=H*.5-phh/2;band(img,iw,ih,pw,phh,ox,oy,pa,.12,.25)}
     /* voile léger en haut et en bas pour le titre et les paroles */
     {let g=x.createLinearGradient(0,0,0,H*.24);g.addColorStop(0,'rgba(8,18,32,.55)');g.addColorStop(1,'rgba(8,18,32,0)');x.fillStyle=g;x.fillRect(0,0,W,H*.24);
      g=x.createLinearGradient(0,H*.68,0,H);g.addColorStop(0,'rgba(8,18,32,0)');g.addColorStop(1,'rgba(8,18,32,.6)');x.fillStyle=g;x.fillRect(0,H*.68,W,H*.32)}
     crach.raf=requestAnimationFrame(f)})(last)}
-function crachStop(){if(!crach)return;const b=crach;crach=null;cancelAnimationFrame(b.raf);removeEventListener('resize',b.size);b.c.style.opacity=0;setTimeout(()=>b.c.remove(),900);document.querySelectorAll('.cbub').forEach(e=>e.remove())}
+function crachStop(){if(!crach)return;const b=crach;crach=null;try{b.vid.pause();b.vid.removeAttribute('src');b.vid.load()}catch(e){}cancelAnimationFrame(b.raf);removeEventListener('resize',b.size);b.c.style.opacity=0;setTimeout(()=>b.c.remove(),900);document.querySelectorAll('.cbub').forEach(e=>e.remove())}
 /* décor « En camping-car » : le camping-car roule en bas de l'écran, du jour à la nuit au fil de la chanson */
 let ccar=null;
 const CC_LEN=40.43; /* durée de la boucle */
