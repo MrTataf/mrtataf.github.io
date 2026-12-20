@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.10</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.11</span></div>
   </div>
 </div>
 
@@ -766,7 +766,7 @@ const GAMES={
   mots:{name:'Le Mot mêlé',kind:'Lettres',rule:'Devine le mot grâce au dessin et remets les lettres dans l\'ordre. Une minute pour en trouver le plus possible. Passer un mot coûte 3 secondes.',win:'Le plus de mots gagne.',better:'high',fmt:s=>plural(s,'mot'),start:mots},
   feu:{name:'Le Feu vert',kind:'Réflexes',rule:'Touche l\'écran dès que le feu passe au vert. 5 essais. Trop tôt, ça compte une seconde.',win:'Le temps de réaction moyen le plus court gagne.',better:'low',fmt:s=>s+' ms',start:feu},
   peche:{name:'La Pêche',kind:'Adresse',rule:'Garde le doigt appuyé pour descendre l\'hameçon, lâche pour le remonter. Les gros poissons rapportent plus, le doré 5 points, la vieille chaussure en fait perdre 2. 45 secondes.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:peche},
-  nuages:{name:'Les Nuages',kind:'Réflexes',rule:'Tu rebondis tout seul de nuage en nuage : garde le doigt sur l\'écran et glisse à gauche ou à droite pour te guider. Attention aux oiseaux, ils te font redescendre. Les nuages gris se cassent, les dorés te propulsent.',win:'Le plus haut gagne.',better:'high',fmt:s=>s+' m',start:nuages},
+  nuages:{name:'Les Nuages',kind:'Réflexes',rule:'Tu rebondis tout seul de nuage en nuage : garde le doigt sur l\'écran et glisse à gauche ou à droite pour te guider. Attention aux oiseaux : les percuter te fait redescendre, mais tu peux rebondir sur leur dos. Les nuages gris se cassent, les dorés te propulsent.',win:'Le plus haut gagne.',better:'high',fmt:s=>s+' m',start:nuages},
   fruits:{name:'Le Coupe-fruits',kind:'Réflexes',rule:'Glisse le doigt pour couper les fruits. Trois d\'un coup : 2 points en plus. Une bombe fait perdre 5 points. 40 secondes.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:fruits},
   crepes:{name:'Les Crêpes',kind:'Adresse',rule:'Trois billigs, des crêpes qui cuisent. Touche une crêpe quand elle est bien dorée pour la retourner, puis encore pour la servir. 45 secondes.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:crepes},
 };
@@ -1982,9 +1982,9 @@ function peche(api){
 function nuages(api){
   const W=300,H=440,R=api.rng('nu'),g=gcanvas(api,W,H),ctx=g.ctx,GRAV=1150,JUMP=-610,PR=14;
   /* le parcours : nuages, nuages fragiles, nuages-ressorts, et des oiseaux qui patrouillent entre deux nuages */
-  const cl=[{x:150,y:400,w:90,mv:0,ty:0}],birds=[];{let y=400;for(let k=1;k<900;k++){const py=y;y-=Math.min(118,58+k*.55+R()*18);const w=Math.max(46,82-k*.25+R()*14);
+  const cl=[{x:150,y:400,w:90,mv:0,ty:0}],birds=[];{let y=400,lb=-9;for(let k=1;k<900;k++){const py=y;y-=Math.min(118,58+k*.55+R()*18);const w=Math.max(46,82-k*.25+R()*14);
       const r=R(),ty=k>14&&r<.16?1:k>10&&r>.94?2:0;cl.push({x:30+w/2+R()*(W-60-w),y,w,mv:k>25&&R()<Math.min(.55,.1+k*.006)?(40+R()*50)*(R()<.5?-1:1):0,ph:R()*6,ty});
-      if(k>5&&R()<Math.min(.55,.18+k*.012))birds.push({y:(py+y)/2,sp:(55+Math.min(90,k*1.6)+R()*30)*(R()<.5?-1:1),ph:R()*W})}}
+      if(k>5&&k-lb>1&&R()<Math.min(.5,.18+k*.01)){lb=k;birds.push({y:(py+y)/2,sp:(55+Math.min(80,k*1.4)+R()*25)*(R()<.5?-1:1),ph:R()*W,fl:0})}}}
   api.stage.insertAdjacentHTML('beforeend','<div class="tip">Garde le doigt sur l\'écran et glisse à gauche ou à droite</div>');const tip=api.stage.querySelector('.tip');
   let x=150,y=380,vy=JUMP,cam=0,best=0,tx=null,over=false,alive=true,raf=0,last=0,started=false,squash=0,T=0,hurt=0,stars=[],pops=[];
   const score=()=>Math.floor(best/10),im=AVIMG[me],col=COL[me]||'#ffd23f';
@@ -1993,14 +1993,14 @@ function nuages(api){
   const bx=b=>{const span=W+60,p=((b.ph+T*b.sp)%(span*2)+span*2)%(span*2);return p<span?-30+p:-30+span*2-p};
   const bdir=b=>{const span=W+60,p=((b.ph+T*b.sp)%(span*2)+span*2)%(span*2);return (p<span?1:-1)*Math.sign(b.sp)};
   function die(){over=true;beep(110,.5,'sawtooth',.08);setTimeout(()=>alive&&api.done(score()),1200)}
-  function cloud(c){if(c.gone>=1)return;const X=cx(c),Y=c.y-cam+(c.gone?c.gone*c.gone*300:0),w=c.w;if(Y<-30||Y>H+30)return;x_alpha(c.gone?1-c.gone:1);
+  function cloud(c){if(c.gone>=1)return;const X=cx(c),Y=c.y-cam+(c.gone?c.gone*c.gone*300:0),w=c.w;if(Y<-30||Y>H+30)return;x_alpha(c.gone?1-c.gone:1-(c.back||0));
     ctx.fillStyle='#0001';ctx.beginPath();ctx.ellipse(X,Y+8,w*.5,6,0,0,6.283);ctx.fill();
     ctx.fillStyle=c.ty===1?'#c9d3de':c.ty===2?'#fff3c4':c.mv?'#e8f4ff':'#fff';ctx.beginPath();ctx.ellipse(X,Y,w*.5,9,0,0,6.283);ctx.arc(X-w*.18,Y-6,w*.16,0,6.283);ctx.arc(X+w*.12,Y-8,w*.2,0,6.283);ctx.fill();
     if(c.ty===1){ctx.strokeStyle='#8794a3';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(X-w*.2,Y-10);ctx.lineTo(X-w*.1,Y-2);ctx.lineTo(X-w*.16,Y+5);ctx.moveTo(X+w*.15,Y-12);ctx.lineTo(X+w*.08,Y-3);ctx.lineTo(X+w*.18,Y+4);ctx.stroke()}
     if(c.ty===2){const sq=Math.max(0,Math.sin(T*6+c.ph))*3;ctx.strokeStyle='#b0b8c4';ctx.lineWidth=2.2;for(let k=0;k<4;k++){ctx.beginPath();ctx.ellipse(X,Y-12-k*(4-sq*.3),7,2.2,0,0,6.283);ctx.stroke()}ctx.fillStyle='#e2483d';grr(ctx,X-11,Y-31+sq,22,5,2.5);ctx.fill()}
     ctx.globalAlpha=1}
   function x_alpha(a){ctx.globalAlpha=Math.max(0,a)}
-  function bird(b){const X=bx(b),Y=b.y-cam;if(Y<-30||Y>H+30)return;const d=bdir(b),fl=Math.sin(T*16+b.ph);ctx.save();ctx.translate(X,Y);ctx.scale(d,1);
+  function bird(b){const X=bx(b),Y=b.y-cam;if(Y<-30||Y>H+30)return;const d=bdir(b),fl=Math.sin(T*16+b.ph);ctx.save();ctx.translate(X,Y+b.fl*6);ctx.scale(d,1-b.fl*.25);
     ctx.fillStyle='#0002';ctx.beginPath();ctx.ellipse(2,12,10,3,0,0,6.283);ctx.fill();
     ctx.fillStyle='#3d4a5c';ctx.beginPath();ctx.ellipse(0,0,12,8,0,0,6.283);ctx.fill();ctx.beginPath();ctx.arc(10,-4,6,0,6.283);ctx.fill();
     ctx.fillStyle='#ff9f1a';ctx.beginPath();ctx.moveTo(15,-4);ctx.lineTo(22,-2);ctx.lineTo(15,0);ctx.closePath();ctx.fill();
@@ -2021,13 +2021,16 @@ function nuages(api){
     ctx.restore()}
   function loop(now){if(!alive)return;const dt=Math.min(.033,(now-last)/1000||0);last=now;
     for(const s of stars){s.a+=dt*8;s.l-=dt*1.2}stars=stars.filter(s=>s.l>0);for(const p of pops){p.l-=dt;p.y-=dt*30}pops=pops.filter(p=>p.l>0);
-    for(const c of cl)if(c.gone&&c.gone<1)c.gone=Math.min(1,c.gone+dt*1.4);
+    for(const c of cl){if(c.gone&&c.gone<1)c.gone=Math.min(1,c.gone+dt*1.4);else if(c.gone>=1){c.gt=(c.gt||0)+dt;if(c.gt>2.5){c.gone=0;c.gt=0;c.back=1}}if(c.back)c.back=Math.max(0,c.back-dt*2)}for(const b of birds)if(b.fl>0)b.fl=Math.max(0,b.fl-dt*3);
     if(started&&!over){T+=dt;hurt=Math.max(0,hurt-dt);if(tx!=null){const d=tx-x;x+=Math.max(-360*dt,Math.min(360*dt,d*20*dt))}x=Math.max(PR,Math.min(W-PR,x));
       const py=y;vy+=GRAV*dt;y+=vy*dt;squash=Math.max(0,squash-dt*4);
       if(vy>0)for(const c of cl){if(c.gone)continue;const X=cx(c);if(py+PR<=c.y-4&&y+PR>=c.y-4&&Math.abs(x-X)<c.w*.5+PR*.4){y=c.y-4-PR;vy=c.ty===2?JUMP*1.45:JUMP;squash=1;
           if(c.ty===1){c.gone=.001;beep(240,.08,'triangle',.05)}else if(c.ty===2){beep(880,.12,'triangle');pops.push({x:X,y:c.y-30,t:'Hop !',l:1})}else beep(420+Math.min(40,score())*6,.05,'triangle',.05);break}}
       /* un oiseau percuté : on est renvoyé vers le bas, sans perdre d'office */
-      if(hurt<=0)for(const b of birds){if(Math.abs(b.y-y)<18&&Math.abs(bx(b)-x)<22){hurt=1;vy=Math.max(vy,320);beep(160,.2,'square',.05);for(let k=0;k<5;k++)stars.push({a:k*1.26,l:1});try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}api.streak(0);break}}
+      for(const b of birds){const X=bx(b);
+        /* on retombe sur un oiseau : il sert de tremplin */
+        if(vy>0&&py+PR<=b.y-2&&y+PR>=b.y-6&&Math.abs(X-x)<24){y=b.y-6-PR;vy=JUMP;squash=1;b.fl=1;beep(620,.08,'triangle',.05);pops.push({x:X,y:b.y-20,t:'Boing !',l:1});break}
+        if(hurt<=0&&Math.abs(b.y-y)<13&&Math.abs(X-x)<18){hurt=1;vy=Math.max(vy,320);beep(160,.2,'square',.05);for(let k=0;k<5;k++)stars.push({a:k*1.26,l:1});try{navigator.vibrate&&navigator.vibrate(40)}catch(_){}api.streak(0);break}}
       best=Math.max(best,400-y);if(y-cam<H*.42)cam=y-H*.42;if(y-cam>H+40)die();
       const s=score();if(s&&s%100===0&&s!==loop.v){loop.v=s;api.vox(1)}hud()}
     draw();raf=requestAnimationFrame(loop)}
