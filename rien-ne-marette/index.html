@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.16</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.17</span></div>
   </div>
 </div>
 
@@ -3695,12 +3695,13 @@ async function pushSub(){const reg=await navigator.serviceWorker.ready;let s=awa
   let r=await save();
   /* abonnement refusé par le service de notifications : on en refait un neuf */
   if(r.dead){try{await s.unsubscribe()}catch(e){}s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});r=await save()}
-  return !!r.ok}
+  if(r.ok)LS.set('pushWas',1);return !!r.ok}
 function renderNask(){const el=$('nask');
-  if(VISIT||!pushOK()||!tab||Notification.permission!=='default'||LS.get('nask',0)||!rows.some(r=>tab.includes(r.player))){el.innerHTML='';return}
-  el.innerHTML=`<div class="nask"><span class="bell">🔔</span><span>Un petit rappel le soir si ${tab.length>1?'vous n\'avez':'tu n\'as'} pas joué ?</span><div><button class="jbtn" id="nYes">Oui</button><button class="ghost" id="nNo">Non</button></div></div>`;
+  const lost=LS.get('pushWas',0)&&Notification.permission==='default'; /* la tablette a perdu l'autorisation : on la redemande */
+  if(VISIT||!pushOK()||!tab||Notification.permission!=='default'||(LS.get('nask',0)&&!lost)||!rows.some(r=>tab.includes(r.player))){el.innerHTML='';return}
+  el.innerHTML=`<div class="nask"><span class="bell">🔔</span><span>${lost?'Les notifications se sont coupées. On les remet ?':`Un petit rappel le soir si ${tab.length>1?'vous n\'avez':'tu n\'as'} pas joué ?`}</span><div><button class="jbtn" id="nYes">Oui</button><button class="ghost" id="nNo">Non</button></div></div>`;
   $('nYes').onclick=async()=>{el.innerHTML='';try{const p=await askNotif();if(p!=='default')LS.set('nask',1);if(p==='granted')await pushSub()}catch(e){}};
-  $('nNo').onclick=()=>{LS.set('nask',1);el.innerHTML=''}}
+  $('nNo').onclick=()=>{LS.set('nask',1);LS.del('pushWas');el.innerHTML=''}}
 /* à chaque ouverture (au plus toutes les 30 min, ou dès que la tablette change) : l'abonnement est renvoyé au serveur */
 async function pushRefresh(){if(VISIT||!pushOK()||!tab||Notification.permission!=='granted')return;const k=tab.join('+')+'|'+Math.floor(Date.now()/18e5);if(LS.get('pushKey',null)===k)return;try{if(await pushSub())LS.set('pushKey',k)}catch(e){}}
 
