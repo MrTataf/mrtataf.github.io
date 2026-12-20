@@ -196,7 +196,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.13</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.14</span></div>
   </div>
 </div>
 
@@ -791,7 +791,7 @@ const gamesAt=k=>k>=NEW_DAY?ORDER:k>=CUT?ORDER20:ORDER14;
 /* à partir du CUT : les 20 jeux passent une fois chacun tous les 20 jours, dans un ordre surprise */
 const cyc20={};function cycle20(b){if(cyc20[b])return cyc20[b];const R=rng('cycle20|'+b),a=(b===0?ORDER23:ORDER20).slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   const prev=b===0?gameOf('2026-12-19'):cycle20(b-1)[a.length-1];if(a[0]===prev)[a[0],a[1]]=[a[1],a[0]];
-  if(b===0){a.splice(5,0,'voix'); /* « Qui a dit ça ? » le jour de Noël */const i=a.indexOf('nage');[a[i],a[6]]=[a[6],a[i]];a.splice(7,0,'gobelets');NEW7.slice(1).forEach((g,k)=>a.splice(9+3*k,0,g));NEW6B.forEach((g,k)=>a.splice(Math.min(a.length,27+2*k),0,g));NEW10.forEach((g,k)=>a.splice(Math.min(a.length,20+3*k),0,g))} /* la cassette surprise arrive dès le 26 décembre, les gobelets le 27, puis un nouveau jeu tous les 3 jours */return cyc20[b]=a}
+  if(b===0){const i=a.indexOf('nage');[a[i],a[6]]=[a[6],a[i]];a.splice(7,0,'gobelets');NEW7.slice(1).forEach((g,k)=>a.splice(9+3*k,0,g));NEW6B.forEach((g,k)=>a.splice(Math.min(a.length,27+2*k),0,g));NEW10.forEach((g,k)=>a.splice(Math.min(a.length,20+3*k),0,g));a.splice(21,0,'voix') /* « Qui a dit ça ? » pas avant le 10 janvier, pour garder la surprise des voix */} /* la cassette surprise arrive dès le 26 décembre, les gobelets le 27, puis un nouveau jeu tous les 3 jours */return cyc20[b]=a}
 const cyc15={};function cycle15(b){if(cyc15[b])return cyc15[b];const R=rng('cycle15|'+b),a=ORDER.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   if(b===0){a.splice(a.indexOf(NEW_GAME),1);a.unshift(NEW_GAME)}else if(a[0]===cycle15(b-1)[a.length-1])[a[0],a[1]]=[a[1],a[0]];return cyc15[b]=a}
 function cycle(blk){const R=rng('cycle|'+blk),a=ORDER14.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -3696,7 +3696,7 @@ function tourSlides(){
       go:()=>{[0,1,2,3].forEach(i=>tourLater(()=>beep(560+i*90,.05,'triangle'),200+i*240))}}),
     ()=>({h:`<div class="tav">${tab.map(p=>`<span class="tpop">${av(p,90)}</span>`).join('')}</div><h2>${TT('À toi','À vous')} de jouer !</h2><p>${TT('Essaie','Essayez')} un jeu au hasard pour voir, ça ne compte pas.</p>
       <div class="tend"><button class="btn" id="tTrain">Essayer un jeu</button><button class="ghost" id="tHome">Voir le défi du jour</button></div>`,
-      go:()=>{$('tTrain').onclick=()=>{trainCtx=null;tourEnd(false);const R=rng('t'+Date.now()),g=gamesAt(dayKey()).filter(x=>x!==gameOf(dayKey()));openGame(tab[0],g[Math.floor(R()*g.length)])};$('tHome').onclick=()=>tourEnd()}}),
+      go:()=>{$('tTrain').onclick=()=>{trainCtx=null;tourEnd(false);const R=rng('t'+Date.now()),g=gamesAt(dayKey()).filter(x=>x!==gameOf(dayKey())&&x!=='voix');openGame(tab[0],g[Math.floor(R()*g.length)])};$('tHome').onclick=()=>tourEnd()}}),
   ];
 }
 function tourShow(i){tourT.forEach(t=>{clearTimeout(t);clearInterval(t)});tourT=[];
