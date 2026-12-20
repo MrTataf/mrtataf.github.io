@@ -197,7 +197,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.21</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.22</span></div>
   </div>
 </div>
 
@@ -506,7 +506,15 @@ body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tmem,#tring,
 .ahead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
 .ahead button{min-height:44px;padding:0 16px}
 .abox{background:var(--bg2);border-radius:18px;padding:16px;margin-bottom:14px}
-.abox h3{margin:0 0 10px;font-size:16px;color:var(--yel)}
+.abox h3{margin:0 0 10px;font-size:16px;color:var(--yel)}.asec{font-family:"Lilita One",sans-serif;font-size:20px;color:#fff;margin:22px 4px 10px}.asec small{font-family:Nunito,system-ui,sans-serif;font-size:13px;color:var(--mut);font-weight:700}.asec.red{color:#ffb4a8}.abox.dz{box-shadow:inset 0 0 0 2px #e2483d55}
+.aline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #ffffff10}.aline:first-child{border-top:0;padding-top:2px}
+.al{flex:1 1 55%;color:#dfe9f3;font-size:14.5px;display:flex;align-items:center;flex-wrap:wrap;gap:6px}.al b{color:#fff}
+.aline>button,.abtns button{min-height:40px;padding:0 14px;font-size:14px;white-space:nowrap}.abtns{display:flex;gap:8px}
+.ainfo{width:22px;height:22px;min-height:0!important;padding:0!important;border-radius:50%;border:1.5px solid #9fb3c8;background:none;color:#9fb3c8;font:italic 700 13px Georgia,serif;flex:none}.ainfo.on{background:#ffd23f;border-color:#ffd23f;color:#2a1d00}
+.ainf{flex-basis:100%;background:#0b1c2c;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.45;color:#c8d6e4;margin-top:4px}
+details.abox summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between}details.abox summary::-webkit-details-marker{display:none}details.abox summary::after{content:'▾';color:var(--mut);font-size:18px;transition:transform .2s}details.abox[open] summary::after{transform:rotate(180deg)}details.abox summary h3{margin:0}details.abox[open] summary{margin-bottom:10px}
+.abox.dz button:not(.ainfo){background:#3a1a1a;border:2px solid #e2483d88;color:#ffb4a8}.abox button.sure{background:#e2483d!important;color:#fff!important}.abox button.warn{border-color:#ffd23f;color:#ffd23f}
+
 .abox p{margin:4px 0;color:var(--mut);font-size:14px}
 .afield{width:100%;font:inherit;font-size:18px;padding:12px 14px;border-radius:12px;border:2px solid #ffffff2a;background:#0b1c2c;color:#fff;margin:6px 0 10px}
 .aerr{color:#ff8a7a;font-weight:800;min-height:22px;font-size:14px}
@@ -2975,53 +2983,63 @@ function renderAdmin(d){
   const plays=p=>sc.filter(r=>r.player===p).length,trains=p=>ev.filter(e=>e.kind==='train'&&e.player===p).length;
   const opens=ev.filter(e=>e.kind==='open');
   const lastOpen=lbl=>{const t=opens.filter(e=>e.game===lbl).map(e=>e.at).sort().pop();return t?fdt(t):'jamais'};
-  /* activité des 14 derniers jours */
   const days=[];for(let i=13;i>=0;i--)days.push(dayKey(new Date(Date.now()-i*864e5)));
   const dayOf=t=>dayKey(new Date(t));
   const act=days.map(k=>({k,p:sc.filter(r=>r.day===k).length,o:opens.filter(e=>dayOf(e.at)===k).length}));
   const mx=Math.max(1,...act.map(a=>Math.max(a.p,a.o)));
-  /* records par jeu */
   const rec=ORDER.map(g=>{const G=GAMES[g],b=G.better==='high'?-1:1;return[g,PLAYERS.map(p=>{const v=sc.filter(r=>r.player===p&&r.game===g&&!isForfeit(r)).map(r=>r.strokes);if(!v.length)return '–';return G.fmt(b>0?Math.min(...v):Math.max(...v))})]});
+  /* petite bulle « i » qui déplie une explication */
+  let ni=0;const infoB=id=>`<button class="ainfo" data-i="${id}" aria-label="Explication">i</button>`,infoT=(id,t)=>`<div class="ainf hide" id="${id}">${t}</div>`,info=t=>{const id='ai'+(++ni);return infoB(id)+infoT(id,t)};
+  const row=(label,btn,inf)=>{const id='ai'+(++ni);return `<div class="aline"><div class="al">${label}${inf?infoB(id):''}</div>${btn}${inf?infoT(id,inf):''}</div>`};
+  const prof=SPEC?'François (je regarde)':tab?tab.join(' & '):'aucun';
   B.innerHTML=`
-  <div class="abox"><h3>Test des jours</h3><p>${OFF?`Mode test : <b style="color:#ffd23f">${esc(dayLabel(dayKey()))}</b> (jour +${OFF}). Rien n'est envoyé aux autres.`:'Avance les jours sur ce téléphone pour tester. Rien n\'est envoyé aux autres.'}</p>
-    <button class="btn" id="aNext" style="width:100%;margin-top:8px">Jour suivant ▶</button>${false?`<button class="ghost" id="aJump" style="width:100%;margin-top:8px">Aller au jour du jeu mystère</button>`:''}
-    ${OFF?`<button class="ghost" id="aSimO" style="width:100%;margin-top:8px">Faire jouer les autres (scores au hasard)</button><button class="ghost" id="aToday" style="width:100%;margin-top:8px">Revenir à aujourd'hui</button>`:''}</div>
-  <div class="abox"><h3>Notifications de ce téléphone</h3><p id="aNotifSt">Vérification…</p><button class="ghost" id="aNotif" style="width:100%;margin-top:8px">Activer / réparer les notifications</button></div>
-  <div class="abox"><h3>Mode admin</h3><p>Tablette actuelle : <b style="color:#fff">${esc(tab?tab.join(' & '):'aucune')}</b>. Ferme l'admin pour revenir en mode joueur.</p>
-    <button class="ghost" id="aTab" style="width:100%;margin-top:8px">Changer de tablette</button><button class="ghost" id="aPush" style="width:100%;margin-top:8px">Tester le rappel du soir</button><button class="ghost" id="aTour" style="width:100%;margin-top:8px">Lancer la découverte</button><button class="ghost" id="aTrAll" style="width:100%;margin-top:8px"></button><button class="ghost" id="aWipe" style="width:100%;margin-top:8px;border-color:#e2483d66;color:#ffb4a8">Remettre à zéro (comme neuve)</button></div>
-  <div class="abox"><h3>Tester tous les jeux</h3><p>Rien n'est compté ni enregistré.</p><div class="games"><div>${ORDER.map(k=>`<button data-train="${k}">${esc(GAMES[k].name)}</button>`).join('')}</div></div></div>
+  <div class="asec">📊 Tableau de bord</div>
   <div class="abox"><h3>Journées gagnées</h3><div class="kpis">${PLAYERS.map(p=>`<div><b style="color:${COL[p]}">${w[p]}</b>${esc(p)}</div>`).join('')}</div></div>
   <div class="abox"><h3>Qui joue ?</h3>${PLAYERS.map(p=>`<div class="arow"><span style="display:flex;gap:10px;align-items:center">${av(p,40)}<span><b>${esc(p)}</b><br><small>Dernière activité : ${esc(last(p))}</small></span></span><span style="text-align:right"><b>${plays(p)}</b> défis<br><small>${trains(p)} entraînements · ${sc.filter(r=>r.player===p).reduce((a,r)=>a+Math.max(0,(r.tries||1)-1),0)} jokers</small></span></div>`).join('')}
     <p style="margin-top:10px">Dernière ouverture : tablette Léa ${esc(lastOpen('tab:Léa'))} · tablette Yaël &amp; Anaïs ${esc(lastOpen('tab:Yaël+Anaïs'))}</p></div>
   <div class="abox"><h3>Les 14 derniers jours</h3><p><span style="color:var(--yel)">■</span> défis joués &nbsp; <span style="color:#4cc3ff">■</span> ouvertures de l'appli</p><div class="bars">${act.map(a=>`<div class="bar"><span>${esc(shortDay(a.k).replace(/\.$/,''))}</span><span><i style="width:${a.p/mx*100}%"></i><i class="o" style="width:${a.o/mx*100}%;margin-top:3px"></i></span><span>${a.p}/${a.o}</span></div>`).join('')}</div></div>
-  <div class="abox"><h3>Records par jeu</h3><div class="scroll"><table class="ptbl"><tr><th>Jeu</th>${PLAYERS.map(p=>`<th>${esc(p)}</th>`).join('')}</tr>${rec.map(([g,v])=>`<tr><td>${esc(GAMES[g].name)}</td>${v.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div></div>
-  <div class="abox"><h3>Derniers scores (${sc.length})</h3>${sc.length?sc.slice(0,60).map(r=>`<div class="arow"><span><b>${esc(r.player)}</b> · ${esc(GAMES[r.game]?.name||r.game)} · ${esc(GAMES[r.game]?showScore(r,GAMES[r.game]):r.strokes)}<br><small>Défi du ${esc(shortDay(r.day))} · joué ${esc(fdt(r.created_at))}</small></span><button data-del="${+r.id}">Supprimer</button></div>`).join(''):'<p>Aucun score pour l\'instant.</p>'}</div>
-  <div class="abox danger"><h3>Remise à zéro</h3><p>Efface pour de bon, sans retour en arrière. Les tablettes se mettent à jour à leur prochaine ouverture.</p>
-    <button id="aR1">Remettre les scores à zéro</button><button id="aR3">Remettre les tablettes à zéro (elles redemandent qui elles sont)</button><button id="aR2">Tout effacer (scores + statistiques)</button><div class="aerr" id="aRE"></div></div>
-  <div class="abox"><p>Total d'événements enregistrés : ${+d.total_events||0}</p><button class="ghost" id="aOut" style="width:100%;margin-top:8px">Se déconnecter et oublier ce téléphone</button></div>`;
-  const confirm2=(b,label,fn)=>{b.onclick=async()=>{if(b.dataset.s!=='1'){b.dataset.s='1';const old=b.textContent;b.textContent=label;setTimeout(()=>{if(b.isConnected){b.dataset.s='';b.textContent=old}},4000);return}b.disabled=true;const r=await fn();if(!r.ok){b.disabled=false;$('aRE').textContent=r.error||'Erreur.';return}const nd=await rpc('duel_admin_data',{p_code:adminCode});if(nd.ok)renderAdmin(nd)}};
-  B.querySelectorAll('[data-del]').forEach(b=>confirm2(b,'Sûr ?',()=>rpc('duel_admin_delete',{p_code:adminCode,p_id:+b.dataset.del})));
-  confirm2($('aR1'),'Sûr ? Appuie encore pour tout remettre à zéro',()=>rpc('duel_admin_reset',{p_code:adminCode,p_what:'scores'}));
-  confirm2($('aR3'),'Sûr ? Les deux tablettes repartent de zéro',()=>rpc('duel_admin_wipe',{p_code:adminCode}));
-  confirm2($('aR2'),'Sûr ? Scores ET statistiques effacés',()=>rpc('duel_admin_reset',{p_code:adminCode,p_what:'tout'}));
-  $('aOut').onclick=()=>{adminCode=null;LS.del('adminCode');LS.del('adminDevice');home()};
-  B.querySelectorAll('[data-train]').forEach(b=>b.addEventListener('click',()=>{trainCtx=null;fromAdmin=true;openGame(tab?tab[0]:'Léa',b.dataset.train)}));
-  $('aPush').onclick=async()=>{const b=$('aPush');b.disabled=true;const r=await rpc('duel_admin_push_test',{p_code:adminCode});b.textContent=r.ok?`Envoyé (${r.subs} appareil${r.subs>1?'s':''} abonné${r.subs>1?'s':''})`:(r.error||'Erreur');setTimeout(()=>{if(b.isConnected){b.disabled=false;b.textContent='Tester le rappel du soir'}},4000)};
-  $('aTour').onclick=()=>startTour();
-  {const b=$('aTrAll'),lab=()=>{b.textContent='Entraînement : '+(LS.get('trainAll',0)?'tout est débloqué ✓':'tout débloquer (ce téléphone)')};lab();b.onclick=()=>{LS.set('trainAll',LS.get('trainAll',0)?0:1);lab()}}
+  <details class="abox"><summary><h3>Records par jeu</h3></summary><div class="scroll"><table class="ptbl"><tr><th>Jeu</th>${PLAYERS.map(p=>`<th>${esc(p)}</th>`).join('')}</tr>${rec.map(([g,v])=>`<tr><td>${esc(GAMES[g].name)}</td>${v.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div></details>
+  <details class="abox"><summary><h3>Derniers scores (${sc.length})</h3></summary>${info('Chaque défi joué, du plus récent au plus ancien. « Supprimer » efface un seul score (par exemple une partie ratée par erreur) : il faut appuyer deux fois.')}${sc.length?sc.slice(0,60).map(r=>`<div class="arow"><span><b>${esc(r.player)}</b> · ${esc(GAMES[r.game]?.name||r.game)} · ${esc(GAMES[r.game]?showScore(r,GAMES[r.game]):r.strokes)}<br><small>Défi du ${esc(shortDay(r.day))} · joué ${esc(fdt(r.created_at))}</small></span><button data-del="${+r.id}">Supprimer</button></div>`).join(''):'<p>Aucun score pour l\'instant.</p>'}</details>
 
-  /* remise à zéro de l'appareil : on oublie la tablette, l'admin, les découvertes… (les scores du serveur ne bougent pas) */
-  {const w=$('aWipe');w.onclick=()=>{if(w.dataset.s!=='1'){w.dataset.s='1';w.textContent='Sûr ? Appuie encore';setTimeout(()=>{if(w.isConnected){w.dataset.s='';w.textContent='Remettre à zéro (comme neuve)'}},3500);return}
-    const keys=['tab','rows','pending','mine','fete','vday','vmatin','podium','tourDone','nask','pushKey','snd','mus','simOff','simRows','simBackup','unlockSeen','seenMsgs','jokerq','lastOpenLog','homeDay','archSeen','archBest','trainRec','trainAll','trainLog','trainOth','vox','vmatinT','lyrOn'],pre=['try:','run:','troph:','tuto:'];
-    try{const all=[];for(let i=0;i<localStorage.length;i++)all.push(localStorage.key(i));all.filter(k=>keys.includes(k)||pre.some(x=>k.startsWith(x))).forEach(k=>localStorage.removeItem(k))}catch(e){}
-    location.replace(location.pathname)}}
+  <div class="asec">🧪 Tests <small>(seulement sur ce téléphone)</small></div>
+  <div class="abox">
+    ${row(`Jour simulé : <b>${OFF?esc(dayLabel(dayKey()))+' (+'+OFF+')':'aujourd\'hui'}</b>`,`<div class="abtns"><button class="ghost" id="aNext">Jour suivant ▶</button>${OFF?`<button class="ghost" id="aToday">Aujourd'hui</button>`:''}</div>`,'Fait avancer le calendrier <b>sur ce téléphone uniquement</b>, pour voir le jeu des jours suivants, les podiums du lundi, les nouveautés… Les scores joués en mode test ne sont jamais envoyés. « Aujourd\'hui » remet la vraie date.')}
+    ${OFF?row('Les autres joueurs',`<button class="ghost" id="aSimO">Les faire jouer</button>`,'Invente des scores au hasard pour Léa, Yaël et Anaïs sur le jour simulé, pour voir le classement, la couronne ou le podium. Ces faux scores restent sur ce téléphone.'):''}
+    ${row('Visite de découverte',`<button class="ghost" id="aTour">Lancer</button>`,'Relance la présentation que les tablettes voient à la toute première ouverture.')}
+    ${row('Notification',`<button class="ghost" id="aPush">Envoyer un test</button>`,'Envoie tout de suite un rappel à <b>tous les appareils inscrits</b> (les deux tablettes). Pratique pour vérifier qu\'elles sonnent bien.')}
+    ${row('Provocations',`<button class="ghost" id="aPv">…</button>`,'Normalement, chacun peut envoyer 5 provocations par jour. Pendant tes tests, tu peux lever cette limite. <b>Pense à la remettre avant Noël.</b>')}
+  </div>
+
+  <div class="asec">📱 Ce téléphone</div>
+  <div class="abox">
+    ${row(`Profil : <b>${esc(prof)}</b>`,`<button class="ghost" id="aTab">Changer</button>`,'« François » : tu regardes tout sans compter comme joueur, et tu ne reçois pas leurs notifications. Tu peux aussi te mettre à la place de Léa ou de Yaël &amp; Anaïs pour jouer comme eux (tes scores compteraient alors vraiment).')}
+    ${SPEC?'':row(`Notifications : <span id="aNotifSt">…</span>`,`<button class="ghost" id="aNotif">Réparer</button>`,'Réinscrit ce téléphone aux notifications si elles ne marchent plus.')}
+    ${row('Mode admin',`<button class="ghost" id="aOut">Quitter</button>`,'Ce téléphone oublie le mode admin : le logo n\'ouvrira plus ce menu. Pour le retrouver, il faudra rouvrir le lien secret.')}
+  </div>
+
+  <div class="asec red">🎄 Avant Noël <small>(définitif)</small></div>
+  <div class="abox dz">
+    ${row('Effacer les scores',`<button id="aR2">Effacer</button>`,'Supprime tous les défis joués et toutes les statistiques (ouvertures, entraînements). Tout le monde repart à zéro victoire. À faire juste avant d\'offrir le jeu.')}
+    ${row('Remettre les tablettes à neuf',`<button id="aR3">Remettre</button>`,'À leur prochaine ouverture, les deux tablettes oublient tout ce qu\'elles ont en mémoire et redemandent « À qui est cette tablette ? », puis la visite de découverte et les notifications. Les tablettes doivent avoir la dernière version pour recevoir l\'ordre.')}
+    <div class="aerr" id="aRE"></div>
+  </div>`;
+  B.querySelectorAll('.ainfo').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const t=$(b.dataset.i);t.classList.toggle('hide');b.classList.toggle('on')});
+  const confirm2=(b,label,fn)=>{b.onclick=async()=>{if(b.dataset.s!=='1'){b.dataset.s='1';const old=b.textContent;b.textContent=label;b.classList.add('sure');setTimeout(()=>{if(b.isConnected){b.dataset.s='';b.textContent=old;b.classList.remove('sure')}},4000);return}b.disabled=true;const r=await fn();if(!r.ok){b.disabled=false;$('aRE').textContent=r.error||'Erreur.';return}b.textContent='C\'est fait ✓';const nd=await rpc('duel_admin_data',{p_code:adminCode});if(nd.ok)setTimeout(()=>renderAdmin(nd),900)}};
+  B.querySelectorAll('[data-del]').forEach(b=>confirm2(b,'Sûr ?',()=>rpc('duel_admin_delete',{p_code:adminCode,p_id:+b.dataset.del})));
+  confirm2($('aR2'),'Sûr ? Appuie encore',()=>rpc('duel_admin_reset',{p_code:adminCode,p_what:'tout'}));
+  confirm2($('aR3'),'Sûr ? Appuie encore',()=>rpc('duel_admin_wipe',{p_code:adminCode}));
+  $('aOut').onclick=()=>{adminCode=null;LS.del('adminCode');LS.del('adminDevice');home()};
+  $('aPush').onclick=async()=>{const b=$('aPush');b.disabled=true;const r=await rpc('duel_admin_push_test',{p_code:adminCode});b.textContent=r.ok?`Envoyé à ${r.subs} appareil${r.subs>1?'s':''}`:(r.error||'Erreur');setTimeout(()=>{if(b.isConnected){b.disabled=false;b.textContent='Envoyer un test'}},4000)};
+  {const b=$('aPv'),show=v=>{const lim=+v<=5;b.textContent=lim?'Limitées à 5/jour':'Illimitées';b.classList.toggle('warn',!lim)};
+    rpc('duel_admin_cfg',{p_code:adminCode,p_k:'provoc_max'}).then(r=>{if(r.ok)show(r.v)});
+    b.onclick=async()=>{b.disabled=true;const now=b.textContent.startsWith('Limit');const r=await rpc('duel_admin_cfg',{p_code:adminCode,p_k:'provoc_max',p_v:now?'500':'5'});b.disabled=false;if(r.ok)show(r.v)}}
+  $('aTour').onclick=()=>startTour();
   $('aNext').onclick=()=>simDay(OFF+1);
-  notifStatus();$('aNotif').onclick=async()=>{const b=$('aNotif');b.disabled=true;$('aNotifSt').textContent='Demande en cours…';
-    try{if(!pushOK())throw new Error('non pris en charge');b.disabled=false;const p=await askNotif();if(p!=='granted')throw new Error(p==='default'?'pas de réponse, réessaie':'autorisation : '+p);
-      if(!(await pushSub()))throw new Error('enregistrement refusé par le serveur');LS.set('pushKey',null);await notifStatus(true)}catch(e){$('aNotifSt').innerHTML=`<span class="aerr">Échec : ${esc(e.message||e)}</span>`}b.disabled=false};
-  if($('aJump'))$('aJump').onclick=()=>simDay(dayNum(NEW_DAY)-dayNum(dayKey(new Date())));
   if(OFF){$('aToday').onclick=()=>simDay(0);$('aSimO').onclick=()=>{simOthers();const b=$('aSimO');b.textContent='C\'est fait !';b.disabled=true}}
-  const tb=$('aTab');tb.onclick=()=>{if(tb.dataset.s!=='1'){tb.dataset.s='1';tb.textContent='Sûr ? Appuie encore';setTimeout(()=>{if(tb.isConnected){tb.dataset.s='';tb.textContent='Changer de tablette'}},3000);return}LS.del('tab');tab=null;me=null;go('who')};
+  if(!SPEC){notifStatus();$('aNotif').onclick=async()=>{const b=$('aNotif');b.disabled=true;$('aNotifSt').textContent='Demande en cours…';
+    try{if(!pushOK())throw new Error('non pris en charge');b.disabled=false;const p=await askNotif();if(p!=='granted')throw new Error(p==='default'?'pas de réponse, réessaie':'autorisation : '+p);
+      if(!(await pushSub()))throw new Error('enregistrement refusé par le serveur');LS.set('pushKey',null);await notifStatus(true)}catch(e){$('aNotifSt').innerHTML=`<span class="aerr">Échec : ${esc(e.message||e)}</span>`}b.disabled=false}}
+  const tb=$('aTab');tb.onclick=()=>{if(tb.dataset.s!=='1'){tb.dataset.s='1';tb.textContent='Sûr ?';setTimeout(()=>{if(tb.isConnected){tb.dataset.s='';tb.textContent='Changer'}},3000);return}LS.del('tab');tab=null;me=null;if(SPEC){location.reload();return}go('who')};
 }
 $('aClose').addEventListener('click',()=>home());
 /* le logo n'ouvre l'admin que sur le téléphone de François : il s'active une fois avec le lien secret …/#admin-francois */
@@ -3861,7 +3879,7 @@ const FIXED=['memoire','tour','taquin','labyrinthe','paires','nage','gobelets','
 let trainP=null,trainSel=null;
 const trainKey=(g,m)=>g+'|'+m;
 const trainBest=(p,g,m)=>(trainRec[p]||{})[trainKey(g,m)];
-const unlockedFor=p=>VISIT||(isAdminDevice()&&LS.get('trainAll',0))?ORDER.slice():ORDER.filter(g=>rows.some(r=>r.player===p&&(r.game||'golf')===g&&!isForfeit(r)));
+const unlockedFor=p=>VISIT||isAdminDevice()?ORDER.slice():ORDER.filter(g=>rows.some(r=>r.player===p&&(r.game||'golf')===g&&!isForfeit(r)));
 function renderTrainBtn(){const el=$('trainEntry');if(!tab){el.innerHTML='';return}const n=Math.max(...tab.map(p=>unlockedFor(p).length));
   el.innerHTML=n?`<button class="trainBtn" id="trainBtn"><span class="ti">🎮</span><span><b>Entraînement</b><small>${n}/${ORDER.length} jeux débloqués</small></span><span class="chev">›</span></button>`:'';
   if(n)$('trainBtn').onclick=()=>openTrain()}
