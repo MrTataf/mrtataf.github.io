@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.62</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.63</span></div>
   </div>
 </div>
 
@@ -469,7 +469,7 @@ body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tmem,#tring,
 .camcap b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:21px;line-height:1.1;white-space:nowrap}.camcap small{color:#cfe0f0;font-weight:700;font-size:13px}.camcap .chev{font-size:30px;color:var(--yel)}
 .cpov{position:fixed;inset:0;z-index:9000;background:#0b1622d9;display:flex;align-items:center;justify-content:center;padding:18px;animation:cpIn .3s ease both}.cpov.out{animation:cpIn .3s ease reverse both}@keyframes cpIn{from{opacity:0}}
 .cpcard{width:min(94vw,520px);background:#fbf6ea;border-radius:10px;padding:12px;box-shadow:0 18px 50px #000a;transform:rotate(-2deg);animation:cpCard .6s cubic-bezier(.3,1.4,.5,1) both;color:#2b2a26;font-family:Nunito,sans-serif}@keyframes cpCard{from{transform:rotate(-14deg) translateY(60px) scale(.6);opacity:0}}
-.cpill{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#7fb9e0;box-shadow:inset 0 0 0 1px #0002}.cpill img,.cpmap{width:100%;height:100%;object-fit:cover;display:block}.cpmap{background-image:url(decor/morbihan.webp);filter:saturate(1.15) sepia(.18)}
+.cpill{position:relative;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#7fb9e0;box-shadow:inset 0 0 0 1px #0002}.cpill img,.cpmap{width:100%;height:100%;object-fit:cover;display:block}.cpill img.cpph{filter:sepia(.28) saturate(1.15) contrast(1.06) brightness(1.03)}.cpmap{background-image:url(decor/morbihan.webp);filter:saturate(1.15) sepia(.18)}
 .cpttl{position:absolute;left:12px;bottom:10px;color:#fff;text-shadow:0 3px 10px #000c,0 1px 2px #000}.cpttl small{display:block;font:italic 800 clamp(13px,3.6vw,17px) Nunito,sans-serif}.cpttl b{display:block;font:400 clamp(32px,10vw,52px)/1 "Lilita One",sans-serif;letter-spacing:.5px;color:#ffd23f;-webkit-text-stroke:1.5px #7a3b10}
 .cpstamp{position:absolute;right:12px;top:12px;width:62px;height:74px;background:#fff;padding:5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;transform:rotate(4deg);box-shadow:0 3px 8px #0006;outline:3px dotted #fbf6ea;outline-offset:-1px;border:3px solid #fff}
 .cpstamp span{font-size:30px;line-height:1;background:#e8f1f7;width:100%;flex:1;display:flex;align-items:center;justify-content:center}.cpstamp i{font:800 9px Nunito,sans-serif;font-style:normal;color:#b03a2e;letter-spacing:.5px}
@@ -4348,10 +4348,10 @@ function caZoom(z,cx,cy){const m=$('caMap'),c=$('caIn');z=Math.max(Math.max(1,m.
   m.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault()}},true)})();
 
 /* =================== CARTES POSTALES : une par ville, avec les résultats du jour =================== */
-const CPIMG={3:'cartes/3.webp'};/* illustrations des villes : cartes/<n°>.webp quand elles existent */
+const CPIMG={3:'cartes/3.webp',56:'decor/crach.webp'},CPPHOTO=[56];/* illustrations des villes : cartes/<n°>.webp quand elles existent */
 function caPostcard(k){const last=VILLES.length-1,d=caDmOn()?null:caDayOf(k),g=caOrdN(k)[k-1],G=GAMES[g],P3=['Léa','Yaël','Anaïs'],nm=VILLES[k][0];
   const rs=d?P3.map(p=>rows.find(r=>r.player===p&&r.day===d)):[null,null,null],ok=rs.filter(r=>r&&!isForfeit(r)).map(r=>r.strokes),bst=ok.length?(G.better==='high'?Math.max(...ok):Math.min(...ok)):null;
-  const ill=CPIMG[k]?`<img src="${CPIMG[k]}" alt="">`:(()=>{const Z=3.2,bh=Z*CH/CW,h=9/16,px=(VILLES[k][1]/CW*Z-.5)/(Z-1)*100,py=(VILLES[k][2]/CH*bh-h/2)/(bh-h)*100;return `<div class="cpmap" style="background-size:${Z*100}% auto;background-position:${Math.max(0,Math.min(100,px))}% ${Math.max(0,Math.min(100,py))}%"></div>`})();
+  const ill=CPIMG[k]?`<img src="${CPIMG[k]}" alt=""${CPPHOTO.includes(k)?' class="cpph"':''}>`:(()=>{const Z=3.2,bh=Z*CH/CW,h=9/16,px=(VILLES[k][1]/CW*Z-.5)/(Z-1)*100,py=(VILLES[k][2]/CH*bh-h/2)/(bh-h)*100;return `<div class="cpmap" style="background-size:${Z*100}% auto;background-position:${Math.max(0,Math.min(100,px))}% ${Math.max(0,Math.min(100,py))}%"></div>`})();
   const date=d?dayLabel(d):'';const sm=date.split(' ');
   const o=document.createElement('div');o.className='cpov';o.innerHTML=`<div class="cpcard">
     <div class="cpill">${ill}<div class="cpttl"><small>Bons baisers de</small><b>${esc(nm)}</b></div>
