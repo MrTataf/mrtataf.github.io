@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.82</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.83</span></div>
   </div>
 </div>
 
@@ -4367,7 +4367,7 @@ const CPIMG={0:'decor/crach.webp',56:'decor/crach.webp'},CPPHOTO=[0,56];/* illus
 const CPSTAMP=`<svg viewBox="0 0 40 50"><rect width="40" height="50" fill="#f6f0e2"/><rect x="2.5" y="2.5" width="35" height="45" fill="none" stroke="#1f3a5a" stroke-width="1"/><text x="20" y="10" text-anchor="middle" font-size="5.2" font-weight="800" fill="#1f3a5a" letter-spacing=".6" font-family="Nunito,sans-serif">MORBIHAN</text><circle cx="14.5" cy="17" r="2.4" fill="#111"/><circle cx="20" cy="14.5" r="2.4" fill="#111"/><circle cx="25.5" cy="17" r="2.4" fill="#111"/><path d="M20 19C18 25 15 31 12.5 38L16.5 35L20 41L23.5 35L27.5 38C25 31 22 25 20 19Z" fill="#111"/><text x="20" y="47" text-anchor="middle" font-size="5.6" font-weight="800" fill="#b03a2e" font-family="Nunito,sans-serif">0,56 €</text></svg>`;
 function cpIll(k){return CPIMG[k]?`<img src="${CPIMG[k]}" alt="" loading="lazy"${CPPHOTO.includes(k)?' class="cpph"':''}>`:`<div class="cpplain" style="--h:${(k*47)%360}deg"></div>`}
 /* la carte postale seule : l'image, le nom et le timbre */
-const CPFULL={0:'cartes/0.webp',1:'cartes/1.webp',2:'cartes/2.webp',3:'cartes/3.webp?b',4:'cartes/4.webp',5:'cartes/5.webp'};
+const CPFULL={0:'cartes/0.webp',1:'cartes/1.webp',2:'cartes/2.webp',3:'cartes/3.webp?b',4:'cartes/4.webp',5:'cartes/5.webp',6:'cartes/6.webp'};
 function cpFront(k){const nm=VILLES[k][0];if(CPFULL[k])return `<div class="cpcard cpfull" data-cp="${k}"><img src="${CPFULL[k]}" alt="Carte postale de ${esc(nm)}" loading="lazy"></div>`;return `<div class="cpcard" data-cp="${k}"><div class="cpill">${cpIll(k)}<i class="cpgrain"></i><div class="cpttl"><small>Bons baisers de</small><b style="font-size:${nm.length>16?.6:nm.length>11?.78:1}em">${esc(nm)}</b></div><div class="cpstamp">${CPSTAMP}</div></div><div class="cpcap">${esc(nm.toUpperCase())} (Morbihan)</div></div>`}
 /* enregistrer / partager la carte seule (sans les profils) */
 const cpLoad=src=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src});
