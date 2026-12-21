@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.74</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.75</span></div>
   </div>
 </div>
 
@@ -476,8 +476,9 @@ body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tmem,#tring,
 .cpcard.cpfull{padding:0!important;background:none!important;box-shadow:0 14px 40px #000a!important;border-radius:0!important}.cpcard.cpfull img{display:block;width:100%;height:auto;border-radius:6px}
 .cpflip{perspective:1600px;cursor:pointer}.cpfin{position:relative;transition:transform .9s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d}.cpflip.on .cpfin{transform:rotateY(180deg)}
 .cpface{backface-visibility:hidden;-webkit-backface-visibility:hidden;animation:none!important;transform:none!important}.cpback{position:absolute;inset:0;transform:rotateY(180deg)!important;display:flex;align-items:center;justify-content:center;background:#ede1c6;border-radius:6px;box-shadow:0 14px 40px #000a;overflow:hidden}.cpback img{width:100%;height:100%;object-fit:cover;display:block}.cpwait{font-size:40px;opacity:.4}
+.cpland{position:fixed;inset:0;z-index:9500;background:#0b1622;display:flex;align-items:center;justify-content:center;animation:cpIn .25s ease both}.cpland img{width:calc(100vh - 24px);height:auto;max-height:calc(100vw - 24px);object-fit:contain;transform:rotate(90deg);box-shadow:0 10px 40px #000}@media(orientation:landscape){.cpland img{transform:none;width:auto;max-width:96vw;max-height:94vh}}
 .cpbtns{display:flex;gap:8px;flex-wrap:wrap}.cpbtns .capc{flex:1;margin:0;min-width:0;white-space:nowrap;font-size:14px;padding:0 6px}
-.cpmenu{position:absolute;left:0;right:0;bottom:calc(100% + 10px);display:flex;justify-content:center;gap:6px;z-index:5;animation:cpIn .2s ease both}.cpmenu button{min-height:42px;padding:0 11px;border-radius:13px;background:#1f3a5a;color:#fff;font-weight:800;font-size:14px;box-shadow:0 4px 12px #0008;white-space:nowrap}
+.cpmenu{position:absolute;inset:0;pointer-events:none;z-index:5;animation:cpIn .2s ease both}.cpmenu>div{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:8px}.cpmt{bottom:calc(100% + 10px)}.cpmb{top:calc(100% - 24px)}.cpmenu button{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:13px;background:#1f3a5a;color:#fff;font-weight:800;font-size:15px;box-shadow:0 4px 12px #0008;white-space:nowrap}
 @keyframes spin{to{transform:rotate(360deg)}}
 .cpone{display:flex;flex-direction:column;gap:14px;padding-top:60px;width:min(94vw,520px);max-height:94vh;overflow:auto}.cpinfo{background:#fbf6ea;border-radius:16px;padding:12px 14px;color:#2b2a26;font-family:Nunito,sans-serif}.cpinfo>small{font-weight:800;font-size:13px;color:#8a7f6a;text-transform:uppercase;letter-spacing:.05em}.cpinfo>b{display:block;font:400 20px "Lilita One",sans-serif;color:#1f3a5a;margin-top:2px}
 .cpalb{align-items:flex-start;overflow:auto}.cpalw{width:min(96vw,980px);padding:10px 0 40px}.cpalw h2{color:#fff;text-align:center;margin:8px 0 18px}.cpalw h2 small{color:var(--yel);font-size:.6em}.cpnone{color:#cfe0f0;text-align:center}
@@ -4386,7 +4387,7 @@ async function cpCanvas(k){const W=1500,P=44,IW=W-2*P,IH=Math.round(IW*9/16),H=P
 async function cpSave(k,share){try{const b=CPFULL[k]?await (await fetch(CPFULL[k])).blob().then(async w=>{const i=await createImageBitmap(w),c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);return new Promise(r=>c.toBlob(r,'image/jpeg',.94))}):await new Promise(async r=>(await cpCanvas(k)).toBlob(r,'image/jpeg',.92)),fn='Carte postale - '+VILLES[k][0]+'.jpg',f=new File([b],fn,{type:'image/jpeg'});
   if(share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Bons baisers de '+VILLES[k][0]});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Carte postale enregistrée 📮')}catch(e){}}
-function cpMenu(k,el){document.querySelectorAll('.cpmenu').forEach(m=>m.remove());const m=document.createElement('div');m.className='cpmenu';m.innerHTML=`<button data-a="s">💾 Enregistrer</button><button data-a="p">📤 Partager</button><button data-a="v">✉️ Voir le dos</button>`;el.appendChild(m);setTimeout(()=>{if(m.isConnected){m.style.transition='opacity .3s';m.style.opacity=0;setTimeout(()=>m.remove(),300)}},3000);
+function cpMenu(k,el){document.querySelectorAll('.cpmenu').forEach(m=>m.remove());const m=document.createElement('div');m.className='cpmenu';m.innerHTML=`<div class="cpmt"><button data-a="v">✉️ Voir le dos</button></div><div class="cpmb"><button data-a="s">💾 Enregistrer</button><button data-a="p">📤 Partager</button></div>`;el.appendChild(m);setTimeout(()=>{if(m.isConnected){m.style.transition='opacity .3s';m.style.opacity=0;setTimeout(()=>m.remove(),300)}},3000);
   m.onclick=e=>{e.stopPropagation();const a=e.target.closest('[data-a]');if(!a)return;m.remove();if(a.dataset.a==='v'){cpVerso(k);return}cpSave(k,a.dataset.a==='p')}}
 /* à côté : l'étape, le jour, le défi et les scores */
 function cpInfo(k){const d=caDmOn()||k>caToday()||!caStarted()?null:caDayOf(k),g=caGameAt(k),G=GAMES[g],P3=['Léa','Yaël','Anaïs'];
@@ -4403,7 +4404,7 @@ function caAlbum(){const n=SPEC?VILLES.length-1:caToday(),n0=SPEC||caStarted()?n
 
 /* =================== LE DOS DES CARTES POSTALES : un petit mot écrit à la main, comme en 1950 =================== */
 const CPDOS=[
-"Mes chers,\nLe grand voyage commence ici, à Crac'h, devant la maison aux volets bleus. Cinquante-six étapes à travers tout le Morbihan nous attendent, une par jour. Rendez-vous ici même le 19 février… Que le meilleur gagne !",
+"Mes bien chers,\nLe grand voyage commence ici, à Crac'h, devant la maison aux volets bleus. Cinquante-six étapes à travers tout le Morbihan nous attendent, une par jour. Rendez-vous ici même le 19 février… Que le meilleur gagne !",
 "Me voici à l'entrée du golfe du Morbihan. On dit qu'il y a ici presque autant d'îles que de jours dans l'année ! Le village garde le Grand Menhir brisé, le plus grand menhir connu : il mesurait plus de vingt mètres.",
 "Quel monde au port ! La Trinité, c'est le paradis des voiliers : les plus grands navigateurs partent d'ici pour leurs courses au large. Depuis le pont de Kérisper, la vue sur la rivière est magnifique.",
 "Des milliers de menhirs alignés dans la lande, dressés il y a plus de six mille ans ! Personne ne sait vraiment pourquoi. La légende raconte que ce sont des soldats romains changés en pierre par saint Cornély…",
@@ -4471,8 +4472,8 @@ async function cpBackCanvas(k){const W=1572,H=1001,c=document.createElement('can
   x.fillStyle='#5a4a35';x.textAlign='center';x.font='46px "Special Elite"';x.fillText('C A R T E   P O S T A L E',W/2,92);
   x.font='22px "Special Elite"';x.fillText('Correspondance',W*.29,132);x.fillText('Adresse',W*.8,132);
   const DX=Math.round(W*.585);x.strokeStyle='#6b5536';x.lineWidth=2.5;x.beginPath();x.moveTo(DX,150);x.lineTo(DX,H-80);x.stroke();
-  x.textAlign='left';x.fillStyle='#22336b';const TXT=CPDOS[k]||('Bons baisers de '+nm+' !');let fs=46,L2,lh;for(;fs>26;fs-=2){x.font=`${fs}px ${CPHAND}`;L2=cpWrap(x,TXT,DX-130);lh=Math.round(fs*1.8);if(L2.length*lh<=600)break}
-  let y=200;x.save();x.rotate(-.012);for(const l of L2){x.fillText(l,70,y);y+=lh}x.font=`36px ${CPHAND}`;x.fillText('Grosses bises !',DX-470,Math.min(y+30,H-110));x.restore();
+  x.textAlign='left';x.fillStyle='#22336b';const SAL=['Mes bien chers,','Bien chers tous,','Mes chers petits,','Chers tous trois,','Mes chers enfants,'],FIN=['Je vous embrasse bien affectueusement.','Mille affectueuses pensées.','Je vous embrasse de tout cœur.','Bien des choses à vous trois.','Affectueusement vôtre.'];const TXT=(k===0?'':SAL[k%SAL.length]+'\n')+(CPDOS[k]||('Bons baisers de '+nm+' !'))+'\n'+FIN[k%FIN.length];let fs=46,L2,lh;for(;fs>26;fs-=2){x.font=`${fs}px ${CPHAND}`;L2=cpWrap(x,TXT,DX-130);lh=Math.round(fs*1.8);if(L2.length*lh<=640)break}
+  let y=240;x.save();x.rotate(-.012);for(const l of L2){x.fillText(l,70,y);y+=lh}x.font=`34px ${CPHAND}`;x.textAlign='right';x.fillText('Votre vieux voyageur',DX-60,Math.min(y+24,H-100));x.textAlign='left';x.restore();x.font=`28px ${CPHAND}`;x.fillStyle='#22336b';x.textAlign='right';x.fillText(nm+', le '+dl.slice(1).join(' '),DX-50,170);x.textAlign='left';
   const st=await cpLoad('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(CPSTAMP.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')));
   x.save();x.translate(W-150,250);x.rotate(.05);x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=8;x.shadowOffsetY=3;x.fillStyle='#fdf8ec';x.fillRect(-82,-100,164,200);x.shadowColor='#0000';x.filter='sepia(.35)';x.drawImage(st,-72,-90,144,180);x.filter='none';
   x.fillStyle='#ede1c6';for(let t=-82;t<=82;t+=10){for(const yy of[-100,100]){x.beginPath();x.arc(t,yy,4,0,6.3);x.fill()}}for(let t=-100;t<=100;t+=10){for(const xx of[-82,82]){x.beginPath();x.arc(xx,t,4,0,6.3);x.fill()}}x.restore();
@@ -4481,18 +4482,19 @@ async function cpBackCanvas(k){const W=1572,H=1001,c=document.createElement('can
   const tc=nm.toUpperCase();x.font='bold 19px "Special Elite"';const ang=Math.min(.11,3.1/tc.length);for(let i=0;i<tc.length;i++){x.save();x.rotate((i-(tc.length-1)/2)*ang);x.translate(0,-80);x.fillText(tc[i],0,0);x.restore()}
   x.lineWidth=3;for(let i=0;i<5;i++){x.beginPath();x.moveTo(104,-48+i*24);for(let t=0;t<=170;t+=10)x.lineTo(104+t,-48+i*24+Math.sin(t/14)*6);x.stroke()}x.restore();
   x.strokeStyle='#8a7350';x.lineWidth=2;for(let i=0;i<4;i++){const ly=520+i*92;x.beginPath();x.moveTo(DX+60,ly);x.lineTo(W-80,ly);x.stroke()}
-  x.fillStyle='#22336b';x.font=`38px ${CPHAND}`;x.fillText('Léa, Yaël et Anaïs',DX+80,505);x.font=`32px ${CPHAND}`;x.fillText('Sur la route du',DX+80,597);x.fillText('Tour du Morbihan',DX+80,689);x.font='34px "Special Elite"';x.fillStyle='#3a3020';x.fillText('56 — MORBIHAN',DX+80,781);
+  x.fillStyle='#22336b';x.font=`32px ${CPHAND}`;x.fillText('Mademoiselle Léa,',DX+80,505);x.fillText('Monsieur Yaël et',DX+80,597);x.fillText('Mademoiselle Anaïs',DX+80,689);x.font='34px "Special Elite"';x.fillStyle='#3a3020';x.fillText('56 — MORBIHAN',DX+80,781);x.font=`26px ${CPHAND}`;x.fillStyle='#22336b';x.fillText('Tour du Morbihan',DX+80,860);
   const n=document.createElement('canvas');n.width=300;n.height=300;const nx=n.getContext('2d'),id=nx.createImageData(300,300);for(let i=0;i<id.data.length;i+=4){const q=128+(Math.random()-.5)*90;id.data[i]=id.data[i+1]=id.data[i+2]=q;id.data[i+3]=30}nx.putImageData(id,0,0);x.fillStyle=x.createPattern(n,'repeat');x.fillRect(0,0,W,H);
   return c}
 async function cpFrontCanvas(k){if(CPFULL[k]){const i=await cpLoad(CPFULL[k]),c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);return c}return cpCanvas(k)}
 async function cpBothBlob(k){const f=await cpFrontCanvas(k),b=await cpBackCanvas(k),W=1572,fh=Math.round(f.height*W/f.width),G=40,c=document.createElement('canvas');c.width=W+2*G;c.height=fh+b.height+3*G;const x=c.getContext('2d');
   x.fillStyle='#2b2419';x.fillRect(0,0,c.width,c.height);x.drawImage(f,G,G,W,fh);x.drawImage(b,G,2*G+fh,W,b.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.92))}
 async function cpVerso(k){const o=document.createElement('div');o.className='cpov';
-  o.innerHTML=`<div class="cpone"><div class="cpflip"><div class="cpfin">${cpFront(k).replace('class="cpcard','class="cpcard cpface')}<div class="cpface cpback"><div class="cpwait">✉️</div></div></div></div><div class="cpbtns"><button class="capc" data-a="f">🔄 Retourner</button><button class="capc" data-a="s">💾 Enregistrer</button><button class="capc" data-a="p">📤 Partager</button></div></div><button class="cpx" aria-label="Fermer">×</button>`;
+  o.innerHTML=`<div class="cpone"><div class="cpflip"><div class="cpfin">${cpFront(k).replace('class="cpcard','class="cpcard cpface')}<div class="cpface cpback"><div class="cpwait">✉️</div></div></div></div><div class="cpbtns"><button class="capc" data-a="l">⤢ En grand</button><button class="capc" data-a="f">🔄 Retourner</button><button class="capc" data-a="s">💾 Enregistrer</button><button class="capc" data-a="p">📤 Partager</button></div></div><button class="cpx" aria-label="Fermer">×</button>`;
   document.body.appendChild(o);const fl=o.querySelector('.cpflip');
   cpBackCanvas(k).then(c=>{const b=o.querySelector('.cpback');b.innerHTML='';const im=new Image();im.src=c.toDataURL('image/jpeg',.9);b.appendChild(im)});
   setTimeout(()=>fl.classList.add('on'),450);
   o.onclick=async e=>{const a=e.target.closest('[data-a]');if(e.target.closest('.cpflip')||a&&a.dataset.a==='f'){fl.classList.toggle('on');return}
+    if(a&&a.dataset.a==='l'){const im=o.querySelector('.cpback img');if(!im)return;const z=document.createElement('div');z.className='cpland';z.innerHTML=`<img src="${im.src}" alt="">`;document.body.appendChild(z);z.onclick=()=>z.remove();return}
     if(a){try{const bl=await cpBothBlob(k),fn='Carte postale - '+VILLES[k][0]+' (recto verso).jpg',f=new File([bl],fn,{type:'image/jpeg'});
       if(a.dataset.a==='p'&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Bons baisers de '+VILLES[k][0]});return}
       const l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download=fn;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},1500);toast('Carte postale enregistrée 📮')}catch(err){}return}
