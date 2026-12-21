@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.47</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.48</span></div>
   </div>
 </div>
 
@@ -4255,7 +4255,7 @@ function renderCarte(first){cancelAnimationFrame(caRaf);
   $('caWho').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{caP=b.dataset.cp;caSel=null;caDemoN=null;renderCarte(true)});
   $('caCount').textContent=`${n}/${last}`;
   const km=Math.round(caLen(caPts(0,n))*KMPX),tot=Math.round(caLen(caPts(0,last))*KMPX);
-  $('caStats').innerHTML=`<div><b>${n}<small>/${last}</small></b><span>étapes</span></div><div><b>${km}<small> km</small></b><span>parcourus</span></div><div><b class="nx">${n>=last?'🏁':esc(VILLES[n+1][0])}</b><span>${n>=last?'Tour bouclé !':'prochaine étape · '+Math.max(1,Math.round(caLen(caPts(n,n+1))*KMPX))+' km'}</span></div>`;
+  $('caStats').innerHTML=`<div><b>${n}<small>/${last}</small></b><span>étapes</span></div><div><b>${km}<small> km</small></b><span>parcourus</span></div><div><b class="nx">${n>=last?'🏁':esc(VILLES[n+1][0])}</b><span>${n>=last?'Tour bouclé !':'à '+Math.max(1,Math.round(caLen(caPts(n,n+1))*KMPX))+' km'}</span></div>`;
   const DUR=Math.min(3.2,1.2+(n-old)*.4),S=pts=>pts.map(q=>q[0]+','+q[1]).join(' ');
   $('caSvg').innerHTML=`<polyline points="${S(caPts(0,last))}" fill="none" stroke="#16304a" stroke-opacity=".6" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round" stroke-linejoin="round"/>
     <polyline points="${S(caPts(0,n))}" fill="none" stroke="#0009" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>
