@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.39</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.40</span></div>
   </div>
 </div>
 
@@ -457,11 +457,14 @@ body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tmem,#tring,
 .archCard h2{font-size:clamp(34px,9vw,46px);margin:0}.archCard p{color:var(--mut);font-size:17px;margin:0 0 10px}.archCard .btn,.archCard .ghost{min-width:240px}
 .cass{font-size:96px;animation:tpop .9s cubic-bezier(.2,1.6,.4,1) both}
 #archBtn{font-size:20px}
+.camw{position:relative}.camap{touch-action:none}.cazm{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:5}
+.cazm button{width:48px;height:48px;min-height:0;min-width:0;padding:0;border-radius:14px;background:#16304aee;color:#fff;font:30px/1 "Lilita One",sans-serif;box-shadow:0 3px 0 #0008}
+.cadm{display:flex;gap:10px;margin-top:12px;align-items:stretch}
 .camap{position:relative;overflow:auto;border-radius:22px;height:min(58vh,640px);background:#7fb9e0;box-shadow:0 6px 0 #0c1f30;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .cain{position:relative;width:max(220%,1100px)}.cain img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
 #caSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#caPins{position:absolute;inset:0}
 .capin{position:absolute;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;padding:0;min-height:0;min-width:0;font-family:"Lilita One",sans-serif;font-weight:400}
-.capin.off{width:24px;height:24px;background:#fffd;color:#4a5a6a;font-size:12px;border:2px solid #4a5a6a;box-shadow:0 2px 0 #0004}
+.capin.off{width:16px;height:16px;background:#fff;border:3px solid #4a5a6a;box-shadow:0 2px 0 #0004}.capin.off::before{content:'';position:absolute;inset:-12px}
 .capin.on{width:40px;height:40px;background:#16304a;font-size:22px;border:3px solid #ffd23f;box-shadow:0 3px 0 #0006,0 0 0 3px #16304a55}
 .capin.home{width:46px;height:46px;background:#fff;font-size:26px;border:3px solid #ff7a59;box-shadow:0 3px 0 #0006;z-index:2}
 .capin.sel{outline:4px solid #fff;outline-offset:2px;z-index:3}
@@ -583,8 +586,8 @@ details.abox summary{list-style:none;cursor:pointer;display:flex;align-items:cen
 <div id="carte" class="screen hide"><div class="wrap">
   <div class="ahead"><button class="ghost" id="caBack" aria-label="Retour" style="min-width:52px;padding:0">‹</button><h2 style="flex:1;text-align:center;font-size:clamp(22px,6vw,30px);margin:0">Le Tour du Morbihan</h2><span class="tcount" id="caCount"></span></div>
   <div class="pvrow" id="caWho" style="margin-bottom:10px"></div>
-  <div class="camap" id="caMap"><div class="cain"><img src="decor/morbihan.webp" alt="" draggable="false"><svg id="caSvg" viewBox="0 0 1680 1420" preserveAspectRatio="none"></svg><div id="caPins"></div></div></div>
-  <div class="cainfo" id="caInfo"></div></div>
+  <div class="camw"><div class="camap" id="caMap"><div class="cain" id="caIn"><img src="decor/morbihan.webp" alt="" draggable="false"><svg id="caSvg" viewBox="0 0 1680 1420" preserveAspectRatio="none"></svg><div id="caPins"></div></div></div><div class="cazm"><button id="caZp" aria-label="Zoomer">+</button><button id="caZm" aria-label="Dézoomer">−</button></div></div>
+  <div class="cainfo" id="caInfo"></div><div id="caDemo"></div></div>
 </div>
 <div id="tsheet" class="hide"><div class="tsheet" id="tsBody"></div></div>
 <div id="profile" class="screen hide"><div class="wrap ov"><div id="pfBody"></div><button class="btn" id="pfOk">Fermer</button></div></div>
@@ -4212,11 +4215,13 @@ const CW=1680,CH=1420;let caP=null,caSel=null;
 const caOrder=p=>{const seen=[],rs=rows.filter(r=>r.player===p&&!isForfeit(r)).slice().sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0);for(const r of rs){const g=r.game||'golf';if(!seen.includes(g))seen.push(g)}return seen.slice(0,VILLES.length-1)};
 const caSeen=p=>(LS.get('caSeen',{})[p])||0;
 function caNew(){if(!tab)return false;const ps=SPEC?[]:tab;return ps.some(p=>caOrder(p).length>caSeen(p))}
-function openCarte(){if(!tab)return;const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab;if(!ps.includes(caP))caP=ps[0];caSel=null;go('carte');renderCarte(true)}
+function openCarte(){if(!tab)return;const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab;if(!ps.includes(caP))caP=ps[0];caSel=null;caDemoN=null;go('carte');$('caIn').style.width=(caZ*100)+'%';renderCarte(true)}
+let caDemoN=null;
+function caDemoOrd(){const o=[];for(let k=0;o.length<VILLES.length-1&&k<400;k++){const g=gameOf(dayKey(new Date(Date.parse(CUT+'T12:00:00')+k*864e5)));if(!o.includes(g))o.push(g)}return o}
 function renderCarte(first){
-  const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab,ord=caOrder(caP),n=ord.length,old=Math.min(caSeen(caP),n),fresh=!SPEC&&n>old;
+  const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab,demo=caDemoN!=null,ord=demo?caDemoOrd().slice(0,caDemoN):caOrder(caP),n=ord.length,old=demo?Math.max(0,n-1):Math.min(caSeen(caP),n),fresh=demo?n>0:!SPEC&&n>old;
   $('caWho').innerHTML=ps.length>1?ps.map(p=>`<button class="pvav ${p===caP?'on':''}" data-cp="${esc(p)}">${av(p,44)}<span>${esc(p)}</span></button>`).join(''):'';
-  $('caWho').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{caP=b.dataset.cp;caSel=null;renderCarte(true)});
+  $('caWho').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{caP=b.dataset.cp;caSel=null;caDemoN=null;renderCarte(true)});
   $('caCount').textContent=`${n}/${VILLES.length-1}`;
   const DUR=Math.min(3,1+(n-old)*.4),P=k=>VILLES[k][1]+','+VILLES[k][2],all=VILLES.map((_,k)=>P(k)).join(' '),done=VILLES.slice(0,n+1).map((_,k)=>P(k)).join(' '),prev=VILLES.slice(0,old+1).map((_,k)=>P(k)).join(' ');
   $('caSvg').innerHTML=`<polyline points="${all}" fill="none" stroke="#1d3e58" stroke-opacity=".55" stroke-width="5" stroke-dasharray="4 14" stroke-linecap="round" stroke-linejoin="round"/>
@@ -4226,14 +4231,30 @@ function renderCarte(first){
   const pin=(k)=>{const [nm,x,y]=VILLES[k],L=`left:${x/CW*100}%;top:${y/CH*100}%`;
     if(k===0||k===VILLES.length-1&&n<k)return k===0?`<button class="capin home" data-k="0" style="${L}">🏠</button>`:'';
     const lit=k<=n,g=ord[k-1],isNew=fresh&&k>old&&k<=n;
-    return lit?`<button class="capin on${isNew?' nw':''}${k===n?' cur':''}" data-k="${k}" style="${L}${isNew?`;animation-delay:${(.5+DUR*(k-old)/(n-old)).toFixed(2)}s`:''}">${k===VILLES.length-1?'🏁':GICON[g]||'🎲'}</button>`:`<button class="capin off" data-k="${k}" style="${L}">${k}</button>`};
-  $('caPins').innerHTML=VILLES.map((_,k)=>pin(k)).join('')+(n?`<div class="cainme" style="left:${VILLES[n][1]/CW*100}%;top:${VILLES[n][2]/CH*100}%">${av(caP,40)}</div>`:'');
+    return lit?`<button class="capin on${isNew?' nw':''}${k===n?' cur':''}" data-k="${k}" style="${L}${isNew?`;animation-delay:${(.5+DUR*(k-old)/(n-old)).toFixed(2)}s`:''}">${k===VILLES.length-1?'🏁':GICON[g]||'🎲'}</button>`:`<button class="capin off" data-k="${k}" style="${L}" aria-label="Étape ${k}"></button>`};
+  $('caPins').innerHTML=VILLES.map((_,k)=>pin(k)).join('')+`<div class="cainme" style="left:${VILLES[n][1]/CW*100}%;top:${VILLES[n][2]/CH*100}%">${av(caP,40)}</div>`;
   $('caPins').querySelectorAll('[data-k]').forEach(b=>b.onclick=e=>{e.stopPropagation();caSel=+b.dataset.k;caInfo(ord,n)});
   if(fresh){const a=$('caAnim'),L=a.getTotalLength();a.style.strokeDasharray=L;a.style.strokeDashoffset=L;a.getBoundingClientRect();a.style.transition=`stroke-dashoffset ${DUR}s linear .5s`;a.style.strokeDashoffset=0;
     const me=$('caPins').querySelector('.cainme');if(me){me.style.opacity=0;setTimeout(()=>{me.style.transition='opacity .4s';me.style.opacity=1},500+DUR*1000)}
-    const s=LS.get('caSeen',{});s[caP]=n;LS.set('caSeen',s);caSel=n;setTimeout(()=>{if(n===VILLES.length-1)confetti(220);beep(880,.08,'triangle');setTimeout(()=>beep(1175,.12,'triangle'),110)},600+DUR*1000)}
+    if(!demo){const s=LS.get('caSeen',{});s[caP]=n;LS.set('caSeen',s)}caSel=n;setTimeout(()=>{if(n===VILLES.length-1)confetti(220);beep(880,.08,'triangle');setTimeout(()=>beep(1175,.12,'triangle'),110)},600+DUR*1000)}
   caInfo(ord,n,fresh);renderTrainBtn();
+  const dm=$('caDemo');dm.innerHTML=SPEC?`<div class="cadm">${demo?`<button class="ghost" id="caDmStop">Fin de la démo</button>`:''}<button class="btn" id="caDmGo" style="min-height:54px;margin:0;flex:1">${demo?(n>=VILLES.length-1?'↺ Recommencer':'▶ Étape suivante'):'▶ Voir la démo du voyage'}</button></div>`:'';
+  if(SPEC){$('caDmGo').onclick=()=>{caDemoN=caDemoN==null||caDemoN>=VILLES.length-1?1:caDemoN+1;caSel=null;renderCarte(true)};const st=$('caDmStop');if(st)st.onclick=()=>{caDemoN=null;caSel=null;renderCarte(true)}}
   if(first){const k=Math.max(0,caSel??n),m=$('caMap');requestAnimationFrame(()=>{const W=m.scrollWidth,H=m.scrollHeight;m.scrollLeft=VILLES[k][1]/CW*W-m.clientWidth/2;m.scrollTop=VILLES[k][2]/CH*H-m.clientHeight/2})}}
+
+let caZ=2.2;
+function caZoom(z,cx,cy){const m=$('caMap'),c=$('caIn');z=Math.max(1,Math.min(5,z));if(cx==null){cx=m.clientWidth/2;cy=m.clientHeight/2}
+  const fx=(m.scrollLeft+cx)/m.scrollWidth,fy=(m.scrollTop+cy)/m.scrollHeight;caZ=z;c.style.width=(z*100)+'%';m.scrollLeft=fx*m.scrollWidth-cx;m.scrollTop=fy*m.scrollHeight-cy}
+(()=>{const m=$('caMap'),pts=new Map();let z0=0,d0=0,moved=0,sx=0,sy=0;
+  $('caZp').onclick=()=>caZoom(caZ*1.4);$('caZm').onclick=()=>caZoom(caZ/1.4);
+  m.addEventListener('wheel',e=>{e.preventDefault();const r=m.getBoundingClientRect();caZoom(caZ*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+  m.addEventListener('pointerdown',e=>{pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;sx=e.clientX;sy=e.clientY;if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=caZ}});
+  m.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+    if(Math.hypot(e.clientX-sx,e.clientY-sy)>8)moved=1;
+    if(pts.size===1){m.scrollLeft-=dx;m.scrollTop-=dy}
+    else if(pts.size===2&&d0){const[a,b]=[...pts.values()],r=m.getBoundingClientRect();caZoom(z0*Math.hypot(a.x-b.x,a.y-b.y)/d0,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top)}});
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)d0=0};m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);
+  m.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault()}},true)})();
 function caInfo(ord,n,fresh){const el=$('caInfo'),k=caSel??n,[nm]=VILLES[k],last=VILLES.length-1;
   $('caPins').querySelectorAll('.capin').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));
   if(k===0){el.innerHTML=`<small>Départ</small><b>Crac'h 🏠</b><span>${n?`${n} étape${n>1?'s':''} parcourue${n>1?'s':''}. Chaque nouveau jeu découvert t'emmène à la ville suivante.`:'Le voyage commence avec le premier défi du jour !'}</span>`;return}
