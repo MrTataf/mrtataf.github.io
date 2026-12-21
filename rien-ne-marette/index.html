@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.42</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.43</span></div>
   </div>
 </div>
 
@@ -4268,7 +4268,7 @@ function renderCarte(first){cancelAnimationFrame(caRaf);
   if(first){const k=Math.max(0,fresh?old:(caSel??n)),m=$('caMap');requestAnimationFrame(()=>{const W=m.scrollWidth,H=m.scrollHeight;m.scrollLeft=VILLES[k][1]/CW*W-m.clientWidth/2;m.scrollTop=VILLES[k][2]/CH*H-m.clientHeight/2})}}
 
 let caZ=2.2,caDrag=0;
-function caZoom(z,cx,cy){const m=$('caMap'),c=$('caIn');z=Math.max(Math.max(1,m.clientHeight*CW/(m.clientWidth*CH||1)),Math.min(5,z));if(cx==null){cx=m.clientWidth/2;cy=m.clientHeight/2}
+function caZoom(z,cx,cy){const m=$('caMap'),c=$('caIn');z=Math.max(Math.max(1,m.clientHeight*CW/(m.clientWidth*CH||1)),Math.min(12,z));if(cx==null){cx=m.clientWidth/2;cy=m.clientHeight/2}
   const fx=(m.scrollLeft+cx)/m.scrollWidth,fy=(m.scrollTop+cy)/m.scrollHeight;caZ=z;c.style.width=(z*100)+'%';c.style.setProperty('--pz',Math.max(.5,Math.min(1.15,z/2.2)));m.scrollLeft=fx*m.scrollWidth-cx;m.scrollTop=fy*m.scrollHeight-cy}
 (()=>{const m=$('caMap'),pts=new Map();let z0=0,d0=0,moved=0,sx=0,sy=0;
   $('caZp').onclick=()=>caZoom(caZ*1.4);$('caZm').onclick=()=>caZoom(caZ/1.4);$('caZf').onclick=()=>{caZoom(1);m.scrollLeft=(m.scrollWidth-m.clientWidth)/2;m.scrollTop=(m.scrollHeight-m.clientHeight)/2};
