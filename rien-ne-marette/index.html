@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.57</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.58</span></div>
   </div>
 </div>
 
@@ -460,7 +460,9 @@ body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tmem,#tring,
 .camw{position:relative}.camap{touch-action:none}.cazm{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:5}
 .cazm button{width:48px;height:48px;min-height:0;min-width:0;padding:0;border-radius:14px;background:#16304aee;color:#fff;font:30px/1 "Lilita One",sans-serif;box-shadow:0 3px 0 #0008}
 .camini{position:relative;display:block;width:100%;height:clamp(230px,42vw,340px);margin-top:14px;padding:0;border-radius:22px;overflow:hidden;background:#7fb9e0;box-shadow:0 6px 0 #0c1f30;text-align:left;transition:transform .14s cubic-bezier(.3,1.6,.5,1)}
-.camb{position:absolute;top:12px;right:12px;font-size:15px;font-weight:800;box-shadow:0 3px 0 #0006}.camini:active{transform:scale(.98)}.camin{position:absolute;left:0;top:0;pointer-events:none}.camin img{display:block;width:100%;height:100%}.camin svg{position:absolute;inset:0;width:100%;height:100%}
+.camb{position:absolute;top:12px;right:12px;font-size:15px;font-weight:800;box-shadow:0 3px 0 #0006}.camini:active{transform:scale(.98)}.camin{position:absolute;left:0;top:0;pointer-events:none}.camini{cursor:pointer}
+.cmchips{position:absolute;left:10px;top:10px;display:flex;gap:6px;z-index:3}.cmch{border-radius:50%;padding:0;opacity:.55;transition:opacity .2s,transform .2s;cursor:pointer}.cmch>*{border:2px solid #fff;border-radius:50%;box-shadow:0 2px 5px #0008}.cmch.on{opacity:1;transform:scale(1.15)}.cmch.on>*{border-color:#ffd23f}
+.cmav{pointer-events:auto;cursor:pointer}.cmav.me{z-index:2}.cmav.me>*{border-color:#ffd23f}.camin img{display:block;width:100%;height:100%}.camin svg{position:absolute;inset:0;width:100%;height:100%}
 .cmp{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:#16304a;border:1.5px solid #ffd23f;font-size:7px;display:flex;align-items:center;justify-content:center;font-style:normal}.cmp.home{width:18px;height:18px;background:#fff;border-color:#ff7a59;font-size:10px}
 .cmav{position:absolute;transform:translate(-50%,-115%);filter:drop-shadow(0 3px 4px #0008)}.cmav>*{border:2.5px solid #fff;border-radius:50%}
 .camcap{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:26px 16px 12px;background:linear-gradient(#0c1f3000,#0c1f30e0 60%);color:#fff}
@@ -4208,18 +4210,27 @@ const trainBest=(p,g,m)=>(trainRec[p]||{})[trainKey(g,m)];
 const unlockedFor=p=>VISIT||isAdminDevice()?ORDER.slice():ORDER.filter(g=>rows.some(r=>r.player===p&&(r.game||'golf')===g&&!isForfeit(r)));
 function renderTrainBtn(){const el=$('trainEntry');if(!tab){el.innerHTML='';return}const n=Math.max(...tab.map(p=>unlockedFor(p).length));
   const nw=typeof caNew==='function'&&caNew(),cn=SPEC?0:Math.max(0,...tab.map(p=>caOrder(p).length));
-  el.innerHTML=`<button class="camini" id="carteBtn" aria-label="Le Tour du Morbihan">${caMiniHTML()}<span class="camcap"><span><b>🗺️ Le Tour du Morbihan</b><small>${SPEC?(caDmOn()?'Démo du voyage':'Suivre leur voyage'):cn+'/'+(VILLES.length-1)+' étapes · '+Math.round(caLen(caPts(0,cn))*KMPX)+' km parcourus'}</small></span><span class="chev">›</span></span>${nw?'<i class="canw camb">Nouvelle étape !</i>':''}</button>`+(n?`<button class="trainBtn" id="trainBtn"><span class="ti">🎮</span><span><b>Entraînement</b><small>${n}/${ORDER.length} jeux débloqués</small></span><span class="chev">›</span></button>`:'');
-  if(n)$('trainBtn').onclick=()=>openTrain();$('carteBtn').onclick=()=>openCarte();caMiniPlace()}
-/* aperçu de la carte sur l'accueil : centré sur le joueur le plus avancé de la tablette */
+  el.innerHTML=`<div class="camini" id="carteBtn" role="button" aria-label="Le Tour du Morbihan"></div>`+(n?`<button class="trainBtn" id="trainBtn"><span class="ti">🎮</span><span><b>Entraînement</b><small>${n}/${ORDER.length} jeux débloqués</small></span><span class="chev">›</span></button>`:'');
+  if(n)$('trainBtn').onclick=()=>openTrain();
+  const c=$('carteBtn');c.onclick=e=>{const t=e.target.closest('[data-mp]');if(t){e.stopPropagation();caMiniFocus(t.dataset.mp);return}caP=caMiniWho();openCarte()};
+  caMiniFill(nw);caMiniPlace()}
+/* aperçu de la carte sur l'accueil : toucher une photo recentre la carte sur ce joueur */
 const caOrdX=p=>caDmOn()?caDemoOrd().slice(0,caDmGet(p)):caOrder(p);
-function caMiniHTML(){const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab,last=VILLES.length-1,pos=ps.map(p=>[p,Math.min(last,caOrdX(p).length)]),lead=Math.max(0,...pos.map(q=>q[1])),ord=caOrdX((pos.find(q=>q[1]===lead)||[ps[0]])[0]),S=pts=>pts.map(q=>q[0]+','+q[1]).join(' ');
-  let h=`<div class="camin" id="caMini" data-k="${lead}"><img src="decor/morbihan.webp" alt="" draggable="false"><svg viewBox="0 0 1680 1420" preserveAspectRatio="none"><polyline points="${S(caPts(0,last))}" fill="none" stroke="#16304a" stroke-opacity=".6" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/><polyline points="${S(caPts(0,lead))}" fill="none" stroke="#0009" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${S(caPts(0,lead))}" fill="none" stroke="#ffd23f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+let caMiniP=null;
+function caMiniWho(){const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab;if(caMiniP&&['Léa','Yaël','Anaïs'].includes(caMiniP))return caMiniP;let b=ps[0],bn=-1;for(const p of ps){const n=caOrdX(p).length;if(n>bn){bn=n;b=p}}return b}
+function caMiniFill(nw){const c=$('carteBtn');if(!c)return;const p=caMiniWho(),last=VILLES.length-1,n=Math.min(last,caOrdX(p).length),km=Math.round(caLen(caPts(0,n))*KMPX);
+  c.innerHTML=caMiniHTML(p)+`<span class="cmchips">${['Léa','Yaël','Anaïs'].map(q=>`<span class="cmch${q===p?' on':''}" data-mp="${esc(q)}">${av(q,30)}</span>`).join('')}</span><span class="camcap"><span><b>🗺️ Le Tour du Morbihan</b><small>${caDmOn()?'Démo · ':''}${esc(p)} · ${n}/${last} étapes · ${km} km parcourus</small></span><span class="chev">›</span></span>${nw?'<i class="canw camb">Nouvelle étape !</i>':''}`}
+function caMiniFocus(p){const m0=$('caMini');const from=m0?m0.style.transform:'';caMiniP=p;caMiniFill(typeof caNew==='function'&&caNew());const m=$('caMini');m.style.transform=from;
+  requestAnimationFrame(()=>{m.style.transition='transform .7s cubic-bezier(.4,0,.2,1)';caMiniPlace()});beep(660,.04,'triangle')}
+function caMiniHTML(p){const last=VILLES.length-1,me=Math.min(last,caOrdX(p).length),ord=caOrdX(p),S=pts=>pts.map(q=>q[0]+','+q[1]).join(' ');
+  let h=`<div class="camin" id="caMini" data-k="${me}"><img src="decor/morbihan.webp" alt="" draggable="false"><svg viewBox="0 0 1680 1420" preserveAspectRatio="none"><polyline points="${S(caPts(0,last))}" fill="none" stroke="#16304a" stroke-opacity=".6" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/><polyline points="${S(caPts(0,me))}" fill="none" stroke="#0009" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${S(caPts(0,me))}" fill="none" stroke="#ffd23f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const L=k=>`left:${VILLES[k][1]/CW*100}%;top:${VILLES[k][2]/CH*100}%`;
-  h+=`<i class="cmp home" style="${L(0)}">🏠</i>`;for(let k=1;k<=lead;k++)h+=`<i class="cmp" style="${L(k)}">${k===last?'🏁':GICON[ord[k-1]]||'🎲'}</i>`;
-  const at={};['Léa','Yaël','Anaïs'].map(p=>[p,Math.min(last,caOrdX(p).length)]).forEach(([p,m])=>(at[m]=at[m]||[]).push(p));for(const m in at)at[m].forEach((p,i)=>{h+=`<span class="cmav" style="${L(m)};margin-left:${(i-(at[m].length-1)/2)*30}px">${av(p,36)}</span>`});
+  h+=`<i class="cmp home" style="${L(0)}">🏠</i>`;for(let k=1;k<=me;k++)h+=`<i class="cmp" style="${L(k)}">${k===last?'🏁':GICON[ord[k-1]]||'🎲'}</i>`;
+  const at={};['Léa','Yaël','Anaïs'].map(q=>[q,Math.min(last,caOrdX(q).length)]).forEach(([q,m])=>(at[m]=at[m]||[]).push(q));
+  for(const m in at)at[m].forEach((q,i)=>{h+=`<span class="cmav${q===p?' me':''}" data-mp="${esc(q)}" style="${L(m)};margin-left:${(i-(at[m].length-1)/2)*30}px">${av(q,q===p?40:30)}</span>`});
   return h+'</div>'}
 function caMiniPlace(){const m=$('caMini');if(!m)return;const box=m.parentElement,k=+m.dataset.k,W=box.clientWidth*2.1,H=W*CH/CW;m.style.width=W+'px';m.style.height=H+'px';
-  const x=Math.max(box.clientWidth-W,Math.min(0,box.clientWidth/2-VILLES[k][1]/CW*W)),y=Math.max(box.clientHeight-H,Math.min(0,box.clientHeight*.36-VILLES[k][2]/CH*H));m.style.transform=`translate(${x}px,${y}px)`}
+  const x=Math.max(box.clientWidth-W,Math.min(0,box.clientWidth/2-VILLES[k][1]/CW*W)),y=Math.max(box.clientHeight-H,Math.min(0,box.clientHeight*.4-VILLES[k][2]/CH*H));m.style.transform=`translate(${x}px,${y}px)`}
 addEventListener('resize',()=>caMiniPlace());
 function openTrain(){trainCtx=null;if(!tab)return;if(SPEC)trainP='François';else if(!tab.includes(trainP))trainP=tab[0];go('train');renderTrain();
   if(VOX>1&&!VISIT&&!rows.some(r=>r.day===dayKey()&&r.player===trainP)&&Date.now()-LS.get('vmatinT',0)>9e5){LS.set('vmatinT',Date.now());family(VMATIN,900)}}
