@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.50</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.51</span></div>
   </div>
 </div>
 
@@ -4243,7 +4243,12 @@ const caSeen=p=>(LS.get('caSeen',{})[p])||0;
 function caNew(){if(!tab)return false;const ps=SPEC?[]:tab;return ps.some(p=>caOrder(p).length>caSeen(p))}
 function caEndBtn(){const b=$('eCarte');if(!b)return;const p=!SPEC&&tab?tab.find(p=>caOrder(p).length>caSeen(p)):null;b.classList.toggle('hide',!p);if(!p)return;
   const n=caOrder(p).length;b.innerHTML=`🗺️ ${tab.length>1?esc(p)+' arrive à ':'En route pour '}${esc(VILLES[n][0])} !`;b.onclick=()=>{caP=p;openCarte()}}
-function openCarte(){if(!tab)return;const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab;if(SPEC&&caDemoN==null){caDemoN=LS.get('caDemo',null);caP=LS.get('caDemoP',caP)}if(!ps.includes(caP))caP=ps[0];caSel=null;go('carte');caZoom(caZ);renderCarte(true)}
+let caJbuf=null;
+async function caJingle(){if(!SND)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')await AC.resume().catch(()=>{});
+  if(!caJbuf){const r=await fetch('musique/crach-phrase.opus');caJbuf=await AC.decodeAudioData(await r.arrayBuffer())}
+  const src=AC.createBufferSource(),g=AC.createGain();g.gain.value=.9;src.buffer=caJbuf;src.connect(g);g.connect(AC.destination);
+  const mv=MUSIC.volume;if(!MUSIC.paused)MUSIC.volume=Math.min(mv,.08);src.onended=()=>{if(musOn)MUSIC.volume=MUS_VOL};src.start()}catch(e){}}
+function openCarte(){if(!tab)return;caJingle();const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab;if(SPEC&&caDemoN==null){caDemoN=LS.get('caDemo',null);caP=LS.get('caDemoP',caP)}if(!ps.includes(caP))caP=ps[0];caSel=null;go('carte');caZoom(caZ);renderCarte(true)}
 let caDemoN=null;const caDemoSet=v=>{caDemoN=v;LS.set('caDemo',v)};
 function caDemoOrd(){const o=[];for(let k=0;o.length<VILLES.length-1&&k<400;k++){const g=gameOf(dayKey(new Date(Date.parse(CUT+'T12:00:00')+k*864e5)));if(!o.includes(g))o.push(g)}return o}
 const KMPX=.0745;
