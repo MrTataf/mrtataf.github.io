@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>$ASTER</title>
+<meta name="theme-color" content="#17131f">
+<meta name="description" content="Prix, rachats, staking et projection du token $ASTER en direct">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#17131f; --ink2:#201b2b; --ink3:#2b2538; --line:#3a3349;
+  --txt:#f3eee6; --mut:#9d95ab; --dim:#6f6880;
+  --sand:#e9c58e; --ember:#ff6a3d; --ember2:#ffb347; --vio:#9a88ff;
+  --up:#4fd69c; --down:#ff5c6c;
+  --num:'Unbounded',system-ui,sans-serif; --body:'Manrope',system-ui,sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{background:var(--ink)}
+body{font-family:var(--body);color:var(--txt);background:
+  radial-gradient(120% 60% at 100% -10%,#2a1f3d 0,transparent 60%),var(--ink);
+  min-height:100vh;font-size:15px;line-height:1.45;padding-bottom:calc(84px + var(--safe-b))}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--sand);outline-offset:2px;border-radius:8px}
+.wrap{max-width:560px;margin:0 auto;padding:0 18px}
+
+/* top */
+header{display:flex;align-items:center;gap:10px;padding:16px 18px 6px;max-width:560px;margin:0 auto}
+.mark{width:30px;height:30px;border-radius:50%;background:conic-gradient(from 200deg,var(--ember),var(--sand),var(--vio),var(--ember));display:grid;place-items:center}
+.mark::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.brand{font-family:var(--num);font-weight:800;font-size:17px;letter-spacing:.01em}
+.live{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 rgba(79,214,156,.6);animation:pulse 2.4s infinite}
+.dot.off{background:var(--dim);animation:none}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(79,214,156,0)}100%{box-shadow:0 0 0 0 rgba(79,214,156,0)}}
+.lang{border:1px solid var(--line);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:700;color:var(--mut)}
+
+/* views */
+.view{display:none;padding-top:8px}
+.view.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0}to{opacity:1}}
+section{margin:26px 0}
+h2{font-family:var(--num);font-weight:600;font-size:15px;margin-bottom:12px;color:var(--txt)}
+.sub{color:var(--mut);font-size:13px}
+
+/* price hero */
+.price{font-size:46px;font-weight:600;line-height:1;margin-top:14px}
+.price small{font-size:20px;color:var(--mut);font-weight:400}
+.chg{display:flex;gap:16px;margin-top:12px;font-size:14px;font-weight:700}
+.chg span b{display:block;font-weight:500;color:var(--mut);font-size:11px}
+.up{color:var(--up)} .down{color:var(--down)}
+
+/* segmented */
+.seg{display:flex;gap:4px;background:var(--ink2);border-radius:12px;padding:4px;width:max-content;max-width:100%}
+.seg button{padding:6px 12px;border-radius:9px;font-size:13px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--ink3);color:var(--txt)}
+.chartbox{position:relative;margin-top:12px}
+canvas{display:block;width:100%;touch-action:pan-y}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink3);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font-size:12px;white-space:nowrap;opacity:0;transition:opacity .12s;transform:translateX(-50%)}
+.tip b{font-family:var(--num);font-weight:600}
+
+/* stat grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.grid>div{background:var(--ink2);padding:14px}
+.grid .k{font-size:12px;color:var(--mut)}
+.grid .v{font-family:var(--num);font-size:17px;font-weight:600;margin-top:3px;font-variant-numeric:tabular-nums}
+.grid .v small{font-family:var(--body);font-size:12px;color:var(--mut);font-weight:500}
+
+/* supply gauge (signature) */
+.gauge{margin-top:6px}
+.gbar{position:relative;height:58px;border-radius:6px;background:var(--ink3);overflow:hidden;margin-top:12px}
+.gfill{position:absolute;inset:0 auto 0 0;background:repeating-linear-gradient(90deg,var(--sand) 0 2px,#cfa86d 2px 4px);transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.gburn{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--ember2),var(--ember) 60%,#c2361b);box-shadow:-6px 0 18px rgba(255,106,61,.7)}
+.gtarget{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--txt)}
+.glab{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:8px}
+.glab b{color:var(--txt);font-family:var(--num);font-weight:600}
+.bigcum{font-family:var(--num);font-weight:800;font-size:38px;line-height:1.05;color:var(--ember);margin-top:4px}
+.bigcum small{font-size:16px;color:var(--mut);font-weight:400}
+
+/* lists */
+.rows>div{display:flex;justify-content:space-between;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--ink3);font-size:14px}
+.rows>div:last-child{border:0}
+.rows .r{font-family:var(--num);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+.rows .r small{display:block;font-family:var(--body);color:var(--mut);font-weight:500;font-size:12px}
+.feed>div{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--ink3);font-size:14px}
+.feed .f{width:8px;height:8px;border-radius:2px;background:var(--ember)}
+.feed .t{color:var(--mut);font-size:12px}
+.feed .a{font-family:var(--num);font-weight:600;font-size:13px}
+
+/* simulator */
+.sim{background:linear-gradient(160deg,#251f3a,var(--ink2));border:1px solid #3d3460;border-radius:22px;padding:18px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;color:var(--mut);margin-bottom:6px}
+.inp{width:100%;background:var(--ink);border:1px solid var(--line);border-radius:12px;color:var(--txt);font-family:var(--num);font-size:22px;padding:10px 12px}
+select.inp,input[type=date].inp{font-family:var(--body);font-size:15px;font-weight:700;color-scheme:dark}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--line);border-radius:20px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--mut)}
+.chips button.on{background:var(--vio);border-color:var(--vio);color:#16122a}
+.simres{margin-top:6px;padding-top:14px;border-top:1px dashed #4a4070}
+.apyline{display:flex;align-items:baseline;gap:8px}
+.apybig{font-family:var(--num);font-size:40px;font-weight:800;color:var(--vio);line-height:1}
+.split{display:flex;height:8px;border-radius:4px;overflow:hidden;margin:10px 0 4px;background:var(--ink)}
+.split i{display:block}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+
+/* slider */
+input[type=range]{width:100%;accent-color:var(--ember);height:28px}
+
+.note{font-size:12px;color:var(--dim);margin-top:10px}
+.bar{height:6px;border-radius:3px;background:var(--ink3);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--vio)}
+footer{text-align:center;font-size:11px;color:var(--dim);margin:34px 0 10px}
+
+/* tabbar */
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(23,19,31,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--ink3);padding:6px 0 calc(6px + var(--safe-b));z-index:9}
+nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0;font-size:11px;font-weight:700;color:var(--dim)}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--txt)}
+nav button.on[data-v=prix] svg{color:var(--sand)}
+nav button.on[data-v=rachats] svg{color:var(--ember)}
+nav button.on[data-v=staking] svg{color:var(--vio)}
+nav button.on[data-v=proj] svg{color:var(--up)}
+.skel{color:transparent!important;background:var(--ink3);border-radius:6px;animation:sk 1.2s infinite alternate}
+@keyframes sk{to{opacity:.5}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark" aria-hidden="true"></div>
+  <div class="brand">$ASTER</div>
+  <div class="live"><span class="dot off" id="dot"></span><span id="maj">…</span></div>
+  <button class="lang" id="langBtn" aria-label="Langue">EN</button>
+</header>
+
+<main class="wrap">
+
+<!-- ================= PRIX ================= -->
+<div class="view on" id="v-prix">
+  <div class="price num" id="px"><span class="skel">0,0000</span></div>
+  <div class="chg" id="chg"></div>
+
+  <section>
+    <div class="seg" id="segPx">
+      <button data-r="1" class="on">24h</button><button data-r="7">7j</button><button data-r="30">30j</button><button data-r="180" data-t="6m">6m</button>
+    </div>
+    <div class="chartbox"><canvas id="cPx" height="220"></canvas><div class="tip"></div></div>
+  </section>
+
+  <section>
+    <div class="grid" id="mkt"></div>
+  </section>
+
+  <section>
+    <h2 data-t="h_vsbtc">Face au Bitcoin</h2>
+    <div class="seg" id="segBtc"><button data-r="7" class="on">7j</button><button data-r="30">30j</button><button data-r="0" data-t="tout">Tout</button></div>
+    <div class="chartbox"><canvas id="cBtc" height="170"></canvas><div class="tip"></div></div>
+    <div class="legend" style="margin-top:8px"><span><i style="background:var(--sand)"></i>ASTER</span><span><i style="background:#f7931a"></i>BTC</span></div>
+  </section>
+</div>
+
+<!-- ================= RACHATS ================= -->
+<div class="view" id="v-rachats">
+  <div class="sub" data-t="cum_lbl">Total racheté depuis le début</div>
+  <div class="bigcum" id="cum"><span class="skel">000 000 000</span></div>
+
+  <section>
+    <div class="grid" id="periods"></div>
+  </section>
+
+  <section>
+    <h2 data-t="h_hist">Rachats par période</h2>
+    <div class="seg" id="segHist"><button data-r="j" class="on" data-t="jours">Jours</button><button data-r="s" data-t="semaines">Semaines</button><button data-r="m" data-t="mois">Mois</button></div>
+    <div class="chartbox"><canvas id="cHist" height="210"></canvas><div class="tip"></div></div>
+    <div class="legend" style="margin-top:8px" id="histLeg"></div>
+  </section>
+
+  <section id="feedSec" hidden>
+    <h2 data-t="h_feed">Derniers rachats</h2>
+    <div class="feed" id="feed"></div>
+  </section>
+
+  <section>
+    <h2 data-t="h_rec">Records</h2>
+    <div class="rows" id="records"></div>
+  </section>
+</div>
+
+<!-- ================= STAKING ================= -->
+<div class="view" id="v-staking">
+  <div class="grid" id="stkTop"></div>
+
+  <section>
+    <h2 data-t="h_sim">Simulateur</h2>
+    <div class="sim">
+      <div class="field"><label for="sAmt" data-t="s_amt">ASTER stakés</label><input id="sAmt" class="inp" inputmode="decimal" value="10 000"></div>
+      <div class="field"><label data-t="s_dur">Durée du lock (semaines)</label><div class="chips" id="sDur"></div></div>
+      <div class="field"><label for="sVal" data-t="s_val">Validateur</label><select id="sVal" class="inp"></select></div>
+      <div class="field"><label for="sDate" data-t="s_date">Début du lock</label><input id="sDate" type="date" class="inp"></div>
+      <div class="simres" id="simRes"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-t="h_apyd">APY selon la durée</h2>
+    <div class="chartbox"><canvas id="cApy" height="170"></canvas><div class="tip"></div></div>
+  </section>
+
+  <section>
+    <h2 data-t="h_apyh">APY loyauté, semaine après semaine</h2>
+    <div class="chartbox"><canvas id="cApyH" height="170"></canvas><div class="tip"></div></div>
+  </section>
+
+  <section>
+    <h2 data-t="h_stkh">ASTER stakés sur le réseau</h2>
+    <div class="chartbox"><canvas id="cStk" height="170"></canvas><div class="tip"></div></div>
+  </section>
+
+  <section>
+    <h2 data-t="h_val">Validateurs</h2>
+    <div class="rows" id="vals"></div>
+  </section>
+</div>
+
+<!-- ================= PROJECTION ================= -->
+<div class="view" id="v-proj">
+  <div class="gauge">
+    <div class="sub" data-t="g_lbl">Offre totale actuelle</div>
+    <div class="bigcum" style="color:var(--sand)" id="supNow"><span class="skel">0,000 Md</span></div>
+    <div class="gbar" id="gbar"><div class="gfill" id="gfill"></div><div class="gburn" id="gburn"></div><div class="gtarget" id="gtarget"></div></div>
+    <div class="glab" style="position:relative"><span><b>0</b></span><span id="gT" style="position:absolute;transform:translateX(-50%)"></span><span><b id="g8">8 Md</b></span></div>
+  </div>
+
+  <section>
+    <div class="grid" id="projTop"></div>
+  </section>
+
+  <section>
+    <h2 data-t="h_eta">Et si Aster accélère ?</h2>
+    <div class="rows" id="pace"></div>
+    <div style="margin-top:16px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sub" data-t="mult">Rythme des rachats</span><span class="num" style="font-weight:800;color:var(--ember);font-size:22px" id="multV">×1</span></div>
+      <input type="range" id="mult" min="1" max="10" step="0.5" value="1" aria-label="Multiplicateur">
+    </div>
+    <div class="chartbox"><canvas id="cProj" height="200"></canvas><div class="tip"></div></div>
+  </section>
+
+  <section>
+    <h2 data-t="h_rev">Revenus d'Aster</h2>
+    <div class="rows" id="rev"></div>
+    <div class="note" data-t="rev_note">Estimation : 99 % des frais de trading servent aux rachats.</div>
+  </section>
+</div>
+
+<footer data-t="foot">Non officiel · pas un conseil financier</footer>
+</main>
+
+<nav><div class="in">
+  <button data-v="prix" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg><span data-t="t_prix">Prix</span></button>
+  <button data-v="rachats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/></svg><span data-t="t_rachats">Rachats</span></button>
+  <button data-v="staking"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span data-t="t_staking">Staking</span></button>
+  <button data-v="proj"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg><span data-t="t_proj">Projection</span></button>
+</div></nav>
+
+<script>
+"use strict";
+// ───────── config ─────────
+const SB_URL="https://anotrdjlnivixifmvdhr.supabase.co";
+const SB_KEY="sb_publishable_7CAOJR0Dpww7Fa6TH_vLMA_v9-W1WGI";
+const CG="https://api.coingecko.com/api/v3";
+const TZ="Europe/Paris";
+
+// ───────── i18n ─────────
+const T={
+ fr:{t_prix:"Prix",t_rachats:"Rachats",t_staking:"Staking",t_proj:"Projection","6m":"6m",tout:"Tout",
+  h_vsbtc:"Face au Bitcoin",cum_lbl:"Total racheté depuis le début",h_hist:"Rachats par période",jours:"Jours",semaines:"Semaines",mois:"Mois",
+  h_feed:"Derniers rachats",h_rec:"Records",h_sim:"Simulateur",s_amt:"ASTER stakés",s_dur:"Durée du lock (semaines)",s_val:"Validateur",s_date:"Début du lock",
+  h_apyd:"APY selon la durée",h_apyh:"APY loyauté, semaine après semaine",h_stkh:"ASTER stakés sur le réseau",h_val:"Validateurs",
+  g_lbl:"Offre totale actuelle",h_eta:"Et si Aster accélère ?",mult:"Rythme des rachats",h_rev:"Revenus d'Aster",
+  rev_note:"Estimation : 99 % des frais de trading servent aux rachats.",foot:"Non officiel · pas un conseil financier",
+  mcap:"Market cap",rang:"Rang",vol24:"Volume 24h",circ:"En circulation",ath:"Plus haut",atl:"Plus bas",
+  h24:"24 h",d7:"7 jours",d30:"30 jours",nb:"rachats",cad:"Cadence",parh:"/ heure",
+  incompl:"Données incomplètes",rachete:"Racheté",rec_jour:"Plus gros jour",rec_tx:"Plus gros rachat",rec_sem:"Meilleure semaine",
+  stake:"ASTER stakés",power:"Power veASTER",part:"de l'offre en circulation",apymax:"APY max",
+  loy:"Loyauté",valid:"Validateur",parsem:"par semaine",parmois:"par mois",suran:"sur la 1re année",surlock:"sur tout le lock",
+  apy_now:"APY actuel",fin:"Fin du lock",sem_rest:"semaines restantes",sim_note:"Estimation à APY constant. L'APY réel varie chaque semaine.",
+  reste:"Reste à brûler",prog:"Progression vers 3 Md",rythme:"Rythme (moy. 7 j)",parj:"/ jour",cible:"Cible 3 Md",
+  a_rythme:"Cible atteinte",ans:"ans",an:"an",mois_s:"mois",dans30:"Dans 30 jours",dans90:"Dans 90 jours",dans1a:"Dans 1 an",
+  fees24:"Frais 24 h",fees7:"Frais 7 jours",fees30:"Frais 30 jours",fees1a:"Projection 1 an",
+  il_y_a:"il y a",min:"min",s:"s",h:"h",maj:"Mis à jour",hors:"hors ligne",annees:"Années",offre:"Offre",
+  rachats_lbl:"rachats",burn_lbl:"rachetés et brûlés"},
+ en:{t_prix:"Price",t_rachats:"Buybacks",t_staking:"Staking",t_proj:"Outlook","6m":"6m",tout:"All",
+  h_vsbtc:"Against Bitcoin",cum_lbl:"Total bought back since launch",h_hist:"Buybacks by period",jours:"Days",semaines:"Weeks",mois:"Months",
+  h_feed:"Latest buybacks",h_rec:"Records",h_sim:"Simulator",s_amt:"ASTER staked",s_dur:"Lock duration (weeks)",s_val:"Validator",s_date:"Lock start",
+  h_apyd:"APY by duration",h_apyh:"Loyalty APY, week by week",h_stkh:"ASTER staked on the network",h_val:"Validators",
+  g_lbl:"Current total supply",h_eta:"What if Aster speeds up?",mult:"Buyback pace",h_rev:"Aster revenue",
+  rev_note:"Estimate: 99% of trading fees go to buybacks.",foot:"Unofficial · not financial advice",
+  mcap:"Market cap",rang:"Rank",vol24:"24h volume",circ:"Circulating",ath:"All-time high",atl:"All-time low",
+  h24:"24h",d7:"7 days",d30:"30 days",nb:"buybacks",cad:"Pace",parh:"/ hour",
+  incompl:"Incomplete data",rachete:"Bought back",rec_jour:"Biggest day",rec_tx:"Biggest buyback",rec_sem:"Best week",
+  stake:"ASTER staked",power:"veASTER power",part:"of circulating supply",apymax:"Max APY",
+  loy:"Loyalty",valid:"Validator",parsem:"per week",parmois:"per month",suran:"over year 1",surlock:"over the whole lock",
+  apy_now:"Current APY",fin:"Lock ends",sem_rest:"weeks left",sim_note:"Estimate at constant APY. Real APY changes every week.",
+  reste:"Left to burn",prog:"Progress to 3B",rythme:"Pace (7-day avg)",parj:"/ day",cible:"Target 3B",
+  a_rythme:"Target reached",ans:"years",an:"year",mois_s:"months",dans30:"In 30 days",dans90:"In 90 days",dans1a:"In 1 year",
+  fees24:"Fees 24h",fees7:"Fees 7 days",fees30:"Fees 30 days",fees1a:"1-year projection",
+  il_y_a:"",min:"min ago",s:"s ago",h:"h ago",maj:"Updated",hors:"offline",annees:"Years",offre:"Supply",
+  rachats_lbl:"buybacks",burn_lbl:"bought back and burned"}
+};
+let L="fr";
+try{L=localStorage.getItem("aster_lang")||((navigator.language||"fr").startsWith("fr")?"fr":"en")}catch(e){}
+const t=k=>(T[L][k]??T.fr[k]??k);
+
+// ───────── formats ─────────
+const loc=()=>L==="fr"?"fr-FR":"en-US";
+const fN=(v,d=0)=>v==null||isNaN(v)?"—":Number(v).toLocaleString(loc(),{maximumFractionDigits:d,minimumFractionDigits:d});
+function fC(v){ // compact
+  if(v==null||isNaN(v))return"—";const a=Math.abs(v);
+  const u=L==="fr"?["k","M","Md"]:["K","M","B"];
+  if(a>=1e9)return fN(v/1e9,a>=1e10?1:2)+" "+u[2];
+  if(a>=1e6)return fN(v/1e6,a>=1e8?0:a>=1e7?1:2)+" "+u[1];
+  if(a>=1e4)return fN(v/1e3,0)+" "+u[0];
+  return fN(v,0);
+}
+const fUsd=v=>v==null?"—":(L==="fr"?fC(v)+" $":"$"+fC(v));
+const fPx=v=>v==null?"—":(L==="fr"?fN(v,4)+" $":"$"+fN(v,4));
+const fPct=(v,d=2)=>v==null||isNaN(v)?"—":(v>0?"+":"")+fN(v,d)+" %".replace(" %",L==="fr"?" %":"%");
+const cls=v=>v>0?"up":v<0?"down":"";
+const $=id=>document.getElementById(id);
+function parisDay(d=new Date()){return new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(d)}
+function parisHour(d=new Date()){const p=new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"numeric",minute:"numeric",hour12:false}).formatToParts(d);return +p.find(x=>x.type==="hour").value+ +p.find(x=>x.type==="minute").value/60}
+const dayLbl=(iso,o={day:"numeric",month:"short"})=>new Date(iso+"T12:00:00").toLocaleDateString(loc(),o);
+
+// ───────── state ─────────
+const S={snap:null,mkt:null,charts:{},pxRange:1,btcRange:7,hist:"j",dur:208,cg:{}};
+
+// ───────── data ─────────
+async function loadSnap(){
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/aster_public?id=eq.aster&select=data,updated_at",{headers:{apikey:SB_KEY,Authorization:"Bearer "+SB_KEY}});
+    const j=await r.json();
+    if(j&&j[0]){S.snap=j[0].data;S.snap._upd=j[0].updated_at;try{localStorage.setItem("aster_snap",JSON.stringify(S.snap))}catch(e){}}
+  }catch(e){
+    if(!S.snap){try{S.snap=JSON.parse(localStorage.getItem("aster_snap"))}catch(_){}}
+  }
+}
+async function loadMkt(){
+  try{
+    const r=await fetch(CG+"/coins/markets?vs_currency=usd&ids=aster-2&price_change_percentage=24h,7d,30d");
+    const j=await r.json(); if(Array.isArray(j)&&j[0])S.mkt=j[0];
+  }catch(e){}
+}
+async function cgChart(days){
+  const k="d"+days; const c=S.cg[k]; if(c&&Date.now()-c.t<120000)return c.v;
+  try{
+    const r=await fetch(CG+"/coins/aster-2/market_chart?vs_currency=usd&days="+days);
+    const j=await r.json(); if(j.prices&&j.prices.length){const v=j.prices.map(p=>({x:p[0],y:p[1]}));S.cg[k]={t:Date.now(),v};return v}
+  }catch(e){}
+  return null;
+}
+// buyback days (manual overrides win)
+function days(){
+  const s=S.snap||{}, h=s.rachats_jours||{}, m=s.jours_manuels||{}, px=s.prix_jours||{}, inc=new Set(s.jours_incomplets||[]);
+  const keys=[...new Set([...Object.keys(h),...Object.keys(m)])].sort();
+  return keys.map(d=>{
+    const man=m[d]!=null; const a=man?+m[d]:+(h[d]?.aster||0);
+    let u=h[d]?.usd; if(man||u==null)u=a*(px[d]||0)||(h[d]?.usd||0);
+    return {d,a,u:+u,nb:h[d]?.nb||0,inc:inc.has(d)};
+  });
+}
+function lastN(n){ // last n calendar days incl. today
+  const ds=days(), today=parisDay(); const lim=new Date(Date.now()-(n-1)*864e5); const from=parisDay(lim);
+  const sel=ds.filter(x=>x.d>=from&&x.d<=today);
+  return {a:sel.reduce((s,x)=>s+x.a,0),u:sel.reduce((s,x)=>s+x.u,0),nb:sel.reduce((s,x)=>s+x.nb,0)};
+}
+function last24(){
+  const s=S.snap; if(s&&s.t24&&s.t24.aster)return s.t24;
+  const ds=days(), map=Object.fromEntries(ds.map(x=>[x.d,x])); const td=parisDay(), yd=parisDay(new Date(Date.now()-864e5));
+  const f=Math.max(0,1-parisHour()/24), a=map[td]||{a:0,u:0,nb:0}, b=map[yd]||{a:0,u:0,nb:0};
+  return {aster:a.a+b.a*f,usd:a.u+b.u*f,nb:Math.round(a.nb+b.nb*f)};
+}
+const price=()=>S.mkt?.current_price||S.snap?.prix_usd||(()=>{const q=S.snap?.prix_q;if(!q)return null;const k=Object.keys(q).sort();return q[k[k.length-1]]})();
+
+// ───────── charts (canvas) ─────────
+function setupCanvas(cv){
+  const dpr=Math.min(window.devicePixelRatio||1,3), w=cv.clientWidth, h=+(cv.dataset.h||(cv.dataset.h=cv.getAttribute("height")));
+  cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+"px";const c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);return {c,w,h};
+}
+function niceTicks(min,max,n=4){const r=max-min||Math.abs(max)||1;const st=Math.pow(10,Math.floor(Math.log10(r/n)));const e=[1,2,2.5,5,10].map(m=>m*st).find(s=>r/s<=n)||st*10;const out=[];for(let v=Math.ceil(min/e)*e;v<=max+1e-9;v+=e)out.push(v);return out}
+function attachTip(cv,draw,hit){
+  const tip=cv.parentElement.querySelector(".tip");
+  const move=ev=>{const r=cv.getBoundingClientRect();const x=(ev.touches?ev.touches[0].clientX:ev.clientX)-r.left;const res=hit(x);if(!res){tip.style.opacity=0;draw();return}
+    draw(res.i);tip.innerHTML=res.html;tip.style.opacity=1;const tw=tip.offsetWidth;tip.style.left=Math.min(r.width-tw/2,Math.max(tw/2,res.x))+"px"};
+  const out=()=>{tip.style.opacity=0;draw()};
+  cv.onmousemove=move;cv.onmouseleave=out;cv.ontouchstart=move;cv.ontouchmove=move;cv.ontouchend=()=>setTimeout(out,1600);
+}
+/* series: [{pts:[{x,y}],color,fill,fmt,name,axis:'l'|'r'}] */
+function lineChart(id,series,o={}){
+  const cv=$(id); if(!cv)return; const sr=series.filter(s=>s.pts&&s.pts.length>1); if(!sr.length){const {c,w,h}=setupCanvas(cv);c.clearRect(0,0,w,h);return}
+  const draw=hi=>{
+    const {c,w,h}=setupCanvas(cv); const P={l:4,r:o.pct?44:52,t:10,b:22};
+    const xs=sr.flatMap(s=>s.pts.map(p=>p.x)); const x0=Math.min(...xs),x1=Math.max(...xs);
+    let ys=sr.flatMap(s=>s.pts.map(p=>p.y)); let y0=Math.min(...ys),y1=Math.max(...ys); if(o.zero)y0=Math.min(0,y0); const pad=(y1-y0)*.08||Math.abs(y1)*.05||1; y0-=o.zero&&y0===0?0:pad; y1+=pad;
+    const X=x=>P.l+(x-x0)/(x1-x0||1)*(w-P.l-P.r), Y=y=>P.t+(1-(y-y0)/(y1-y0))*(h-P.t-P.b);
+    c.font="11px Manrope,system-ui,sans-serif";c.fillStyle="#6f6880";c.strokeStyle="#2b2538";c.lineWidth=1;
+    niceTicks(y0,y1,4).forEach(v=>{const y=Y(v);c.beginPath();c.moveTo(P.l,y);c.lineTo(w-P.r,y);c.stroke();c.textAlign="left";c.fillText((o.yfmt||fC)(v),w-P.r+6,y+4)});
+    // x labels
+    c.textAlign="center";const nl=4;for(let i=0;i<=nl;i++){const xv=x0+(x1-x0)*i/nl;const lx=X(xv);const lab=(o.xfmt||(v=>new Date(v).toLocaleDateString(loc(),{day:"numeric",month:"short"})))(xv);c.textAlign=i===0?"left":i===nl?"right":"center";c.fillText(lab,i===nl?w-P.r:lx,h-6)}
+    sr.forEach(s=>{
+      c.beginPath();s.pts.forEach((p,i)=>i?c.lineTo(X(p.x),Y(p.y)):c.moveTo(X(p.x),Y(p.y)));
+      c.strokeStyle=s.color;c.lineWidth=s.w||2;c.lineJoin="round";if(s.dash)c.setLineDash(s.dash);c.stroke();c.setLineDash([]);
+      if(s.fill){c.lineTo(X(s.pts[s.pts.length-1].x),h-P.b);c.lineTo(X(s.pts[0].x),h-P.b);c.closePath();const g=c.createLinearGradient(0,P.t,0,h-P.b);g.addColorStop(0,s.fill);g.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=g;c.fill()}
+    });
+    if(o.hline!=null){const y=Y(o.hline);c.strokeStyle="#f3eee6";c.setLineDash([4,4]);c.beginPath();c.moveTo(P.l,y);c.lineTo(w-P.r,y);c.stroke();c.setLineDash([]);if(o.hlab){c.fillStyle="#f3eee6";c.textAlign="left";c.fillText(o.hlab,P.l+2,y-5)}}
+    if(hi!=null){const p=sr[0].pts[hi];const x=X(p.x);c.strokeStyle="#9d95ab";c.beginPath();c.moveTo(x,P.t);c.lineTo(x,h-P.b);c.stroke();
+      sr.forEach(s=>{const q=s.pts[Math.min(hi,s.pts.length-1)];c.fillStyle=s.color;c.beginPath();c.arc(X(q.x),Y(q.y),4,0,7);c.fill()})}
+    cv._X=X;cv._P=P;cv._w=w;
+  };
+  draw();
+  attachTip(cv,draw,x=>{const pts=sr[0].pts;if(!cv._X)return null;let bi=0,bd=1e9;pts.forEach((p,i)=>{const d=Math.abs(cv._X(p.x)-x);if(d<bd){bd=d;bi=i}});const p=pts[bi];
+    const lines=sr.map(s=>{const q=s.pts[Math.min(bi,s.pts.length-1)];return `<b style="color:${s.color}">${(s.fmt||fC)(q.y)}</b>`}).join(" ");
+    return {i:bi,x:cv._X(p.x),html:lines+`<br><span style="color:#9d95ab">${(o.tipx||(v=>new Date(v).toLocaleString(loc(),{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})))(p.x)}</span>`}});
+  S.charts[id]=()=>lineChart(id,series,o);
+}
+/* bars: [{l,v,c,tip}] */
+function barChart(id,bars,o={}){
+  const cv=$(id);if(!cv)return;
+  const draw=hi=>{
+    const {c,w,h}=setupCanvas(cv);const P={l:4,r:48,t:o.top||10,b:22};const n=bars.length;if(!n)return;
+    const max=Math.max(...bars.map(b=>b.v))*1.08||1;const bw=(w-P.l-P.r)/n;const Y=v=>P.t+(1-v/max)*(h-P.t-P.b);
+    c.font="11px Manrope,system-ui,sans-serif";c.fillStyle="#6f6880";c.strokeStyle="#2b2538";
+    niceTicks(0,max,4).forEach(v=>{const y=Y(v);c.beginPath();c.moveTo(P.l,y);c.lineTo(w-P.r,y);c.stroke();c.textAlign="left";c.fillText((o.yfmt||fC)(v),w-P.r+6,y+4)});
+    const step=Math.ceil(n/(o.nl||6));
+    bars.forEach((b,i)=>{const x=P.l+i*bw+bw*.14,bwi=bw*.72,y=Y(b.v);c.fillStyle=hi===i?"#f3eee6":b.c;c.globalAlpha=hi==null||hi===i?1:.55;
+      const r=Math.min(4,bwi/2);c.beginPath();c.moveTo(x,h-P.b);c.lineTo(x,y+r);c.quadraticCurveTo(x,y,x+r,y);c.lineTo(x+bwi-r,y);c.quadraticCurveTo(x+bwi,y,x+bwi,y+r);c.lineTo(x+bwi,h-P.b);c.fill();c.globalAlpha=1;
+      if(o.vals){c.fillStyle="#f3eee6";c.textAlign="center";c.font="600 11px Unbounded,system-ui,sans-serif";c.fillText(o.vals(b.v),x+bwi/2,y-6);c.font="11px Manrope,system-ui,sans-serif"}
+      if((n-1-i)%step===0){c.fillStyle="#6f6880";c.textAlign="center";c.fillText(b.l,x+bwi/2,h-6)}});
+    cv._bw=bw;cv._P=P;
+  };
+  draw();
+  attachTip(cv,draw,x=>{if(!cv._bw)return null;const i=Math.floor((x-cv._P.l)/cv._bw);if(i<0||i>=bars.length)return null;return {i,x:cv._P.l+(i+.5)*cv._bw,html:bars[i].tip}});
+  S.charts[id]=()=>barChart(id,bars,o);
+}
+const objPts=(o,fmt=k=>new Date(k.replace(" ","T")+(k.length<=10?"T12:00:00":":00")).getTime())=>Object.keys(o||{}).sort().map(k=>({x:fmt(k),y:+o[k]})).filter(p=>!isNaN(p.x)&&p.y>0);
+
+// ───────── render: PRIX ─────────
+function renderPrix(){
+  const m=S.mkt, p=price();
+  $("px").innerHTML=p?(L==="fr"?`${fN(p,4)}<small> $</small>`:`<small>$</small>${fN(p,4)}`):'<span class="skel">0,0000</span>';
+  if(m){$("chg").innerHTML=[["24h",m.price_change_percentage_24h_in_currency],["7j",m.price_change_percentage_7d_in_currency],["30j",m.price_change_percentage_30d_in_currency]]
+    .map(([k,v])=>`<span class="${cls(v)}"><b>${L==="en"?k.replace("j","d"):k}</b>${fPct(v)}</span>`).join("")}
+  const circ=m?.circulating_supply||S.snap?.circulating;
+  $("mkt").innerHTML=[
+    [t("mcap"),fUsd(m?.market_cap)],[t("rang"),m?.market_cap_rank?"#"+m.market_cap_rank:"—"],
+    [t("vol24"),fUsd(m?.total_volume)],[t("circ"),fC(circ)+" <small>ASTER</small>"],
+    [t("ath"),fPx(m?.ath)+(m?` <small class="down">${fPct(m.ath_change_percentage,0)}</small>`:"")],[t("atl"),fPx(m?.atl)+(m?` <small class="up">${fPct(m.atl_change_percentage,0)}</small>`:"")]
+  ].map(([k,v])=>`<div><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+  drawPx();drawBtc();
+}
+async function drawPx(){
+  const d=S.pxRange; let pts=await cgChart(d);
+  if(!pts){const s=S.snap||{};pts=d===1?objPts(s.prix_q).slice(-96):d<=30?objPts(s.prix_4h).filter(p=>p.x>Date.now()-d*864e5):objPts(s.prix_jours)}
+  if(!pts||pts.length<2)return;
+  const up=pts[pts.length-1].y>=pts[0].y;
+  lineChart("cPx",[{pts,color:"#e9c58e",fill:up?"rgba(233,197,142,.28)":"rgba(255,92,108,.18)",fmt:fPx}],{yfmt:v=>fN(v,3),
+    xfmt:d===1?(v=>new Date(v).toLocaleTimeString(loc(),{hour:"2-digit",minute:"2-digit"})):undefined});
+}
+function drawBtc(){
+  const s=S.snap||{}; const r=S.btcRange;
+  let a,b; if(r===0){a=objPts(s.prix_jours);b=objPts(s.prix_btc_jours)}else{a=objPts(s.prix_4h).filter(p=>p.x>Date.now()-r*864e5);b=objPts(s.prix_btc_4h).filter(p=>p.x>Date.now()-r*864e5)}
+  const bm=new Map(b.map(p=>[p.x,p.y]));a=a.filter(p=>bm.has(p.x));if(a.length<2)return;
+  const A=a.map(p=>({x:p.x,y:(p.y/a[0].y-1)*100})),B=a.map(p=>({x:p.x,y:(bm.get(p.x)/bm.get(a[0].x)-1)*100}));
+  lineChart("cBtc",[{pts:A,color:"#e9c58e",fmt:v=>fPct(v,1)},{pts:B,color:"#f7931a",w:1.5,fmt:v=>fPct(v,1)}],{pct:1,yfmt:v=>fPct(v,0),hline:0});
+}
+
+// ───────── render: RACHATS ─────────
+function renderRachats(){
+  const s=S.snap; if(!s)return;
+  animateNum($("cum"),s.total_cumule,v=>fN(v,0)+'<small> ASTER</small>');
+  const a=last24(),b=lastN(7),c=lastN(30);
+  const hrs=a.nb?a.nb/24:0;
+  $("periods").innerHTML=[[t("h24"),a.aster,a.usd],[t("d7"),b.a,b.u],[t("d30"),c.a,c.u]].map(([k,x,u])=>
+    `<div><div class="k">${k}</div><div class="v">${fC(x)} <small>ASTER</small></div><div class="k">${fUsd(u)}</div></div>`).join("")+
+    `<div><div class="k">${t("cad")}</div><div class="v">${fN(hrs,0)} <small>${t("rachats_lbl")} ${t("parh")}</small></div><div class="k">${fN(a.nb,0)} ${t("nb")} / 24h</div></div>`;
+  drawHist();
+  // feed
+  const f=(s.derniers||[]).filter(x=>x.a);$("feedSec").hidden=!f.length;
+  $("feed").innerHTML=f.slice(0,12).map(x=>`<div><span class="f"></span><span class="t">${ago(x.ts*1000)}</span><span class="a">${fN(x.a,1)} ASTER <span class="t">${fUsd(x.u)}</span></span></div>`).join("");
+  // records from data
+  const ds=days().filter(x=>!x.inc&&x.d!==parisDay());const bj=ds.reduce((m,x)=>x.a>m.a?x:m,{a:0});
+  const wk={};ds.forEach(x=>{const k=monday(x.d);wk[k]=(wk[k]||0)+x.a});const bw=Object.entries(wk).reduce((m,e)=>e[1]>m[1]?e:m,["",0]);
+  const rec=s.records||{};
+  $("records").innerHTML=[
+    [t("rec_jour"),bj.a?fC(bj.a)+" ASTER":"—",bj.d?dayLbl(bj.d,{day:"numeric",month:"long",year:"numeric"}):""],
+    [t("rec_sem"),bw[1]?fC(bw[1])+" ASTER":"—",bw[0]?dayLbl(bw[0],{day:"numeric",month:"long"}):""],
+    [t("rec_tx"),rec.tx_aster?fN(rec.tx_aster,1)+" ASTER":"—",rec.tx_date?dayLbl(rec.tx_date,{day:"numeric",month:"long",year:"numeric"}):""]
+  ].map(([k,v,d])=>`<div><span>${k}</span><span class="r">${v}<small>${d}</small></span></div>`).join("");
+}
+function monday(d){const x=new Date(d+"T12:00:00");const wd=(x.getDay()+6)%7;x.setDate(x.getDate()-wd);return x.toISOString().slice(0,10)}
+function drawHist(){
+  const ds=days(); let bars=[]; const mode=S.hist, today=parisDay();
+  const tipOf=(lab,a,u,extra="")=>`<b>${fC(a)} ASTER</b> <span style="color:#9d95ab">${fUsd(u)}</span><br><span style="color:#9d95ab">${lab}${extra}</span>`;
+  if(mode==="j"){ds.slice(-30).forEach(x=>{bars.push({l:dayLbl(x.d,{day:"numeric"}),v:x.a,c:x.inc?"#ff5c6c":x.d===today?"#8a5a40":"#ff6a3d",
+      tip:tipOf(dayLbl(x.d,{weekday:"short",day:"numeric",month:"short"}),x.a,x.u,x.inc?" · "+t("incompl"):"")})})}
+  else{const g={};ds.forEach(x=>{const k=mode==="s"?monday(x.d):x.d.slice(0,7);(g[k]=g[k]||{a:0,u:0,inc:false}).a+=x.a;g[k].u+=x.u;g[k].inc=g[k].inc||x.inc});
+    Object.keys(g).sort().slice(mode==="s"?-16:-12).forEach((k,i,arr)=>{const cur=i===arr.length-1;bars.push({l:mode==="s"?dayLbl(k,{day:"numeric",month:"numeric"}):dayLbl(k+"-15",{month:"short"}),v:g[k].a,c:cur?"#8a5a40":g[k].inc?"#ff8a5c":"#ff6a3d",
+      tip:tipOf(mode==="s"?dayLbl(k,{day:"numeric",month:"short"})+" →":dayLbl(k+"-15",{month:"long",year:"numeric"}),g[k].a,g[k].u)})})}
+  barChart("cHist",bars,{nl:mode==="j"?6:6});
+  $("histLeg").innerHTML=`<span><i style="background:#ff6a3d"></i>${t("rachete")}</span><span><i style="background:#8a5a40"></i>${L==="fr"?"En cours":"In progress"}</span>`+(mode==="j"&&ds.slice(-30).some(x=>x.inc)?`<span><i style="background:#ff5c6c"></i>${t("incompl")}</span>`:"");
+}
+function ago(ms){const s=(Date.now()-ms)/1000;if(s<60)return L==="fr"?`il y a ${Math.round(s)} s`:`${Math.round(s)}s ago`;if(s<3600)return L==="fr"?`il y a ${Math.round(s/60)} min`:`${Math.round(s/60)} min ago`;return L==="fr"?`il y a ${Math.round(s/3600)} h`:`${Math.round(s/3600)}h ago`}
+function animateNum(el,to,fmt){if(to==null)return;const from=el._v||to*.985;el._v=to;const t0=performance.now(),D=matchMedia("(prefers-reduced-motion:reduce)").matches?0:1100;
+  const step=n=>{const k=D?Math.min(1,(n-t0)/D):1,e=1-Math.pow(1-k,3);el.innerHTML=fmt(from+(to-from)*e);if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+
+// ───────── render: STAKING ─────────
+function stk(){return (S.snap&&S.snap.staking)||{}}
+function renderStaking(){
+  const k=stk(); if(!S.snap)return;
+  const circ=S.mkt?.circulating_supply||S.snap.circulating; const ad=k.apy_duree||{};
+  const vals=(k.validateurs||[]).slice().sort((a,b)=>b.apy-a.apy); const best=vals[0]?.apy||k.apy_base||0;
+  const apymax=(ad["208s"]||k.apy_ref||0)+best;
+  $("stkTop").innerHTML=[
+    [t("stake"),fC(k.total_stake)+" <small>ASTER</small>",circ&&k.total_stake?fN(k.total_stake/circ*100,1)+" % "+t("part"):""],
+    [t("apymax"),`<span style="color:var(--vio)">${fN(apymax,2)} %</span>`,"208 "+(L==="fr"?"sem.":"wks")+" + "+t("valid").toLowerCase()],
+  ].map(([a,b,c])=>`<div><div class="k">${a}</div><div class="v">${b}</div><div class="k">${c}</div></div>`).join("")+
+  `<div style="grid-column:1/-1"><div class="k">${t("power")}</div><div class="v">${fC(k.total_veaster)}</div></div>`;
+  // simulator setup
+  const durs=[26,52,104,156,208];
+  $("sDur").innerHTML=durs.map(d=>`<button data-d="${d}" class="${d===S.dur?"on":""}">${d}</button>`).join("");
+  const sel=$("sVal"),cur=sel.value;sel.innerHTML=vals.map((v,i)=>`<option value="${i}">${v.nom} · ${fN(v.apy,2)} %</option>`).join("");if(cur)sel.value=cur;
+  S.vals=vals;
+  if(!$("sDate").value)$("sDate").value=parisDay();
+  simulate();
+  // apy per duration
+  barChart("cApy",durs.map(d=>({l:d+(L==="fr"?" s":" w"),v:ad[d+"s"]||0,c:d===S.dur?"#9a88ff":"#4d4380",tip:`<b>${fN(ad[d+"s"],2)} %</b> ${t("loy")}<br><span style="color:#9d95ab">${d} ${L==="fr"?"semaines":"weeks"}</span>`})),{yfmt:v=>fN(v,0)+"%",vals:v=>fN(v,1)+"%",top:22});
+  const lh=objPts(k.loyaute_hebdo);
+  lineChart("cApyH",[{pts:lh,color:"#9a88ff",fill:"rgba(154,136,255,.25)",fmt:v=>fN(v,2)+" %"}],{yfmt:v=>fN(v,0)+"%",tipx:v=>(L==="fr"?"Semaine du ":"Week of ")+new Date(v).toLocaleDateString(loc(),{day:"numeric",month:"short"})});
+  const sh=Object.keys(k.historique||{}).sort().map(d=>({x:new Date(d+"T12:00:00").getTime(),y:+k.historique[d].stake})).filter(p=>p.y>0);
+  lineChart("cStk",[{pts:sh,color:"#9a88ff",fill:"rgba(154,136,255,.18)",fmt:v=>fC(v)+" ASTER"}],{tipx:v=>new Date(v).toLocaleDateString(loc(),{day:"numeric",month:"long"})});
+  // validators
+  $("vals").innerHTML=vals.map(v=>`<div><span>${v.nom}<div class="bar" style="width:120px"><i style="width:${Math.min(100,(v.part||0)*5)}%"></i></div></span><span class="r">${fN(v.apy,2)} %<small>${fN(v.part,1)} % · ${fC(v.stake)}</small></span></div>`).join("");
+}
+function parseAmt(s){return +String(s).replace(/[\s\u202f\u00a0]/g,"").replace(",",".")||0}
+function simulate(){
+  const k=stk(),ad=k.apy_duree||{};const amt=parseAmt($("sAmt").value);const d=S.dur;
+  const v=(S.vals||[])[+$("sVal").value||0]||{apy:k.apy_base||0,nom:"—"};
+  const ref=ad["208s"]||k.apy_ref||0; // APY loyauté à 208 sem. (time weight = 1)
+  const start=new Date(($("sDate").value||parisDay())+"T12:00:00");const end=new Date(start.getTime()+d*7*864e5);
+  const rest=Math.max(0,Math.min(d,(end-Date.now())/(7*864e5)));
+  const loyNow=ref*Math.min(rest,208)/208; const tot=loyNow+(rest>0?v.apy:0);
+  const wk=amt*tot/100/52; const p=price();
+  // sur 1 an et sur le reste du lock (loyauté décroissante semaine après semaine)
+  let y1=0,all=0;for(let w=0;w<Math.ceil(rest);w++){const r=Math.max(0,rest-w);const g=amt*(ref*Math.min(r,208)/208+v.apy)/100/52;all+=g;if(w<52)y1+=g}
+  const usd=x=>p?`<small>${fUsd(x*p)}</small>`:"";
+  const loyPct=tot?loyNow/tot*100:0;
+  $("simRes").innerHTML=`
+   <div class="sub">${t("apy_now")}</div>
+   <div class="apyline"><span class="apybig">${fN(tot,2)} %</span></div>
+   <div class="split"><i style="width:${loyPct}%;background:var(--vio)"></i><i style="width:${100-loyPct}%;background:var(--sand)"></i></div>
+   <div class="legend"><span><i style="background:var(--vio)"></i>${t("loy")} ${fN(loyNow,2)} %</span><span><i style="background:var(--sand)"></i>${t("valid")} ${fN(rest>0?v.apy:0,2)} %</span></div>
+   <div class="rows" style="margin-top:10px">
+     <div><span>${t("parsem")}</span><span class="r">${fN(wk,2)} ASTER${usd(wk)}</span></div>
+     <div><span>${t("suran")}</span><span class="r">${fN(y1,0)} ASTER${usd(y1)}</span></div>
+     <div><span>${t("surlock")}</span><span class="r">${fN(all,0)} ASTER${usd(all)}</span></div>
+     <div><span>${t("fin")}</span><span class="r">${end.toLocaleDateString(loc(),{day:"numeric",month:"long",year:"numeric"})}<small>${fN(rest,0)} ${t("sem_rest")}</small></span></div>
+   </div>
+   <div class="note">${t("sim_note")}</div>`;
+}
+
+// ───────── render: PROJECTION ─────────
+function renderProj(){
+  const s=S.snap;if(!s)return;
+  const D=s.supply_depart||8e9,C=s.supply_cible||3e9,cum=s.total_cumule||0;const sup=Math.max(C,D-cum),reste=sup-C;
+  animateNum($("supNow"),sup,v=>fN(v/1e9,3)+'<small> '+(L==="fr"?"Md":"B")+'</small>');
+  // gauge: whole bar = 8B, sand = remaining supply, ember sliver = burned
+  const pS=sup/D*100,pC=C/D*100;
+  $("gfill").style.width=pS+"%";const gb=$("gburn");gb.style.left=pS+"%";gb.style.width=Math.max(.6,100-pS)+"%";$("gtarget").style.left=pC+"%";
+  $("gT").innerHTML=`<b>${t("cible")}</b>`;$("gT").style.left=pC+"%";$("g8").textContent=L==="fr"?"8 Md":"8 B";
+  const w7=lastN(7);const today=days().find(x=>x.d===parisDay());const per=(w7.a-(today?today.a:0))/6||w7.a/7;
+  const prog=cum/(D-C)*100;
+  $("projTop").innerHTML=[[t("reste"),fC(reste)+" <small>ASTER</small>"],[t("prog"),fN(prog,2)+" %"],[t("rythme"),fC(per)+` <small>${t("parj")}</small>`],[t("burn_lbl")+" ("+t("d30").toLowerCase()+")",fC(lastN(30).a)]]
+    .map(([a,b])=>`<div><div class="k">${a}</div><div class="v">${b}</div></div>`).join("");
+  S.proj={sup,C,reste,per};drawProj();
+  // revenue
+  const a=last24(),b=lastN(7),c=lastN(30);const f=x=>x/0.99;
+  $("rev").innerHTML=[[t("fees24"),f(a.usd)],[t("fees7"),f(b.u)],[t("fees30"),f(c.u)],[t("fees1a"),f(c.u)*365/30]]
+    .map(([k,v],i)=>`<div><span>${k}</span><span class="r" ${i===3?'style="color:var(--up)"':""}>${fUsd(v)}</span></div>`).join("");
+}
+function fDur(years){if(!isFinite(years))return"—";if(years<1)return fN(years*12,0)+" "+t("mois_s");return fN(years,1)+" "+(years<2?t("an"):t("ans"))}
+function drawProj(){
+  const P=S.proj;if(!P||!P.per)return;const m=+$("mult").value;$("multV").textContent="×"+fN(m,m%1?1:0);
+  const yrs=x=>P.reste/(P.per*x*365);
+  const sc=[[1,"#e9c58e"],[2,"#ffb347"],[5,"#4fd69c"]];if(![1,2,5].includes(m))sc.push([m,"#ff6a3d"]);
+  $("pace").innerHTML=[[t("dans30"),30],[t("dans90"),90],[t("dans1a"),365]].map(([k,d])=>`<div><span>${k}</span><span class="r">${fC(P.per*m*d)} ASTER<small>${t("burn_lbl")}</small></span></div>`).join("")+
+    `<div><span>${t("a_rythme")}</span><span class="r" style="color:var(--ember)">${fDur(yrs(m))}<small>${new Date(Date.now()+yrs(m)*365.25*864e5).getFullYear()}</small></span></div>`;
+  const xmax=Math.max(yrs(m),yrs(5))*1.1;
+  const series=sc.sort((a,b)=>a[0]-b[0]).map(([x,col])=>{const e=yrs(x);const xe=Math.min(e,xmax);return {pts:[{x:0,y:P.sup},{x:xe,y:P.sup-(P.sup-P.C)*xe/e}],color:col,w:x===m?3.5:1.6,dash:x===m?null:[5,4],fmt:v=>fN(v/1e9,2)+(L==="fr"?" Md":" B")}});
+  // put active first for tooltip
+  series.sort((a,b)=>b.w-a.w);
+  lineChart("cProj",series,{hline:P.C,hlab:t("cible"),yfmt:v=>fN(v/1e9,1)+(L==="fr"?" Md":"B"),xfmt:v=>fN(v,1)+" "+(L==="fr"?"a":"y"),tipx:v=>fN(v,1)+" "+t("ans")});
+}
+
+// ───────── UI wiring ─────────
+function applyLang(){
+  document.documentElement.lang=L;$("langBtn").textContent=L==="fr"?"EN":"FR";
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  document.querySelectorAll("#segPx button[data-r='7'],#segBtc button[data-r='7']").forEach(b=>b.textContent=L==="fr"?"7j":"7d");
+  document.querySelectorAll("#segPx button[data-r='30'],#segBtc button[data-r='30']").forEach(b=>b.textContent=L==="fr"?"30j":"30d");
+  renderAll();
+}
+function renderAll(){renderPrix();renderRachats();renderStaking();renderProj();updMaj()}
+function updMaj(){
+  const u=S.snap?._upd||S.snap?.maj;const ok=u&&(Date.now()-new Date(u))<30*60000;$("dot").classList.toggle("off",!ok);
+  $("maj").textContent=u?ago(new Date(u).getTime()):t("hors");
+}
+function seg(id,fn){$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));fn(b.dataset.r)})}
+seg("segPx",r=>{S.pxRange=+r;drawPx()});
+seg("segBtc",r=>{S.btcRange=+r;drawBtc()});
+seg("segHist",r=>{S.hist=r;drawHist()});
+document.querySelector("nav").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+b.dataset.v));
+  window.scrollTo({top:0});try{localStorage.setItem("aster_tab",b.dataset.v)}catch(_){}
+  requestAnimationFrame(()=>Object.values(S.charts).forEach(f=>f()));
+});
+$("langBtn").onclick=()=>{L=L==="fr"?"en":"fr";try{localStorage.setItem("aster_lang",L)}catch(e){}applyLang()};
+$("sDur").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.dur=+b.dataset.d;renderStaking()});
+$("sAmt").addEventListener("input",()=>{const v=parseAmt($("sAmt").value);simulate()});
+$("sAmt").addEventListener("blur",()=>{const v=parseAmt($("sAmt").value);$("sAmt").value=v?fN(v,0):""});
+$("sVal").onchange=simulate;$("sDate").onchange=simulate;
+$("mult").oninput=drawProj;
+let rt;addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>Object.values(S.charts).forEach(f=>f()),150)});
+
+// ───────── boot ─────────
+(async()=>{
+  try{const tab=localStorage.getItem("aster_tab");if(tab){const b=document.querySelector(`nav button[data-v="${tab}"]`);b&&b.click()}}catch(_){}
+  try{S.snap=JSON.parse(localStorage.getItem("aster_snap"))}catch(_){}
+  applyLang();
+  await Promise.all([loadSnap(),loadMkt()]);renderAll();
+  setInterval(async()=>{await loadMkt();renderPrix();updMaj()},60000);
+  setInterval(async()=>{await loadSnap();renderRachats();renderProj();updMaj()},150000);
+  setInterval(updMaj,20000);
+  if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+})();
+</script>
+</body>
+</html>
