@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.51</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.52</span></div>
   </div>
 </div>
 
@@ -3036,8 +3036,11 @@ function tnInterior(W,H,LY){return tnLayer(W,H,x=>{let sd=11;const R=()=>(sd=(sd
     const cg=x.createLinearGradient(0,y,0,y+16);cg.addColorStop(0,'#b07a44');cg.addColorStop(.3,'#8a5a30');cg.addColorStop(1,'#5e3a1c');x.fillStyle=cg;x.fillRect(-40,y,W+80,16);
     x.fillStyle='#d8b06a';x.fillRect(-40,y,W+80,2.5);x.fillStyle='#00000050';x.fillRect(-40,y+16,W+80,6)}},40)}
 
-function tournee(api){
-  const W=300,H=440,R=api.rng('tn'),g=gcanvas(api,W,H),ctx=g.ctx,DUR=40000*(api.mult||1),LY=[142,238,334,428],INTRO=2900;
+async function voixDirecte(n,delay=0){if(!SND)return;await new Promise(r=>setTimeout(r,delay));try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')await AC.resume().catch(()=>{});
+  if(!vbuf[n]){const r=await fetch('voix/'+n+'.mp3');vbuf[n]=await AC.decodeAudioData(await r.arrayBuffer())}
+  const src=AC.createBufferSource();src.buffer=vbuf[n];src.connect(AC.destination);if(!MUSIC.paused)MUSIC.volume=Math.min(MUSIC.volume,.08);src.onended=()=>{if(musOn)MUSIC.volume=MUS_VOL};src.start()}catch(e){}}
+function tournee(api){voixDirecte('vincent-apero',250);
+  const W=300,H=440,R=api.rng('tn'),g=gcanvas(api,W,H),ctx=g.ctx,DUR=40000*(api.mult||1),LY=[142,238,334,428],INTRO=3600;
   const DR=['bolee','bolee','bolee','🍺','🍷','🥃','🍸','🍹'];
   const plan=[];{let t=200;while(t<DUR-600){const fr=t/DUR,l=Math.floor(R()*4),dir=l%2?-1:1,sp=55+fr*70+R()*35,u=R(),k=u<.26+fr*.12?'eau':u<.32+fr*.12?'🍾':DR[Math.floor(R()*DR.length)];plan.push({t,l,dir,sp,k});t+=400-fr*170+R()*200}}
   const FAC=tnFacade(W,H),INT=tnInterior(W,H,LY);
@@ -3054,8 +3057,8 @@ function tournee(api){
   function glass(o,dx,a){if(o.k==='eau')water(o.x+dx,o.y,a);else if(o.k==='bolee')tnBolee(ctx,o.x+dx,o.y,1,a);else{ctx.globalAlpha=a;ctx.fillText(o.k,o.x+dx,o.y-18);ctx.globalAlpha=1}}
   function sway(now){const t=now/1000;return{a:Math.sin(t*1.3)*ivre*.09+Math.sin(t*3.1)*ivre*.02,x:Math.sin(t*.9)*ivre*14,d:ivre*18*(.6+.4*Math.sin(t*2.2))}}
   function drawIntro(now){const t=now-tS;g.begin();grr(ctx,0,0,W,H,22);ctx.save();ctx.clip();
-    const z=t<1500?1+t/1500*.06:1.06+Math.pow((t-1500)/1400,2)*3.2;ctx.save();ctx.translate(162,330);ctx.scale(z,z);ctx.translate(-162,-330);ctx.drawImage(FAC,0,0,W,H);ctx.restore();
-    if(t>1900){ctx.fillStyle=`rgba(255,214,120,${Math.min(1,(t-1900)/700)})`;ctx.fillRect(0,0,W,H)}
+    const z=t<2200?1+t/2200*.06:1.06+Math.pow((t-2200)/1400,2)*3.2;ctx.save();ctx.translate(162,330);ctx.scale(z,z);ctx.translate(-162,-330);ctx.drawImage(FAC,0,0,W,H);ctx.restore();
+    if(t>2600){ctx.fillStyle=`rgba(255,214,120,${Math.min(1,(t-2600)/1000)})`;ctx.fillRect(0,0,W,H)}
     ctx.restore()}
   function draw(now){const s=sway(now);g.begin();grr(ctx,0,0,W,H,22);ctx.save();ctx.clip();
     ctx.fillStyle='#2a1a10';ctx.fillRect(0,0,W,H);
@@ -3079,9 +3082,9 @@ function tournee(api){
     for(const p of pops){p.l-=dt;p.y-=dt*28}pops=pops.filter(p=>p.l>0);flash=Math.max(0,flash-dt*2.5);shake=Math.max(0,shake-dt*3);
     ivre=Math.max(0,ivre-dt*.006);
     if(ivre>.45&&now>hic){hic=now+3500+Math.random()*4000;pops.push({x:40+Math.random()*220,y:90+Math.random()*280,l:1.1,txt:'Hic !',c:'#ff9fd0'});beep(520,.04,'square',.04);setTimeout(()=>alive&&beep(760,.05,'square',.04),70)}
-    hud();if(!over&&left()<=0){over=true;beep(1046,.2);api.done(pts,[drinks]);return}draw(now);raf=requestAnimationFrame(loop)}
+    hud();if(!over&&left()<=0){over=true;beep(1046,.2);voixDirecte('vincent-fin',300);api.done(pts,[drinks]);return}draw(now);raf=requestAnimationFrame(loop)}
   g.cv.addEventListener('pointerdown',e=>{if(over)return;const now=performance.now();
-    if(gt(now)<0){if(!skip&&now-tS<1900){skip=true;tS=now-1900;t0=tS+INTRO}return}
+    if(gt(now)<0){if(!skip&&now-tS<2600){skip=true;tS=now-2600;t0=tS+INTRO}return}
     const p=g.pos(e),s=sway(now);
     let x=p.x-W/2-s.x,y=p.y-H/2;const c=Math.cos(-s.a),sn=Math.sin(-s.a);const px=x*c-y*sn+W/2,py=x*sn+y*c+H/2;
     let best=null,bd=34;for(const o of obj){if(o.dead)continue;const d=Math.hypot(o.x-px,o.y-18-py);if(d<bd){bd=d;best=o}}
