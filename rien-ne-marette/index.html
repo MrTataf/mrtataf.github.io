@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.48</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.49</span></div>
   </div>
 </div>
 
@@ -4250,7 +4250,7 @@ function caLen(pts){let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]
 function caPts(a,b){const o=[];for(let k=a;k<b;k++)ROUTES[k].forEach((q,i)=>{if(i||k===a)o.push(q)});return o.length?o:[[VILLES[a][1],VILLES[a][2]]]}
 let caRaf=0;
 function renderCarte(first){cancelAnimationFrame(caRaf);
-  const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab,demo=caDemoN!=null,ord=demo?caDemoOrd().slice(0,caDemoN):caOrder(caP),n=ord.length,old=demo?Math.max(0,n-1):Math.min(caSeen(caP),n),fresh=demo?n>0:!SPEC&&n>old,last=VILLES.length-1;
+  const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab,demo=caDemoN!=null,ord=demo?caDemoOrd().slice(0,caDemoN):caOrder(caP),n=ord.length,realNew=!demo&&!SPEC&&n>caSeen(caP),old=demo?Math.max(0,n-1):Math.min(SPEC?n:caSeen(caP),Math.max(0,n-1)),fresh=n>old,last=VILLES.length-1;
   $('caWho').innerHTML=ps.length>1?ps.map(p=>`<button class="pvav ${p===caP?'on':''}" data-cp="${esc(p)}">${av(p,44)}<span>${esc(p)}</span></button>`).join(''):'';
   $('caWho').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{caP=b.dataset.cp;caSel=null;caDemoN=null;renderCarte(true)});
   $('caCount').textContent=`${n}/${last}`;
@@ -4275,10 +4275,10 @@ function renderCarte(first){cancelAnimationFrame(caRaf);
     let t0=0;const step=t=>{if(!t0)t0=t+500;const f=Math.max(0,Math.min(1,(t-t0)/(DUR*1000)));a.style.strokeDashoffset=L*(1-f);const q=a.getPointAtLength(L*f);
       me.style.left=q.x/CW*100+'%';me.style.top=q.y/CH*100+'%';
       if(f>0&&!caDrag){const W=m.scrollWidth,H=m.scrollHeight,tx=q.x/CW*W-m.clientWidth/2,ty=q.y/CH*H-m.clientHeight/2;m.scrollLeft+=(tx-m.scrollLeft)*.12;m.scrollTop+=(ty-m.scrollTop)*.12}
-      if(f<1)caRaf=requestAnimationFrame(step);else{me.classList.add('arr');beep(880,.08,'triangle');setTimeout(()=>beep(1175,.12,'triangle'),110);if(n===last)confetti(220)}};
+      if(f<1)caRaf=requestAnimationFrame(step);else{me.classList.add('arr');if(realNew||demo){beep(880,.08,'triangle');setTimeout(()=>beep(1175,.12,'triangle'),110);if(n===last)confetti(220)}}};
     caRaf=requestAnimationFrame(step);
-    if(!demo){const s=LS.get('caSeen',{});s[caP]=n;LS.set('caSeen',s)}caSel=n}
-  caInfo(ord,n,fresh);renderTrainBtn();
+    if(realNew){const s=LS.get('caSeen',{});s[caP]=n;LS.set('caSeen',s)}caSel=n}
+  caInfo(ord,n,realNew||demo);renderTrainBtn();
   const dm=$('caDemo');dm.innerHTML=SPEC?`<div class="cadm">${demo?`<button class="ghost" id="caDmStop">Fin de la démo</button>`:''}<button class="btn" id="caDmGo" style="min-height:54px;margin:0;flex:1">${demo?(n>=last?'↺ Recommencer':'▶ Étape suivante'):'▶ Voir la démo du voyage'}</button></div>`:'';
   if(SPEC){$('caDmGo').onclick=()=>{caDemoN=caDemoN==null||caDemoN>=last?1:caDemoN+1;caSel=null;renderCarte(true)};const st=$('caDmStop');if(st)st.onclick=()=>{caDemoN=null;caSel=null;renderCarte(true)}}
   if(first){const k=Math.max(0,fresh?old:(caSel??n)),m=$('caMap');requestAnimationFrame(()=>{const W=m.scrollWidth,H=m.scrollHeight;m.scrollLeft=VILLES[k][1]/CW*W-m.clientWidth/2;m.scrollTop=VILLES[k][2]/CH*H-m.clientHeight/2})}}
