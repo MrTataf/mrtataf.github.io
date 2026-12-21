@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.77</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.78</span></div>
   </div>
 </div>
 
@@ -4470,19 +4470,19 @@ async function cpBackCanvas(k){const W=1572,H=1001,c=document.createElement('can
   const v=x.createRadialGradient(W/2,H/2,H*.4,W/2,H/2,W*.68);v.addColorStop(0,'#0000');v.addColorStop(1,'rgba(110,70,20,.35)');x.fillStyle=v;x.fillRect(0,0,W,H);
   x.strokeStyle='#8a6a3a';x.lineWidth=3;x.strokeRect(26,26,W-52,H-52);
   x.fillStyle='#5a4a35';x.textAlign='center';x.font='46px "Special Elite"';x.fillText('C A R T E   P O S T A L E',W/2,92);
-  x.font='22px "Special Elite"';x.fillText('Correspondance',W*.29,132);x.fillText('Adresse',W*.8,132);
-  const DX=Math.round(W*.585);x.strokeStyle='#6b5536';x.lineWidth=2.5;x.beginPath();x.moveTo(DX,150);x.lineTo(DX,H-80);x.stroke();
+  x.font='22px "Special Elite"';const DX=Math.round(W*.70);x.fillText('Correspondance',DX/2,132);x.fillText('Adresse',(DX+W)/2,132);
+  x.strokeStyle='#6b5536';x.lineWidth=2.5;x.beginPath();x.moveTo(DX,150);x.lineTo(DX,H-80);x.stroke();
   x.textAlign='left';x.fillStyle='#22336b';const SAL=['Mes bien chers,','Bien chers tous,','Mes chers petits,','Chers tous trois,','Mes chers enfants,'],FIN=['Je vous embrasse bien affectueusement.','Mille affectueuses pensées.','Je vous embrasse de tout cœur.','Bien des choses à vous trois.','Affectueusement vôtre.'];const TXT=(k===0?'':SAL[k%SAL.length]+'\n')+(CPDOS[k]||('Bons baisers de '+nm+' !'))+'\n'+FIN[k%FIN.length];let fs=46,L2,lh;for(;fs>26;fs-=2){x.font=`${fs}px ${CPHAND}`;L2=cpWrap(x,TXT,DX-130);lh=Math.round(fs*1.8);if(L2.length*lh<=640)break}
   let y=240;x.save();x.rotate(-.012);for(const l of L2){x.fillText(l,70,y);y+=lh}x.font=`34px ${CPHAND}`;x.textAlign='right';x.fillText('Votre vieux voyageur',DX-60,Math.min(y+24,H-100));x.textAlign='left';x.restore();x.font=`28px ${CPHAND}`;x.fillStyle='#22336b';x.textAlign='right';x.fillText(nm+', le '+dl.slice(1).join(' '),DX-50,170);x.textAlign='left';
   const st=await cpLoad('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(CPSTAMP.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')));
   x.save();x.translate(W-150,250);x.rotate(.05);x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=8;x.shadowOffsetY=3;x.fillStyle='#fdf8ec';x.fillRect(-82,-100,164,200);x.shadowColor='#0000';x.filter='sepia(.35)';x.drawImage(st,-72,-90,144,180);x.filter='none';
   x.fillStyle='#ede1c6';for(let t=-82;t<=82;t+=10){for(const yy of[-100,100]){x.beginPath();x.arc(t,yy,4,0,6.3);x.fill()}}for(let t=-100;t<=100;t+=10){for(const xx of[-82,82]){x.beginPath();x.arc(xx,t,4,0,6.3);x.fill()}}x.restore();
-  x.save();x.translate(W-330,265);x.rotate(-.22);x.strokeStyle='rgba(40,50,90,.75)';x.fillStyle='rgba(40,50,90,.8)';x.lineWidth=4;x.beginPath();x.arc(0,0,98,0,6.3);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,64,0,6.3);x.stroke();
+  x.save();x.translate(W-300,300);x.rotate(-.22);x.strokeStyle='rgba(40,50,90,.75)';x.fillStyle='rgba(40,50,90,.8)';x.lineWidth=4;x.beginPath();x.arc(0,0,98,0,6.3);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,64,0,6.3);x.stroke();
   x.textAlign='center';x.font='bold 30px "Special Elite"';x.fillText((dl[1]||'')+' '+(dl[2]||'').slice(0,3).toUpperCase()+'.',0,-2);x.font='bold 26px "Special Elite"';x.fillText(d.slice(0,4),0,30);
   const tc=nm.toUpperCase();x.font='bold 19px "Special Elite"';const ang=Math.min(.11,3.1/tc.length);for(let i=0;i<tc.length;i++){x.save();x.rotate((i-(tc.length-1)/2)*ang);x.translate(0,-80);x.fillText(tc[i],0,0);x.restore()}
   x.lineWidth=3;for(let i=0;i<5;i++){x.beginPath();x.moveTo(104,-48+i*24);for(let t=0;t<=170;t+=10)x.lineTo(104+t,-48+i*24+Math.sin(t/14)*6);x.stroke()}x.restore();
-  x.strokeStyle='#8a7350';x.lineWidth=2;for(let i=0;i<4;i++){const ly=520+i*92;x.beginPath();x.moveTo(DX+60,ly);x.lineTo(W-80,ly);x.stroke()}
-  x.fillStyle='#22336b';x.font=`32px ${CPHAND}`;x.fillText('Mademoiselle Léa,',DX+80,505);x.fillText('Monsieur Yaël et',DX+80,597);x.fillText('Mademoiselle Anaïs',DX+80,689);x.font='34px "Special Elite"';x.fillStyle='#3a3020';x.fillText('56 — MORBIHAN',DX+80,781);x.font=`26px ${CPHAND}`;x.fillStyle='#22336b';x.fillText('Tour du Morbihan',DX+80,860);
+  x.strokeStyle='#8a7350';x.lineWidth=2;for(let i=0;i<4;i++){const ly=520+i*92;x.beginPath();x.moveTo(DX+30,ly);x.lineTo(W-60,ly);x.stroke()}
+  x.fillStyle='#22336b';x.font=`30px ${CPHAND}`;x.fillText('Mademoiselle Léa,',DX+40,505);x.fillText('Monsieur Yaël et',DX+40,597);x.fillText('Mademoiselle Anaïs',DX+40,689);x.font='32px "Special Elite"';x.fillStyle='#3a3020';x.fillText('56 — MORBIHAN',DX+40,781);x.font=`26px ${CPHAND}`;x.fillStyle='#22336b';x.fillText('Tour du Morbihan',DX+40,860);
   const n=document.createElement('canvas');n.width=300;n.height=300;const nx=n.getContext('2d'),id=nx.createImageData(300,300);for(let i=0;i<id.data.length;i+=4){const q=128+(Math.random()-.5)*90;id.data[i]=id.data[i+1]=id.data[i+2]=q;id.data[i+3]=30}nx.putImageData(id,0,0);x.fillStyle=x.createPattern(n,'repeat');x.fillRect(0,0,W,H);
   return c}
 async function cpFrontCanvas(k){if(CPFULL[k]){const i=await cpLoad(CPFULL[k]),c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);return c}return cpCanvas(k)}
