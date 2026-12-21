@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.55</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.56</span></div>
   </div>
 </div>
 
@@ -3097,7 +3097,7 @@ function tournee(api){voixDirecte('vincent-apero',250);
     let best=null,bd=34;for(const o of obj){if(o.dead||o.fill)continue;const d=Math.hypot(o.x-px,o.y-18-py);if(d<bd){bd=d;best=o}}
     if(!best)return;
     if(best.k==='vide'){best.fill=now;pts+=3;api.streak(1,8);beep(240,.25,'sine',.05);setTimeout(()=>alive&&beep(520,.08,'triangle'),380);
-      if(now-lastTrou>6000){lastTrou=now;voixDirecte('vincent-trou2')}
+      if(now-lastTrou>6000){lastTrou=now;voixDirecte('vincent-trou3')}
       pops.push({x:best.x,y:best.y-56,l:1.1,txt:'Remplie ! +3',c:'#ffd23f'});hud();return}
     best.dead=true;
     if(best.k==='eau'){pts-=3;flash=1;shake=1;api.streak(0);hudFlash('Points','−3');beep(110,.35,'sawtooth',.09);try{navigator.vibrate&&navigator.vibrate(90)}catch(_){}
