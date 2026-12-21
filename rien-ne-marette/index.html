@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.75</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.76</span></div>
   </div>
 </div>
 
@@ -476,7 +476,7 @@ body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tmem,#tring,
 .cpcard.cpfull{padding:0!important;background:none!important;box-shadow:0 14px 40px #000a!important;border-radius:0!important}.cpcard.cpfull img{display:block;width:100%;height:auto;border-radius:6px}
 .cpflip{perspective:1600px;cursor:pointer}.cpfin{position:relative;transition:transform .9s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d}.cpflip.on .cpfin{transform:rotateY(180deg)}
 .cpface{backface-visibility:hidden;-webkit-backface-visibility:hidden;animation:none!important;transform:none!important}.cpback{position:absolute;inset:0;transform:rotateY(180deg)!important;display:flex;align-items:center;justify-content:center;background:#ede1c6;border-radius:6px;box-shadow:0 14px 40px #000a;overflow:hidden}.cpback img{width:100%;height:100%;object-fit:cover;display:block}.cpwait{font-size:40px;opacity:.4}
-.cpland{position:fixed;inset:0;z-index:9500;background:#0b1622;display:flex;align-items:center;justify-content:center;animation:cpIn .25s ease both}.cpland img{width:calc(100vh - 24px);height:auto;max-height:calc(100vw - 24px);object-fit:contain;transform:rotate(90deg);box-shadow:0 10px 40px #000}@media(orientation:landscape){.cpland img{transform:none;width:auto;max-width:96vw;max-height:94vh}}
+.cpland{position:fixed;inset:0;z-index:9500;background:#0b1622;display:flex;align-items:center;justify-content:center;animation:cpIn .25s ease both}.cpland img{flex:none;position:absolute;left:50%;top:50%;width:min(calc(100vh - 16px),calc((100vw - 16px)*1.5704));height:auto;max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);box-shadow:0 10px 40px #000}@media(orientation:landscape){.cpland img{transform:translate(-50%,-50%);width:min(calc(100vw - 16px),calc((100vh - 16px)*1.5704))}}
 .cpbtns{display:flex;gap:8px;flex-wrap:wrap}.cpbtns .capc{flex:1;margin:0;min-width:0;white-space:nowrap;font-size:14px;padding:0 6px}
 .cpmenu{position:absolute;inset:0;pointer-events:none;z-index:5;animation:cpIn .2s ease both}.cpmenu>div{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:8px}.cpmt{bottom:calc(100% + 10px)}.cpmb{top:calc(100% - 24px)}.cpmenu button{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:13px;background:#1f3a5a;color:#fff;font-weight:800;font-size:15px;box-shadow:0 4px 12px #0008;white-space:nowrap}
 @keyframes spin{to{transform:rotate(360deg)}}
