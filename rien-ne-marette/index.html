@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.56</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.57</span></div>
   </div>
 </div>
 
@@ -4208,10 +4208,10 @@ const trainBest=(p,g,m)=>(trainRec[p]||{})[trainKey(g,m)];
 const unlockedFor=p=>VISIT||isAdminDevice()?ORDER.slice():ORDER.filter(g=>rows.some(r=>r.player===p&&(r.game||'golf')===g&&!isForfeit(r)));
 function renderTrainBtn(){const el=$('trainEntry');if(!tab){el.innerHTML='';return}const n=Math.max(...tab.map(p=>unlockedFor(p).length));
   const nw=typeof caNew==='function'&&caNew(),cn=SPEC?0:Math.max(0,...tab.map(p=>caOrder(p).length));
-  el.innerHTML=`<button class="camini" id="carteBtn" aria-label="Le Tour du Morbihan">${caMiniHTML()}<span class="camcap"><span><b>🗺️ Le Tour du Morbihan</b><small>${SPEC?(caDm()!=null?'Démo : '+caDm()+'/'+(VILLES.length-1)+' étapes · '+Math.round(caLen(caPts(0,caDm()))*KMPX)+' km parcourus':'Suivre leur voyage'):cn+'/'+(VILLES.length-1)+' étapes · '+Math.round(caLen(caPts(0,cn))*KMPX)+' km parcourus'}</small></span><span class="chev">›</span></span>${nw?'<i class="canw camb">Nouvelle étape !</i>':''}</button>`+(n?`<button class="trainBtn" id="trainBtn"><span class="ti">🎮</span><span><b>Entraînement</b><small>${n}/${ORDER.length} jeux débloqués</small></span><span class="chev">›</span></button>`:'');
+  el.innerHTML=`<button class="camini" id="carteBtn" aria-label="Le Tour du Morbihan">${caMiniHTML()}<span class="camcap"><span><b>🗺️ Le Tour du Morbihan</b><small>${SPEC?(caDmOn()?'Démo du voyage':'Suivre leur voyage'):cn+'/'+(VILLES.length-1)+' étapes · '+Math.round(caLen(caPts(0,cn))*KMPX)+' km parcourus'}</small></span><span class="chev">›</span></span>${nw?'<i class="canw camb">Nouvelle étape !</i>':''}</button>`+(n?`<button class="trainBtn" id="trainBtn"><span class="ti">🎮</span><span><b>Entraînement</b><small>${n}/${ORDER.length} jeux débloqués</small></span><span class="chev">›</span></button>`:'');
   if(n)$('trainBtn').onclick=()=>openTrain();$('carteBtn').onclick=()=>openCarte();caMiniPlace()}
 /* aperçu de la carte sur l'accueil : centré sur le joueur le plus avancé de la tablette */
-const caDm=()=>SPEC?LS.get('caDemo',null):null,caDmP=()=>LS.get('caDemoP','Léa'),caOrdX=p=>caDm()!=null&&p===caDmP()?caDemoOrd().slice(0,caDm()):caOrder(p);
+const caOrdX=p=>caDmOn()?caDemoOrd().slice(0,caDmGet(p)):caOrder(p);
 function caMiniHTML(){const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab,last=VILLES.length-1,pos=ps.map(p=>[p,Math.min(last,caOrdX(p).length)]),lead=Math.max(0,...pos.map(q=>q[1])),ord=caOrdX((pos.find(q=>q[1]===lead)||[ps[0]])[0]),S=pts=>pts.map(q=>q[0]+','+q[1]).join(' ');
   let h=`<div class="camin" id="caMini" data-k="${lead}"><img src="decor/morbihan.webp" alt="" draggable="false"><svg viewBox="0 0 1680 1420" preserveAspectRatio="none"><polyline points="${S(caPts(0,last))}" fill="none" stroke="#16304a" stroke-opacity=".6" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/><polyline points="${S(caPts(0,lead))}" fill="none" stroke="#0009" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${S(caPts(0,lead))}" fill="none" stroke="#ffd23f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const L=k=>`left:${VILLES[k][1]/CW*100}%;top:${VILLES[k][2]/CH*100}%`;
@@ -4262,17 +4262,18 @@ async function caJingle(){if(!SND)return;try{AC=AC||new(window.AudioContext||win
   if(!caJbuf){const r=await fetch('musique/crach-phrase.opus');caJbuf=await AC.decodeAudioData(await r.arrayBuffer())}
   const src=AC.createBufferSource(),g=AC.createGain();g.gain.value=.9;src.buffer=caJbuf;src.connect(g);g.connect(AC.destination);
   const mv=MUSIC.volume;if(!MUSIC.paused)MUSIC.volume=Math.min(mv,.08);src.onended=()=>{if(musOn)MUSIC.volume=MUS_VOL};src.start()}catch(e){}}
-function openCarte(){if(!tab)return;caJingle();const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab;if(SPEC&&caDemoN==null){caDemoN=LS.get('caDemo',null);caP=LS.get('caDemoP',caP)}if(!ps.includes(caP))caP=ps[0];caSel=null;go('carte');caZoom(caZ);renderCarte(true)}
-let caDemoN=null;const caDemoSet=v=>{caDemoN=v;LS.set('caDemo',v)};
+function openCarte(){if(!tab)return;caJingle();const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab;if(!ps.includes(caP))caP=ps[0];caSel=null;go('carte');caZoom(caZ);renderCarte(true)}
+const caDmOn=()=>SPEC&&!!LS.get('caDmOn',false),caDmMap=()=>LS.get('caDmMap',{}),caDmGet=p=>caDmMap()[p]||0;
+const caDmSetP=(p,v)=>{const m=caDmMap();m[p]=v;LS.set('caDmMap',m)},caDmStart=()=>{LS.set('caDmOn',true)},caDmStop=()=>{LS.set('caDmOn',false);LS.set('caDmMap',{})};
 function caDemoOrd(){const o=[];for(let k=0;o.length<VILLES.length-1&&k<400;k++){const g=gameOf(dayKey(new Date(Date.parse(CUT+'T12:00:00')+k*864e5)));if(!o.includes(g))o.push(g)}return o}
 const KMPX=.0745;
 function caLen(pts){let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);return L}
 function caPts(a,b){const o=[];for(let k=a;k<b;k++)ROUTES[k].forEach((q,i)=>{if(i||k===a)o.push(q)});return o.length?o:[[VILLES[a][1],VILLES[a][2]]]}
 let caRaf=0;
 function renderCarte(first){cancelAnimationFrame(caRaf);
-  const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab,demo=caDemoN!=null,ord=demo?caDemoOrd().slice(0,caDemoN):caOrder(caP),n=ord.length,realNew=!demo&&!SPEC&&n>caSeen(caP),old=demo?Math.max(0,n-1):Math.min(SPEC?n:caSeen(caP),Math.max(0,n-1)),fresh=n>old,last=VILLES.length-1;
+  const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab,demo=caDmOn(),ord=caOrdX(caP),n=ord.length,realNew=!demo&&!SPEC&&n>caSeen(caP),old=demo?Math.max(0,n-1):Math.min(SPEC?n:caSeen(caP),Math.max(0,n-1)),fresh=n>old,last=VILLES.length-1;
   $('caWho').innerHTML=ps.length>1?ps.map(p=>`<button class="pvav ${p===caP?'on':''}" data-cp="${esc(p)}">${av(p,44)}<span>${esc(p)}</span></button>`).join(''):'';
-  $('caWho').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{caP=b.dataset.cp;caSel=null;caDemoSet(null);renderCarte(true)});
+  $('caWho').querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{caP=b.dataset.cp;caSel=null;renderCarte(true)});
   $('caCount').textContent=`${n}/${last}`;
   const km=Math.round(caLen(caPts(0,n))*KMPX),tot=Math.round(caLen(caPts(0,last))*KMPX);
   $('caStats').innerHTML=`<div><b>${n}<small>/${last}</small></b><span>étapes</span></div><div><b>${km}<small> km</small></b><span>parcourus</span></div><div><b class="nx">${n>=last?'🏁':esc(VILLES[n+1][0])}</b><span>${n>=last?'Tour bouclé !':'à '+Math.max(1,Math.round(caLen(caPts(n,n+1))*KMPX))+' km'}</span></div>`;
@@ -4286,11 +4287,11 @@ function renderCarte(first){cancelAnimationFrame(caRaf);
     const lit=k<=n,g=ord[k-1],isNew=fresh&&k>old&&k<=n;
     return lit?`<button class="capin on${isNew?' nw':''}" data-k="${k}" style="${L}${isNew?`;animation-delay:${(.5+DUR*(k-old)/(n-old)).toFixed(2)}s`:''}">${k===last?'🏁':GICON[g]||'🎲'}</button>`:`<button class="capin off" data-k="${k}" style="${L}" aria-label="Étape ${k}"></button>`};
   /* les autres joueurs : petites photos à leur position, pour la course */
-  let oth='';if(!demo){const at={};for(const p of ps){if(p===caP)continue;const m=caOrder(p).length;(at[m]=at[m]||[]).push(p)}
+  let oth='';{const at={};for(const p of ps){if(p===caP)continue;const m=caOrdX(p).length;(at[m]=at[m]||[]).push(p)}
     for(const m in at)at[m].forEach((p,i)=>{oth+=`<button class="caoth" data-cp="${esc(p)}" style="left:${VILLES[m][1]/CW*100}%;top:${VILLES[m][2]/CH*100}%;margin-left:calc(${(i-(at[m].length-1)/2)*26+(+m===n?30:0)}px * var(--pz,1))">${av(p,30)}</button>`})}
   $('caPins').innerHTML=VILLES.map((_,k)=>pin(k)).join('')+oth+`<div class="cainme" id="caMe" style="left:${VILLES[fresh?old:n][1]/CW*100}%;top:${VILLES[fresh?old:n][2]/CH*100}%">${av(caP,44)}</div>`;
   $('caPins').querySelectorAll('[data-k]').forEach(b=>b.onclick=e=>{e.stopPropagation();caSel=+b.dataset.k;caInfo(ord,n)});
-  $('caPins').querySelectorAll('.caoth').forEach(b=>b.onclick=e=>{e.stopPropagation();caP=b.dataset.cp;caSel=null;caDemoSet(null);renderCarte(true)});
+  $('caPins').querySelectorAll('.caoth').forEach(b=>b.onclick=e=>{e.stopPropagation();caP=b.dataset.cp;caSel=null;renderCarte(true)});
   if(fresh){const a=$('caAnim'),L=a.getTotalLength(),me=$('caMe'),m=$('caMap');a.style.strokeDasharray=L;a.style.strokeDashoffset=L;
     let t0=0;const step=t=>{if(!t0)t0=t+500;const f=Math.max(0,Math.min(1,(t-t0)/(DUR*1000)));a.style.strokeDashoffset=L*(1-f);const q=a.getPointAtLength(L*f);
       me.style.left=q.x/CW*100+'%';me.style.top=q.y/CH*100+'%';
@@ -4300,7 +4301,7 @@ function renderCarte(first){cancelAnimationFrame(caRaf);
     if(realNew){const s=LS.get('caSeen',{});s[caP]=n;LS.set('caSeen',s)}caSel=n}
   caInfo(ord,n,realNew||demo);renderTrainBtn();
   const dm=$('caDemo');dm.innerHTML=SPEC?`<div class="cadm">${demo?`<button class="ghost" id="caDmStop">Fin de la démo</button>`:''}<button class="btn" id="caDmGo" style="min-height:54px;margin:0;flex:1">${demo?(n>=last?'↺ Recommencer':'▶ Étape suivante'):'▶ Voir la démo du voyage'}</button></div>`:'';
-  if(SPEC){$('caDmGo').onclick=()=>{caDemoSet(caDemoN==null||caDemoN>=last?1:caDemoN+1);LS.set('caDemoP',caP);caSel=null;renderCarte(true)};const st=$('caDmStop');if(st)st.onclick=()=>{caDemoSet(null);caSel=null;renderCarte(true)}}
+  if(SPEC){$('caDmGo').onclick=()=>{caDmStart();caDmSetP(caP,!demo||n>=last?1:n+1);caSel=null;renderCarte(true)};const st=$('caDmStop');if(st)st.onclick=()=>{caDmStop();caSel=null;renderCarte(true)}}
   if(first){const k=Math.max(0,fresh?old:(caSel??n)),m=$('caMap');requestAnimationFrame(()=>{const W=m.scrollWidth,H=m.scrollHeight;m.scrollLeft=VILLES[k][1]/CW*W-m.clientWidth/2;m.scrollTop=VILLES[k][2]/CH*H-m.clientHeight/2})}}
 
 let caZ=2.2,caDrag=0;
