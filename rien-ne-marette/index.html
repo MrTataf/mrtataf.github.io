@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.68</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.69</span></div>
   </div>
 </div>
 
@@ -4381,7 +4381,7 @@ async function cpCanvas(k){const W=1500,P=44,IW=W-2*P,IH=Math.round(IW*9/16),H=P
 async function cpSave(k,share){try{const c=await cpCanvas(k),b=await new Promise(r=>c.toBlob(r,'image/jpeg',.92)),fn='Carte postale - '+VILLES[k][0]+'.jpg',f=new File([b],fn,{type:'image/jpeg'});
   if(share&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Bons baisers de '+VILLES[k][0]});return}
   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast('Carte postale enregistrée 📮')}catch(e){}}
-function cpMenu(k,el){document.querySelectorAll('.cpmenu').forEach(m=>m.remove());const m=document.createElement('div');m.className='cpmenu';m.innerHTML=`<button data-a="s">💾 Enregistrer</button><button data-a="p">📤 Partager</button>`;el.appendChild(m);
+function cpMenu(k,el){document.querySelectorAll('.cpmenu').forEach(m=>m.remove());const m=document.createElement('div');m.className='cpmenu';m.innerHTML=`<button data-a="s">💾 Enregistrer</button><button data-a="p">📤 Partager</button>`;el.appendChild(m);setTimeout(()=>{if(m.isConnected){m.style.transition='opacity .3s';m.style.opacity=0;setTimeout(()=>m.remove(),300)}},3000);
   m.onclick=e=>{e.stopPropagation();const a=e.target.closest('[data-a]');if(!a)return;m.remove();cpSave(k,a.dataset.a==='p')}}
 /* à côté : l'étape, le jour, le défi et les scores */
 function cpInfo(k){const d=caDmOn()||k>caToday()||!caStarted()?null:caDayOf(k),g=caGameAt(k),G=GAMES[g],P3=['Léa','Yaël','Anaïs'];
