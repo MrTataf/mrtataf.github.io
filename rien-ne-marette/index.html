@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.76</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.77</span></div>
   </div>
 </div>
 
@@ -476,7 +476,7 @@ body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tmem,#tring,
 .cpcard.cpfull{padding:0!important;background:none!important;box-shadow:0 14px 40px #000a!important;border-radius:0!important}.cpcard.cpfull img{display:block;width:100%;height:auto;border-radius:6px}
 .cpflip{perspective:1600px;cursor:pointer}.cpfin{position:relative;transition:transform .9s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d}.cpflip.on .cpfin{transform:rotateY(180deg)}
 .cpface{backface-visibility:hidden;-webkit-backface-visibility:hidden;animation:none!important;transform:none!important}.cpback{position:absolute;inset:0;transform:rotateY(180deg)!important;display:flex;align-items:center;justify-content:center;background:#ede1c6;border-radius:6px;box-shadow:0 14px 40px #000a;overflow:hidden}.cpback img{width:100%;height:100%;object-fit:cover;display:block}.cpwait{font-size:40px;opacity:.4}
-.cpland{position:fixed;inset:0;z-index:9500;background:#0b1622;display:flex;align-items:center;justify-content:center;animation:cpIn .25s ease both}.cpland img{flex:none;position:absolute;left:50%;top:50%;width:min(calc(100vh - 16px),calc((100vw - 16px)*1.5704));height:auto;max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);box-shadow:0 10px 40px #000}@media(orientation:landscape){.cpland img{transform:translate(-50%,-50%);width:min(calc(100vw - 16px),calc((100vh - 16px)*1.5704))}}
+.cpland{position:fixed;inset:0;z-index:9500;background:#0b1622;display:flex;align-items:center;justify-content:center;animation:cpIn .25s ease both}.cplw{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}.cpland{touch-action:none}.cplx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#0b1622cc;color:#fff;font-size:20px;box-shadow:0 2px 8px #0006}.cpland img{flex:none;position:absolute;left:50%;top:50%;width:min(calc(100vh - 16px),calc((100vw - 16px)*1.5704));height:auto;max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);box-shadow:0 10px 40px #000}@media(orientation:landscape){.cpland img{transform:translate(-50%,-50%);width:min(calc(100vw - 16px),calc((100vh - 16px)*1.5704))}}
 .cpbtns{display:flex;gap:8px;flex-wrap:wrap}.cpbtns .capc{flex:1;margin:0;min-width:0;white-space:nowrap;font-size:14px;padding:0 6px}
 .cpmenu{position:absolute;inset:0;pointer-events:none;z-index:5;animation:cpIn .2s ease both}.cpmenu>div{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:8px}.cpmt{bottom:calc(100% + 10px)}.cpmb{top:calc(100% - 24px)}.cpmenu button{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:13px;background:#1f3a5a;color:#fff;font-weight:800;font-size:15px;box-shadow:0 4px 12px #0008;white-space:nowrap}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -4494,7 +4494,7 @@ async function cpVerso(k){const o=document.createElement('div');o.className='cpo
   cpBackCanvas(k).then(c=>{const b=o.querySelector('.cpback');b.innerHTML='';const im=new Image();im.src=c.toDataURL('image/jpeg',.9);b.appendChild(im)});
   setTimeout(()=>fl.classList.add('on'),450);
   o.onclick=async e=>{const a=e.target.closest('[data-a]');if(e.target.closest('.cpflip')||a&&a.dataset.a==='f'){fl.classList.toggle('on');return}
-    if(a&&a.dataset.a==='l'){const im=o.querySelector('.cpback img');if(!im)return;const z=document.createElement('div');z.className='cpland';z.innerHTML=`<img src="${im.src}" alt="">`;document.body.appendChild(z);z.onclick=()=>z.remove();return}
+    if(a&&a.dataset.a==='l'){const im=o.querySelector('.cpback img');if(!im)return;const z=document.createElement('div');z.className='cpland';z.innerHTML=`<div class="cplw"><img src="${im.src}" alt=""></div><button class="cplx">✕</button>`;document.body.appendChild(z);cpPinch(z);return}
     if(a){try{const bl=await cpBothBlob(k),fn='Carte postale - '+VILLES[k][0]+' (recto verso).jpg',f=new File([bl],fn,{type:'image/jpeg'});
       if(a.dataset.a==='p'&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Bons baisers de '+VILLES[k][0]});return}
       const l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download=fn;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},1500);toast('Carte postale enregistrée 📮')}catch(err){}return}
@@ -4599,6 +4599,21 @@ let booted=false;const skip=async()=>{if(booted)return;booted=true;
   await firstLoad;checkForfeits();tab?(LS.get('tourDone',0)?home():startTour()):go('who')};
 $('splash').addEventListener('click',skip);
 }
+
+function cpPinch(z){const w=z.querySelector('.cplw'),P=new Map();let sc=1,tx=0,ty=0,d0=0,s0=1,m0=null,mv=0,lastTap=0;
+ const ap=()=>{w.style.transform=`translate(${tx}px,${ty}px) scale(${sc})`};
+ const clamp=()=>{if(sc<=1){sc=1;tx=0;ty=0;return}const mx=innerWidth*(sc-1)/2+40,my=innerHeight*(sc-1)/2+40;tx=Math.max(-mx,Math.min(mx,tx));ty=Math.max(-my,Math.min(my,ty))};
+ const mid=()=>{const a=[...P.values()];return{x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)}};
+ z.querySelector('.cplx').onclick=e=>{e.stopPropagation();z.remove()};
+ z.addEventListener('pointerdown',e=>{if(e.target.closest('.cplx'))return;z.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});if(P.size===1){mv=0;m0={x:e.clientX,y:e.clientY,tx,ty}}if(P.size===2){const m=mid();d0=m.d;s0=sc;m0={x:m.x,y:m.y,tx,ty};mv=99}});
+ z.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(P.size>=2){const m=mid(),cx=innerWidth/2,cy=innerHeight/2,ns=Math.max(1,Math.min(5,s0*m.d/d0)),k=ns/s0;
+   tx=(m0.tx-(m0.x-cx))*k+(m.x-cx);ty=(m0.ty-(m0.y-cy))*k+(m.y-cy);sc=ns;clamp();ap()}
+  else if(m0){const dx=e.clientX-m0.x,dy=e.clientY-m0.y;mv=Math.max(mv,Math.hypot(dx,dy));if(sc>1){tx=m0.tx+dx;ty=m0.ty+dy;clamp();ap()}}});
+ const up=e=>{if(!P.has(e.pointerId))return;P.delete(e.pointerId);
+  if(P.size===1){const a=[...P.values()][0];m0={x:a.x,y:a.y,tx,ty}}
+  if(P.size===0){if(mv<8){const t=Date.now();if(t-lastTap<300){if(sc>1){sc=1;tx=0;ty=0}else{const cx=innerWidth/2,cy=innerHeight/2;sc=2.5;tx=-(e.clientX-cx)*1.5;ty=-(e.clientY-cy)*1.5;clamp()}w.style.transition='transform .25s';ap();setTimeout(()=>w.style.transition='',260);lastTap=0}else lastTap=t}m0=null}};
+ z.addEventListener('pointerup',up);z.addEventListener('pointercancel',up)}
 </script>
 </body>
 </html>
