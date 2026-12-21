@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.61</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.62</span></div>
   </div>
 </div>
 
@@ -4348,7 +4348,7 @@ function caZoom(z,cx,cy){const m=$('caMap'),c=$('caIn');z=Math.max(Math.max(1,m.
   m.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault()}},true)})();
 
 /* =================== CARTES POSTALES : une par ville, avec les résultats du jour =================== */
-const CPIMG={};/* illustrations des villes : cartes/<n°>.webp quand elles existent */
+const CPIMG={3:'cartes/3.webp'};/* illustrations des villes : cartes/<n°>.webp quand elles existent */
 function caPostcard(k){const last=VILLES.length-1,d=caDmOn()?null:caDayOf(k),g=caOrdN(k)[k-1],G=GAMES[g],P3=['Léa','Yaël','Anaïs'],nm=VILLES[k][0];
   const rs=d?P3.map(p=>rows.find(r=>r.player===p&&r.day===d)):[null,null,null],ok=rs.filter(r=>r&&!isForfeit(r)).map(r=>r.strokes),bst=ok.length?(G.better==='high'?Math.max(...ok):Math.min(...ok)):null;
   const ill=CPIMG[k]?`<img src="${CPIMG[k]}" alt="">`:(()=>{const Z=3.2,bh=Z*CH/CW,h=9/16,px=(VILLES[k][1]/CW*Z-.5)/(Z-1)*100,py=(VILLES[k][2]/CH*bh-h/2)/(bh-h)*100;return `<div class="cpmap" style="background-size:${Z*100}% auto;background-position:${Math.max(0,Math.min(100,px))}% ${Math.max(0,Math.min(100,py))}%"></div>`})();
