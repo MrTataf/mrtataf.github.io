@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.53</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.54</span></div>
   </div>
 </div>
 
@@ -844,7 +844,7 @@ const GAMES={
   place:{name:'La Bonne Place',kind:'Concentration',rule:'💬 : touche la direction que dit le mot. 📍 : touche l\'endroit où le mot est placé. 20 mots, une erreur coûte 2 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:place},
   stop:{name:'Stop !',kind:'Réflexes',rule:'Touche l\'écran dès que le rond devient vert… sauf s\'il passe au rouge juste après : là, retiens ton doigt ! 20 signaux. Trop tôt : +1 s, raté : +1,5 s.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:stopsig},
   dejavu:{name:'Déjà vu ?',kind:'Mémoire',rule:'Des images défilent. Touche « Déjà vu ! » quand l\'image est la même que l\'avant-dernière (pas celle d\'avant : celle d\'encore avant). Une bonne réponse : +1, une fausse : −1.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:dejavu},
-  tournee:{name:'La Tournée',kind:'Réflexes',rule:'Tournée générale au Ty Marette, à Locoal-Mendon ! Des verres glissent sur le comptoir : touche-les pour les boire (+1, et +3 pour le champagne 🍾). Mais gare au verre d\'eau : −3 ! Et plus tu bois, plus ça tangue… 40 secondes.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:tournee},
+  tournee:{name:'La Tournée',kind:'Réflexes',rule:'Tournée générale au Ty Marette, à Locoal-Mendon ! Des verres glissent sur le comptoir : touche-les pour les boire (+1, et +3 pour le champagne 🍾). Les pintes vides ? Touche-les pour les remplir : +3 ! Mais gare au verre d\'eau : −3 ! Et plus tu bois, plus ça tangue… 40 secondes.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:tournee},
   crepes:{name:'Les Crêpes',kind:'Adresse',rule:'Trois billigs, des crêpes qui cuisent. Touche une crêpe quand elle est bien dorée pour la retourner, puis encore pour la servir. 45 secondes.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:crepes},
 };
 const ORDER=Object.keys(GAMES);
@@ -3042,9 +3042,9 @@ async function voixDirecte(n,delay=0){if(!SND)return;voixUntil=Date.now()+delay+
 function tournee(api){voixDirecte('vincent-apero',250);
   const W=300,H=440,R=api.rng('tn'),g=gcanvas(api,W,H),ctx=g.ctx,DUR=40000*(api.mult||1),LY=[142,238,334,428],INTRO=3600;
   const DR=['bolee','bolee','bolee','🍺','🍷','🥃','🍸','🍹'];
-  const plan=[];{let t=200;while(t<DUR-600){const fr=t/DUR,l=Math.floor(R()*4),dir=l%2?-1:1,sp=55+fr*70+R()*35,u=R(),k=u<.26+fr*.12?'eau':u<.32+fr*.12?'🍾':DR[Math.floor(R()*DR.length)];plan.push({t,l,dir,sp,k});t+=400-fr*170+R()*200}}
+  const plan=[];{let t=200;while(t<DUR-600){const fr=t/DUR,l=Math.floor(R()*4),dir=l%2?-1:1,sp=55+fr*70+R()*35,u=R(),k=u<.26+fr*.12?'eau':u<.32+fr*.12?'🍾':u<.41+fr*.12?'vide':DR[Math.floor(R()*DR.length)];plan.push({t,l,dir,sp,k});t+=400-fr*170+R()*200}}
   const FAC=tnFacade(W,H),INT=tnInterior(W,H,LY);
-  let obj=[],j=0,pts=0,drinks=0,ivre=0,tS=performance.now(),t0=tS+INTRO,alive=true,raf=0,last=0,over=false,pops=[],splash=[],flash=0,shake=0,hic=0,skip=false;
+  let lastTrou=0,obj=[],j=0,pts=0,drinks=0,ivre=0,tS=performance.now(),t0=tS+INTRO,alive=true,raf=0,last=0,over=false,pops=[],splash=[],flash=0,shake=0,hic=0,skip=false;
   const gt=now=>now-t0,left=()=>Math.max(0,Math.min(DUR,DUR-gt(performance.now())));
   const gl=()=>(ivre*2.4).toFixed(1).replace('.',',')+' g';
   const hud=()=>api.hud([[Math.ceil(left()/1000)+' s','Temps'],[pts,'Points'],[gl(),'Alcoolémie']]);
@@ -3054,7 +3054,14 @@ function tournee(api){voixDirecte('vincent-apero',250);
     ctx.fillStyle='#6cc8ffcc';ctx.beginPath();ctx.moveTo(-11,-24);ctx.lineTo(11,-24);ctx.lineTo(9,0);ctx.lineTo(-9,0);ctx.closePath();ctx.fill();
     ctx.fillStyle='#ffffffcc';ctx.fillRect(-6,-22,8,7);ctx.fillStyle='#ffffff88';ctx.beginPath();ctx.arc(5,-8,2,0,6.3);ctx.arc(-3,-5,1.5,0,6.3);ctx.fill();
     ctx.strokeStyle='#e8f7ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-12,-34);ctx.lineTo(-9,0);ctx.lineTo(9,0);ctx.lineTo(12,-34);ctx.stroke();ctx.restore()}
-  function glass(o,dx,a){if(o.k==='eau')water(o.x+dx,o.y,a);else if(o.k==='bolee')tnBolee(ctx,o.x+dx,o.y,1,a);else{ctx.globalAlpha=a;ctx.fillText(o.k,o.x+dx,o.y-18);ctx.globalAlpha=1}}
+  function pint(x,y,a,lv){ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);
+    ctx.fillStyle='#ffffff22';ctx.beginPath();ctx.moveTo(-13,-38);ctx.lineTo(13,-38);ctx.lineTo(10,0);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();
+    if(lv>0){const h=36*lv,tw=10+3*lv;ctx.fillStyle='#f0a526';ctx.beginPath();ctx.moveTo(-tw,-h);ctx.lineTo(tw,-h);ctx.lineTo(10,0);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();
+      ctx.fillStyle='#fff8e6';ctx.beginPath();ctx.ellipse(0,-h,tw+1,4.5,0,0,6.3);ctx.fill();ctx.fillStyle='#ffffff90';for(let k=0;k<4;k++){ctx.beginPath();ctx.arc(-5+k*3.5,-h*(.3+k*.15),1.2,0,6.3);ctx.fill()}}
+    else{ctx.fillStyle='#f0a52680';ctx.fillRect(-9.6,-3,19.2,3);ctx.fillStyle='#ffffff55';ctx.fillRect(-11,-24,3,2);ctx.fillRect(6,-16,3,2)}
+    ctx.strokeStyle='#e8f1f7';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-13,-38);ctx.lineTo(-10,0);ctx.lineTo(10,0);ctx.lineTo(13,-38);ctx.stroke();
+    ctx.strokeStyle='#e8f1f7aa';ctx.beginPath();ctx.moveTo(13,-30);ctx.quadraticCurveTo(22,-22,12,-12);ctx.stroke();ctx.restore()}
+  function glass(o,dx,a){if(o.k==='vide')pint(o.x+dx,o.y,a,o.fill?Math.min(1,(performance.now()-o.fill)/450):0);else if(o.k==='eau')water(o.x+dx,o.y,a);else if(o.k==='bolee')tnBolee(ctx,o.x+dx,o.y,1,a);else{ctx.globalAlpha=a;ctx.fillText(o.k,o.x+dx,o.y-18);ctx.globalAlpha=1}}
   function sway(now){const t=now/1000;return{a:Math.sin(t*1.3)*ivre*.09+Math.sin(t*3.1)*ivre*.02,x:Math.sin(t*.9)*ivre*14,d:ivre*18*(.6+.4*Math.sin(t*2.2))}}
   function drawIntro(now){const t=now-tS;g.begin();grr(ctx,0,0,W,H,22);ctx.save();ctx.clip();
     const z=t<2200?1+t/2200*.06:1.06+Math.pow((t-2200)/1400,2)*3.2;ctx.save();ctx.translate(162,330);ctx.scale(z,z);ctx.translate(-162,-330);ctx.drawImage(FAC,0,0,W,H);ctx.restore();
@@ -3077,7 +3084,7 @@ function tournee(api){voixDirecte('vincent-apero',250);
   function loop(now){if(!alive)return;const dt=Math.min(.05,(now-last)/1000||0);last=now;const t=gt(now);
     if(t<0){drawIntro(now);hud();raf=requestAnimationFrame(loop);return}
     while(j<plan.length&&plan[j].t<=t){const p=plan[j++];obj.push({x:p.dir>0?-24:W+24,y:LY[p.l],v:p.sp*p.dir,k:p.k})}
-    for(const o of obj)o.x+=o.v*dt;obj=obj.filter(o=>!o.dead&&o.x>-40&&o.x<W+40);
+    for(const o of obj){o.x+=o.v*dt;if(o.fill&&now-o.fill>900)o.dead=true}obj=obj.filter(o=>!o.dead&&o.x>-40&&o.x<W+40);
     for(const p of splash){p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}splash=splash.filter(p=>p.l>0);
     for(const p of pops){p.l-=dt;p.y-=dt*28}pops=pops.filter(p=>p.l>0);flash=Math.max(0,flash-dt*2.5);shake=Math.max(0,shake-dt*3);
     ivre=Math.max(0,ivre-dt*.006);
@@ -3087,8 +3094,12 @@ function tournee(api){voixDirecte('vincent-apero',250);
     if(gt(now)<0){if(!skip&&now-tS<2600){skip=true;tS=now-2600;t0=tS+INTRO}return}
     const p=g.pos(e),s=sway(now);
     let x=p.x-W/2-s.x,y=p.y-H/2;const c=Math.cos(-s.a),sn=Math.sin(-s.a);const px=x*c-y*sn+W/2,py=x*sn+y*c+H/2;
-    let best=null,bd=34;for(const o of obj){if(o.dead)continue;const d=Math.hypot(o.x-px,o.y-18-py);if(d<bd){bd=d;best=o}}
-    if(!best)return;best.dead=true;
+    let best=null,bd=34;for(const o of obj){if(o.dead||o.fill)continue;const d=Math.hypot(o.x-px,o.y-18-py);if(d<bd){bd=d;best=o}}
+    if(!best)return;
+    if(best.k==='vide'){best.fill=now;pts+=3;api.streak(1,8);beep(240,.25,'sine',.05);setTimeout(()=>alive&&beep(520,.08,'triangle'),380);
+      if(now-lastTrou>6000){lastTrou=now;voixDirecte('vincent-trou')}
+      pops.push({x:best.x,y:best.y-56,l:1.1,txt:'Remplie ! +3',c:'#ffd23f'});hud();return}
+    best.dead=true;
     if(best.k==='eau'){pts-=3;flash=1;shake=1;api.streak(0);hudFlash('Points','−3');beep(110,.35,'sawtooth',.09);try{navigator.vibrate&&navigator.vibrate(90)}catch(_){}
       pops.push({x:best.x,y:best.y-50,l:1.2,txt:'Beurk ! −3',c:'#7fd3ff'});for(let k=0;k<12;k++)splash.push({x:best.x,y:best.y-20,vx:(Math.random()-.5)*220,vy:-Math.random()*220,c:'#8fd8ff',l:.6});hud();return}
     const v=best.k==='🍾'?3:1;pts+=v;drinks++;ivre=Math.min(1,ivre+(v>1?.07:.036));api.streak(1,8);beep(380+Math.random()*80,.06,'triangle');setTimeout(()=>alive&&beep(300,.05,'triangle'),60);
