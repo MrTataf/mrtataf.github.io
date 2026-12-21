@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.36</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.37</span></div>
   </div>
 </div>
 
@@ -807,18 +807,19 @@ const GAMES={
   place:{name:'La Bonne Place',kind:'Concentration',rule:'💬 : touche la direction que dit le mot. 📍 : touche l\'endroit où le mot est placé. 20 mots, une erreur coûte 2 secondes.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:place},
   stop:{name:'Stop !',kind:'Réflexes',rule:'Touche l\'écran dès que le rond devient vert… sauf s\'il passe au rouge juste après : là, retiens ton doigt ! 20 signaux. Trop tôt : +1 s, raté : +1,5 s.',win:'Le temps total le plus court gagne.',better:'low',fmt:sec,start:stopsig},
   dejavu:{name:'Déjà vu ?',kind:'Mémoire',rule:'Des images défilent. Touche « Déjà vu ! » quand l\'image est la même que l\'avant-dernière (pas celle d\'avant : celle d\'encore avant). Une bonne réponse : +1, une fausse : −1.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:dejavu},
+  tournee:{name:'La Tournée',kind:'Réflexes',rule:'Des verres glissent sur le comptoir : touche-les pour les boire (+1, et +3 pour le champagne 🍾). Mais gare au verre d\'eau : −3 ! Et plus tu bois, plus ça tangue… 40 secondes.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:tournee},
   crepes:{name:'Les Crêpes',kind:'Adresse',rule:'Trois billigs, des crêpes qui cuisent. Touche une crêpe quand elle est bien dorée pour la retourner, puis encore pour la servir. 45 secondes.',win:'Le plus de points gagne.',better:'high',fmt:s=>plural(s,'point'),start:crepes},
 };
 const ORDER=Object.keys(GAMES);
 /* toutes les 2 semaines (à partir d'un lundi), les 14 jeux passent une fois chacun, dans un ordre surprise */
 /* le 15e jeu (Les Ricochets) arrive le lundi NEW_DAY : avant, la rotation reste exactement la même qu'avant */
 const NEW_GAME='tetris',NEW_DAY='9999-12-31',NEW6=['fleches','cote','gros','jacques','compte','pareil'],CUT='2026-12-20';
-const ORDER14=['golf','cibles','memoire','chrono','taquin','tour','calcul','sprint','intrus','aiguille','couleurs','combien','labyrinthe','paires'],NEW7=['gobelets','penalty','balle','de','ballons','fil','cadeaux'],NEW6B=['petanque','puzzle','taupes','basket','casse','oiseau'],NEW7B=['voisines','navon','tri','parite','place','stop','dejavu'],NEW10=['crepes','fruits','flechettes','serpent','peche','horloge','bowling','mots','nuages','feu'],ORDER23=ORDER.filter(g=>!NEW7.includes(g)&&!NEW6B.includes(g)&&!NEW10.includes(g)&&!NEW7B.includes(g)&&g!=='voix'&&g!=='photo'),ORDER20=ORDER.slice(); /* Les Briques sont un jeu comme les autres */
+const ORDER14=['golf','cibles','memoire','chrono','taquin','tour','calcul','sprint','intrus','aiguille','couleurs','combien','labyrinthe','paires'],NEW7=['gobelets','penalty','balle','de','ballons','fil','cadeaux'],NEW6B=['petanque','puzzle','taupes','basket','casse','oiseau'],NEW7B=['voisines','navon','tri','parite','place','stop','dejavu'],NEW10=['crepes','fruits','flechettes','serpent','peche','horloge','bowling','mots','nuages','feu'],ORDER23=ORDER.filter(g=>!NEW7.includes(g)&&!NEW6B.includes(g)&&!NEW10.includes(g)&&!NEW7B.includes(g)&&g!=='tournee'&&g!=='voix'&&g!=='photo'),ORDER20=ORDER.slice(); /* Les Briques sont un jeu comme les autres */
 const gamesAt=k=>k>=NEW_DAY?ORDER:k>=CUT?ORDER20:ORDER14;
 /* à partir du CUT : les 20 jeux passent une fois chacun tous les 20 jours, dans un ordre surprise */
 const cyc20={};function cycle20(b){if(cyc20[b])return cyc20[b];const R=rng('cycle20|'+b),a=(b===0?ORDER23:ORDER20).slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   const prev=b===0?gameOf('2026-12-19'):cycle20(b-1)[a.length-1];if(a[0]===prev)[a[0],a[1]]=[a[1],a[0]];
-  if(b===0){const i=a.indexOf('nage');[a[i],a[6]]=[a[6],a[i]];a.splice(7,0,'gobelets');NEW7.slice(1).forEach((g,k)=>a.splice(9+3*k,0,g));NEW6B.forEach((g,k)=>a.splice(Math.min(a.length,27+2*k),0,g));NEW10.forEach((g,k)=>a.splice(Math.min(a.length,20+3*k),0,g));a.splice(21,0,'voix'); /* « Qui a dit ça ? » pas avant le 10 janvier, pour garder la surprise des voix */{const x=a.indexOf('nage'),y=a.indexOf('cote');[a[x],a[y]]=[a[y],a[x]]} /* la cassette de la Nage arrive le 8 janvier */NEW7B.forEach((g,k)=>a.splice(24+3*k,0,g)) /* 7 pièges à cerveau, un tous les 3 jours à partir du 13 janvier */;a.push('photo') /* la Photo mystère en dernier, le 5 février */} /* la cassette surprise arrive dès le 26 décembre, les gobelets le 27, puis un nouveau jeu tous les 3 jours */return cyc20[b]=a}
+  if(b===0){const i=a.indexOf('nage');[a[i],a[6]]=[a[6],a[i]];a.splice(7,0,'gobelets');NEW7.slice(1).forEach((g,k)=>a.splice(9+3*k,0,g));NEW6B.forEach((g,k)=>a.splice(Math.min(a.length,27+2*k),0,g));NEW10.forEach((g,k)=>a.splice(Math.min(a.length,20+3*k),0,g));a.splice(21,0,'voix'); /* « Qui a dit ça ? » pas avant le 10 janvier, pour garder la surprise des voix */{const x=a.indexOf('nage'),y=a.indexOf('cote');[a[x],a[y]]=[a[y],a[x]]} /* la cassette de la Nage arrive le 8 janvier */NEW7B.forEach((g,k)=>a.splice(24+3*k,0,g)) /* 7 pièges à cerveau, un tous les 3 jours à partir du 13 janvier */;a.splice(11,0,'tournee') /* La Tournée le 31 décembre */;a.push('photo') /* la Photo mystère en dernier, le 5 février */} /* la cassette surprise arrive dès le 26 décembre, les gobelets le 27, puis un nouveau jeu tous les 3 jours */return cyc20[b]=a}
 const cyc15={};function cycle15(b){if(cyc15[b])return cyc15[b];const R=rng('cycle15|'+b),a=ORDER.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
   if(b===0){a.splice(a.indexOf(NEW_GAME),1);a.unshift(NEW_GAME)}else if(a[0]===cycle15(b-1)[a.length-1])[a[0],a[1]]=[a[1],a[0]];return cyc15[b]=a}
 function cycle(blk){const R=rng('cycle|'+blk),a=ORDER14.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -2919,6 +2920,58 @@ function dejavu(api){const R=api.rng('dv'),M=api.mult||1,N=24*M,IC=['🍎','🐟
     else{pts--;fa++;api.streak(0);hudFlash('Points','-1');beep(150,.2,'sawtooth',.06);card.style.boxShadow='0 0 0 6px #ff5a5f';try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}hud()});
   hud();later(step,700);api.onStop(()=>{alive=false;tm.forEach(clearTimeout)})}
 
+
+/* =================== LA TOURNÉE =================== */
+function tournee(api){
+  const W=300,H=440,R=api.rng('tn'),g=gcanvas(api,W,H),ctx=g.ctx,DUR=40000*(api.mult||1),LY=[128,226,324,422],DR=['🍺','🍷','🥃','🍸','🥂','🍹'];
+  const plan=[];{let t=300;while(t<DUR-600){const fr=t/DUR,l=Math.floor(R()*4),dir=l%2?-1:1,sp=55+fr*70+R()*35,u=R(),k=u<.26+fr*.12?'eau':u<.32+fr*.12?'🍾':DR[Math.floor(R()*DR.length)];plan.push({t,l,dir,sp,k});t+=400-fr*170+R()*200}}
+  api.stage.insertAdjacentHTML('beforeend','<div class="tip">Bois tout… sauf l\'eau !</div>');const tip=api.stage.querySelector('.tip');
+  let obj=[],j=0,pts=0,drinks=0,ivre=0,t0=performance.now(),alive=true,raf=0,last=0,over=false,pops=[],splash=[],flash=0,shake=0,hic=0;
+  const left=()=>Math.max(0,DUR-(performance.now()-t0));
+  const gl=()=>(ivre*2.4).toFixed(1).replace('.',',')+' g';
+  const hud=()=>api.hud([[Math.ceil(left()/1000)+' s','Temps'],[pts,'Points'],[gl(),'Alcoolémie']]);
+  const FONT='38px system-ui,"Apple Color Emoji","Noto Color Emoji",sans-serif';
+  function water(x,y,a){ctx.save();ctx.globalAlpha*=a;ctx.translate(x,y);
+    ctx.fillStyle='#bfe9ff66';ctx.beginPath();ctx.moveTo(-13,-34);ctx.lineTo(13,-34);ctx.lineTo(10,0);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#6cc8ffcc';ctx.beginPath();ctx.moveTo(-12,-24);ctx.lineTo(12,-24);ctx.lineTo(10,0);ctx.lineTo(-10,0);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#ffffffcc';ctx.fillRect(-6,-22,8,7);ctx.fillStyle='#ffffff88';ctx.beginPath();ctx.arc(5,-8,2,0,6.3);ctx.arc(-3,-5,1.5,0,6.3);ctx.fill();
+    ctx.strokeStyle='#e8f7ff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-13,-34);ctx.lineTo(-10,0);ctx.lineTo(10,0);ctx.lineTo(13,-34);ctx.stroke();ctx.restore()}
+  function glass(o,dx,a){if(o.k==='eau')water(o.x+dx,o.y,a);else{ctx.globalAlpha=a;ctx.fillText(o.k,o.x+dx,o.y-19);ctx.globalAlpha=1}}
+  function sway(now){const t=now/1000;return{a:Math.sin(t*1.3)*ivre*.09+Math.sin(t*3.1)*ivre*.02,x:Math.sin(t*.9)*ivre*14,d:ivre*18*(.6+.4*Math.sin(t*2.2))}}
+  function draw(now){const s=sway(now);g.begin();grr(ctx,0,0,W,H,22);ctx.save();ctx.clip();
+    ctx.fillStyle='#2a1a10';ctx.fillRect(0,0,W,H);
+    ctx.save();ctx.translate(W/2+s.x+(shake?(Math.random()-.5)*shake*10:0),H/2);ctx.rotate(s.a);ctx.translate(-W/2,-H/2);
+    const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#4a2c18');bg.addColorStop(1,'#2a170c');ctx.fillStyle=bg;ctx.fillRect(-60,-60,W+120,H+120);
+    ctx.fillStyle='#ffd27a22';for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(50+k*100,22,26,0,6.3);ctx.fill()}ctx.fillStyle='#ffd27a';for(let k=0;k<3;k++){ctx.beginPath();ctx.arc(50+k*100,22,6,0,6.3);ctx.fill()}
+    for(const y of LY){ctx.fillStyle='#7a4a24';ctx.fillRect(-60,y,W+120,14);ctx.fillStyle='#a8703c';ctx.fillRect(-60,y,W+120,4);ctx.fillStyle='#00000040';ctx.fillRect(-60,y+14,W+120,6)}
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.font=FONT;
+    if(ivre>.15&&s.d>2)for(const o of obj)glass(o,s.d,.38);
+    for(const o of obj)glass(o,0,1);
+    for(const p of splash){ctx.globalAlpha=Math.max(0,p.l/.6);ctx.fillStyle=p.c;ctx.beginPath();ctx.arc(p.x,p.y,3,0,6.3);ctx.fill()}ctx.globalAlpha=1;
+    for(const p of pops){ctx.globalAlpha=Math.max(0,Math.min(1,p.l));ctx.fillStyle=p.c;ctx.font='26px "Lilita One",sans-serif';ctx.lineWidth=4;ctx.strokeStyle='#0008';ctx.strokeText(p.txt,p.x,p.y);ctx.fillText(p.txt,p.x,p.y);ctx.globalAlpha=1}
+    ctx.restore();
+    if(ivre>.2){const v=ctx.createRadialGradient(W/2,H/2,H*.25,W/2,H/2,H*.75);v.addColorStop(0,'#0000');v.addColorStop(1,`rgba(60,0,40,${Math.min(.55,ivre*.6)})`);ctx.fillStyle=v;ctx.fillRect(0,0,W,H)}
+    if(flash>0){ctx.fillStyle=`rgba(80,180,255,${flash*.5})`;ctx.fillRect(0,0,W,H)}ctx.restore()}
+  function loop(now){if(!alive)return;const dt=Math.min(.05,(now-last)/1000||0);last=now;const t=now-t0;
+    while(j<plan.length&&plan[j].t<=t){const p=plan[j++];obj.push({x:p.dir>0?-24:W+24,y:LY[p.l],v:p.sp*p.dir,k:p.k})}
+    for(const o of obj)o.x+=o.v*dt;obj=obj.filter(o=>!o.dead&&o.x>-40&&o.x<W+40);
+    for(const p of splash){p.vy+=500*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}splash=splash.filter(p=>p.l>0);
+    for(const p of pops){p.l-=dt;p.y-=dt*28}pops=pops.filter(p=>p.l>0);flash=Math.max(0,flash-dt*2.5);shake=Math.max(0,shake-dt*3);
+    ivre=Math.max(0,ivre-dt*.006);
+    if(ivre>.45&&now>hic){hic=now+3500+Math.random()*4000;pops.push({x:40+Math.random()*220,y:70+Math.random()*300,l:1.1,txt:'Hic !',c:'#ff9fd0'});beep(520,.04,'square',.04);setTimeout(()=>alive&&beep(760,.05,'square',.04),70)}
+    hud();if(!over&&left()<=0){over=true;beep(1046,.2);api.done(pts,[drinks]);return}draw(now);raf=requestAnimationFrame(loop)}
+  g.cv.addEventListener('pointerdown',e=>{if(over)return;tip.style.opacity=0;const p=g.pos(e),now=performance.now(),s=sway(now);
+    let x=p.x-W/2-s.x,y=p.y-H/2;const c=Math.cos(-s.a),sn=Math.sin(-s.a);const px=x*c-y*sn+W/2,py=x*sn+y*c+H/2;
+    let best=null,bd=34;for(const o of obj){if(o.dead)continue;const d=Math.hypot(o.x-px,o.y-19-py);if(d<bd){bd=d;best=o}}
+    if(!best)return;best.dead=true;
+    if(best.k==='eau'){pts-=3;flash=1;shake=1;api.streak(0);hudFlash('Points','−3');beep(110,.35,'sawtooth',.09);try{navigator.vibrate&&navigator.vibrate(90)}catch(_){}
+      pops.push({x:best.x,y:best.y-50,l:1.2,txt:'Beurk ! −3',c:'#7fd3ff'});for(let k=0;k<12;k++)splash.push({x:best.x,y:best.y-20,vx:(Math.random()-.5)*220,vy:-Math.random()*220,c:'#8fd8ff',l:.6});hud();return}
+    const v=best.k==='🍾'?3:1;pts+=v;drinks++;ivre=Math.min(1,ivre+(v>1?.07:.036));api.streak(1,8);beep(380+Math.random()*80,.06,'triangle');setTimeout(()=>alive&&beep(300,.05,'triangle'),60);
+    pops.push({x:best.x,y:best.y-50,l:.9,txt:'+'+v,c:'#ffd23f'});for(let k=0;k<8;k++)splash.push({x:best.x,y:best.y-20,vx:(Math.random()-.5)*160,vy:-Math.random()*180,c:'#ffb84d',l:.5});hud()});
+  api.onStop(()=>{alive=false;cancelAnimationFrame(raf);g.off()});
+  hud();last=performance.now();raf=requestAnimationFrame(loop);
+}
+
 /* =================== LA NAGE (Archives Marette : la vidéo Kinect en fond) =================== */
 function nage(api){
   const R=api.rng('n'),DUR=30000,st=api.stage,train=api.key==='run:entrainement',first=train||!LS.get('archSeen',0);
@@ -3697,6 +3750,8 @@ const TUTO={
   DIE='border-radius:12px;background:#fff;box-shadow:0 4px 0 #93a7bd',CUP='clip-path:polygon(18% 0,82% 0,100% 100%,0 100%);background:linear-gradient(90deg,#b3261e,#ff5a4d 40%,#a01d17)',
   EMO=s=>`font-size:${s}px;line-height:1;text-align:center`,swipe=(x0,y0,x1,y1,a,b)=>[[Math.max(0,a-.1),x0,y0,1,0],[a-.04,x0,y0,1,1],[a,x0,y0,.8,1],[b,x1,y1,.8,1],[b+.05,x1,y1,1,1],[b+.12,x1,y1,1,0]];
 Object.assign(TUTO,{
+  tournee:{bg:'#3a2212',html:E(120,62,260,8,'background:#a8703c')+E(120,128,260,8,'background:#a8703c')+E(70,40,40,40,'font-size:30px;line-height:40px;text-align:center','🍺')+E(175,104,40,44,'',`<svg viewBox="0 0 30 40" width="30" height="40"><path d="M2 4 H28 L25 38 H5 Z" fill="#bfe9ff66" stroke="#e8f7ff" stroke-width="2"/><path d="M3.4 15 H26.6 L25 38 H5 Z" fill="#6cc8ffcc"/></svg>`),
+    a:[[2,kf('transform',[[0,'translate(-60px,0)'],[.5,'translate(10px,0)'],[.52,'translate(10px,0) scale(1.3)'],[.56,'translate(10px,0) scale(0)'],[1,'translate(10px,0) scale(0)']])],[3,kf('transform',[[0,'translate(60px,0)'],[1,'translate(-90px,0)']])]],f:taps([[.5,80,40]])},
   voisines:{html:[0,1,2,3,4].map(k=>E(60+k*30,42,28,28,'',`<svg viewBox="0 0 100 100" width="28" height="28" style="display:block;transform:scaleX(${k===2?-1:1})"><path d="M6 50 L48 12 V36 H94 V64 H48 V88 Z" fill="#fff"/></svg>`)).join('')+E(62,112,108,60,ZONE,'◀')+E(178,112,108,60,ZONE,'▶'),
     a:[[6,GREEN()]],f:taps([[.55,178,112]])},
   navon:{html:E(120,10,200,18,'color:#ffd23f;font:15px "Lilita One",sans-serif;text-align:center','GRANDE')+E(120,62,60,70,'display:grid;grid-template-columns:repeat(5,12px);color:#fff;font:11px "Lilita One",sans-serif;line-height:14px;text-align:center',NAVF.H.split('').map(c=>`<span style="color:${c==='1'?'#fff':'transparent'}">E</span>`).join(''))+['H','E','L','T'].map((x,k)=>E(48+k*48,128,42,34,KEY,x)).join(''),
@@ -3968,7 +4023,7 @@ function simDay(n){
       const bk=LS.get('simBackup',{});for(const k in bk)localStorage.setItem(k,bk[k]);LS.del('simBackup');LS.del('simRows');
       LS.set('pending',LS.get('pending',[]).filter(r=>r.day<=dayKey(new Date())))}}catch(e){}
   OFF=n;LS.set('simOff',n);rows=rows.filter(r=>r.day<=dayKey(new Date()));home().then(()=>openAdmin())}
-const SIMR={golf:[3,14,0],cibles:[9000,20000,1],memoire:[4,12,0],chrono:[30,900,1],taquin:[12,60,0],tour:[6,30,0],calcul:[20000,70000,1],sprint:[6,26,0],intrus:[14000,40000,1],aiguille:[3,12,0],couleurs:[14000,40000,1],combien:[3,8,0],labyrinthe:[15000,60000,1],paires:[10,26,0],tetris:[600,9000,0],fleches:[14000,40000,1],cote:[14000,40000,1],gros:[14000,40000,1],jacques:[14000,40000,1],compte:[14000,40000,1],pareil:[16000,40000,1],nage:[5,28,0],diff:[40000,120000,1],gobelets:[3,11,0],penalty:[3,9,0],balle:[3,10,0],de:[2,8,0],ballons:[0,9,0],fil:[20000,60000,1],cadeaux:[4,18,0],petanque:[20,600,0],puzzle:[30000,90000,1],taupes:[8,30,0],basket:[4,22,0],casse:[10,60,0],oiseau:[1,25,0],flechettes:[60,320,0],serpent:[5,45,0],bowling:[18,55,0],horloge:[25000,70000,1],mots:[4,16,0],feu:[230,420,1],peche:[10,45,0],nuages:[20,260,0],fruits:[15,65,0],crepes:[20,80,0],voix:[15000,45000,1],photo:[300,700,0],voisines:[14000,40000,1],navon:[16000,45000,1],tri:[30000,90000,1],parite:[16000,45000,1],place:[16000,45000,1],stop:[7000,20000,1],dejavu:[2,8,0]};
+const SIMR={golf:[3,14,0],cibles:[9000,20000,1],memoire:[4,12,0],chrono:[30,900,1],taquin:[12,60,0],tour:[6,30,0],calcul:[20000,70000,1],sprint:[6,26,0],intrus:[14000,40000,1],aiguille:[3,12,0],couleurs:[14000,40000,1],combien:[3,8,0],labyrinthe:[15000,60000,1],paires:[10,26,0],tetris:[600,9000,0],fleches:[14000,40000,1],cote:[14000,40000,1],gros:[14000,40000,1],jacques:[14000,40000,1],compte:[14000,40000,1],pareil:[16000,40000,1],nage:[5,28,0],diff:[40000,120000,1],gobelets:[3,11,0],penalty:[3,9,0],balle:[3,10,0],de:[2,8,0],ballons:[0,9,0],fil:[20000,60000,1],cadeaux:[4,18,0],petanque:[20,600,0],puzzle:[30000,90000,1],taupes:[8,30,0],basket:[4,22,0],casse:[10,60,0],oiseau:[1,25,0],flechettes:[60,320,0],serpent:[5,45,0],bowling:[18,55,0],horloge:[25000,70000,1],mots:[4,16,0],feu:[230,420,1],peche:[10,45,0],nuages:[20,260,0],fruits:[15,65,0],crepes:[20,80,0],voix:[15000,45000,1],photo:[300,700,0],voisines:[14000,40000,1],navon:[16000,45000,1],tri:[30000,90000,1],parite:[16000,45000,1],place:[16000,45000,1],stop:[7000,20000,1],dejavu:[2,8,0],tournee:[10,45,0]};
 function simOthers(){const d=dayKey(),g=gameOf(d),[a,b]=SIMR[g],sr=LS.get('simRows',[]);
   for(const p of PLAYERS.filter(x=>!tab.includes(x))){if(rows.some(r=>r.day===d&&r.player===p))continue;
     const rec={day:d,player:p,game:g,strokes:Math.round(a+Math.random()*(b-a)),holes:[],ms:Math.round(20000+Math.random()*60000),tries:1};sr.push(rec);addLocal(rec)}
@@ -4008,7 +4063,7 @@ function showInbox(){if(!inboxQ.length||!$('inbox').classList.contains('hide')||
   const b=$('ibOk');b.disabled=true;setTimeout(()=>{b.disabled=false},900);b.onclick=()=>{$('inbox').classList.add('hide');setTimeout(showInbox,300)}}
 
 /* =================== SECTION ENTRAÎNEMENT (jeux déjà terminés, longueurs ×1 ×3 ×5 ×10, records perso) =================== */
-const GICON={voisines:'⬅️',navon:'🔠',tri:'🗂️',parite:'🔢',place:'📍',stop:'✋',dejavu:'👁️',golf:'⛳',cibles:'🎯',memoire:'🧠',chrono:'⏱️',taquin:'🧩',tour:'🏗️',calcul:'➕',sprint:'⚖️',intrus:'🎨',aiguille:'🧭',couleurs:'🌈',combien:'👀',labyrinthe:'🌀',paires:'🃏',tetris:'🧱',fleches:'↔️',cote:'👈',gros:'🔍',jacques:'🗣️',compte:'🧮',pareil:'🔁',diff:'🔎',nage:'🏊',gobelets:'🥤',penalty:'⚽',balle:'🔴',de:'🎲',ballons:'🎈',fil:'〰️',cadeaux:'🎁',petanque:'🥌',puzzle:'🧩',taupes:'🐹',basket:'🏀',casse:'🏓',oiseau:'🐤',flechettes:'🏹',serpent:'🐍',bowling:'🎳',horloge:'🕰️',mots:'🔤',feu:'🚦',peche:'🎣',nuages:'☁️',fruits:'🍉',crepes:'🥞',voix:'👂',photo:'🖼️'};
+const GICON={tournee:'🍺',voisines:'⬅️',navon:'🔠',tri:'🗂️',parite:'🔢',place:'📍',stop:'✋',dejavu:'👁️',golf:'⛳',cibles:'🎯',memoire:'🧠',chrono:'⏱️',taquin:'🧩',tour:'🏗️',calcul:'➕',sprint:'⚖️',intrus:'🎨',aiguille:'🧭',couleurs:'🌈',combien:'👀',labyrinthe:'🌀',paires:'🃏',tetris:'🧱',fleches:'↔️',cote:'👈',gros:'🔍',jacques:'🗣️',compte:'🧮',pareil:'🔁',diff:'🔎',nage:'🏊',gobelets:'🥤',penalty:'⚽',balle:'🔴',de:'🎲',ballons:'🎈',fil:'〰️',cadeaux:'🎁',petanque:'🥌',puzzle:'🧩',taupes:'🐹',basket:'🏀',casse:'🏓',oiseau:'🐤',flechettes:'🏹',serpent:'🐍',bowling:'🎳',horloge:'🕰️',mots:'🔤',feu:'🚦',peche:'🎣',nuages:'☁️',fruits:'🍉',crepes:'🥞',voix:'👂',photo:'🖼️'};
 const FIXED=['memoire','tour','taquin','labyrinthe','paires','nage','gobelets','balle','de','cadeaux','casse','oiseau','serpent','nuages'],MULTS=[1,3,5,10];
 let trainP=null,trainSel=null;
 const trainKey=(g,m)=>g+'|'+m;
@@ -4020,7 +4075,7 @@ function renderTrainBtn(){const el=$('trainEntry');if(!tab){el.innerHTML='';retu
 function openTrain(){trainCtx=null;if(!tab)return;if(SPEC)trainP='François';else if(!tab.includes(trainP))trainP=tab[0];go('train');renderTrain();
   if(VOX>1&&!VISIT&&!rows.some(r=>r.day===dayKey()&&r.player===trainP)&&Date.now()-LS.get('vmatinT',0)>9e5){LS.set('vmatinT',Date.now());family(VMATIN,900)}}
 /* familles de jeux : une couleur par famille, pour ranger l'écran d'entraînement */
-const TFAM=[['Adresse & réflexes','#ff9f40','#c2571a',['golf','tour','cibles','tetris','aiguille','chrono','nage','penalty','fil','cadeaux','petanque','basket','casse','oiseau','taupes','flechettes','serpent','bowling','feu','peche','nuages','fruits','crepes']],
+const TFAM=[['Adresse & réflexes','#ff9f40','#c2571a',['golf','tour','cibles','tetris','aiguille','chrono','nage','penalty','fil','cadeaux','petanque','basket','casse','oiseau','taupes','flechettes','serpent','bowling','feu','peche','nuages','fruits','crepes','tournee']],
   ['Concentration','#c77dff','#6a3fb8',['couleurs','fleches','cote','gros','jacques','compte','voisines','navon','parite','place','stop']],
   ['Mémoire','#3fd0c9','#167a86',['memoire','paires','pareil','dejavu']],
   ['Calcul & casse-tête','#5aa9ff','#2460b8',['calcul','sprint','taquin','labyrinthe','de','puzzle','mots','tri']],
