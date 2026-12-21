@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.45</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.46</span></div>
   </div>
 </div>
 
@@ -459,6 +459,12 @@ body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tmem,#tring,
 #archBtn{font-size:20px}
 .camw{position:relative}.camap{touch-action:none}.cazm{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:8px;z-index:5}
 .cazm button{width:48px;height:48px;min-height:0;min-width:0;padding:0;border-radius:14px;background:#16304aee;color:#fff;font:30px/1 "Lilita One",sans-serif;box-shadow:0 3px 0 #0008}
+.camini{position:relative;display:block;width:100%;height:clamp(230px,42vw,340px);margin-top:14px;padding:0;border-radius:22px;overflow:hidden;background:#7fb9e0;box-shadow:0 6px 0 #0c1f30;text-align:left;transition:transform .14s cubic-bezier(.3,1.6,.5,1)}
+.camb{position:absolute;top:12px;right:12px;font-size:15px;font-weight:800;box-shadow:0 3px 0 #0006}.camini:active{transform:scale(.98)}.camin{position:absolute;left:0;top:0;pointer-events:none}.camin img{display:block;width:100%;height:100%}.camin svg{position:absolute;inset:0;width:100%;height:100%}
+.cmp{position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border-radius:50%;background:#16304a;border:1.5px solid #ffd23f;font-size:7px;display:flex;align-items:center;justify-content:center;font-style:normal}.cmp.home{width:18px;height:18px;background:#fff;border-color:#ff7a59;font-size:10px}
+.cmav{position:absolute;transform:translate(-50%,-115%);filter:drop-shadow(0 3px 4px #0008)}.cmav>*{border:2.5px solid #fff;border-radius:50%}
+.camcap{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:26px 16px 12px;background:linear-gradient(#0c1f3000,#0c1f30e0 60%);color:#fff}
+.camcap b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:21px;line-height:1.1;white-space:nowrap}.camcap small{color:#cfe0f0;font-weight:700;font-size:13px}.camcap .chev{font-size:30px;color:var(--yel)}
 .castats{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-bottom:10px}.castats>div{background:linear-gradient(135deg,#24507a,#1a3650);border-radius:16px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 4px 0 #0c1f30;min-width:0}
 .castats b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:24px;line-height:1.1;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.castats b small{font-size:14px;color:var(--mut)}.castats b.nx{font-size:18px;color:var(--yel)}.castats span{font-size:12px;color:var(--mut);font-weight:700}
 .caoth{position:absolute;transform:translate(-50%,-115%) scale(var(--pz,1));transform-origin:50% 100%;padding:0;min-height:0;min-width:0;background:none;z-index:3;opacity:.9}.caoth>*{border:2px solid #fff;border-radius:50%;box-shadow:0 3px 6px #0008}
@@ -480,7 +486,7 @@ body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tmem,#tring,
 .cainme img,.cainme>*{border:3px solid #fff;border-radius:50%}@keyframes caBob{50%{margin-top:-6px}}
 .cainfo{margin-top:12px;background:linear-gradient(135deg,#24507a,#1a3650);border-radius:20px;padding:14px 18px;color:#fff;display:flex;flex-direction:column;gap:2px;box-shadow:0 6px 0 #0c1f30;min-height:92px}
 .cainfo small{color:var(--yel);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.06em}.cainfo b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:26px;line-height:1.15}.cainfo span{color:#cfe0f0;font-size:16px}
-.canw{font-style:normal;color:#2b2100;background:var(--yel);border-radius:9px;padding:2px 9px;animation:caBob 1.2s ease-in-out infinite;display:inline-block}
+.canw{white-space:nowrap;flex:none;font-style:normal;color:#2b2100;background:var(--yel);border-radius:9px;padding:2px 9px;animation:caBob 1.2s ease-in-out infinite;display:inline-block}
 .tref{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(94vw,460px)}.tref .zone{min-height:min(26vw,120px);border-radius:18px;padding:4px}.trc{display:grid;gap:3px;justify-content:center;align-items:center}.ppl{padding:6px 12px;border-radius:12px;font-size:clamp(17px,4.8vw,23px);color:#fff;line-height:1.1}
 .duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(94vw,480px);height:min(56vh,440px)}.duo.short{height:min(34vh,240px)}
 .zone{background:var(--bg2);color:#fff;border-radius:26px;min-height:0;padding:0;font-family:"Lilita One",sans-serif;font-weight:400;font-size:clamp(26px,8vw,38px);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 #0004}
@@ -708,7 +714,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const screens=['splash','who','home','game','end','admin','tour','train','player','carte'];
-const go=s=>{if(s==='end')setTimeout(caEndBtn,0);screens.forEach(x=>$(x).classList.toggle('hide',x!==s));document.body.classList.toggle('deco-full',s==='player');if(typeof ambi==='function')ambi(s==='home'||s==='tour'||s==='train'||s==='player');
+const go=s=>{if(s==='end')setTimeout(caEndBtn,0);if(s==='home')setTimeout(caMiniPlace,0);screens.forEach(x=>$(x).classList.toggle('hide',x!==s));document.body.classList.toggle('deco-full',s==='player');if(typeof ambi==='function')ambi(s==='home'||s==='tour'||s==='train'||s==='player');
   /* écran de fin : le bouton ignore le doigt pendant un peu plus d'une seconde, pour ne pas le fermer dans l'élan */
   if(s==='end'){const b=$('eBack');b.disabled=true;b.style.opacity=.35;clearTimeout(go.t);go.t=setTimeout(()=>{b.disabled=false;b.style.opacity=''},1200)}};
 const sec=ms=>(ms/1000).toFixed(2).replace('.',',')+' s';
@@ -4188,8 +4194,18 @@ const trainBest=(p,g,m)=>(trainRec[p]||{})[trainKey(g,m)];
 const unlockedFor=p=>VISIT||isAdminDevice()?ORDER.slice():ORDER.filter(g=>rows.some(r=>r.player===p&&(r.game||'golf')===g&&!isForfeit(r)));
 function renderTrainBtn(){const el=$('trainEntry');if(!tab){el.innerHTML='';return}const n=Math.max(...tab.map(p=>unlockedFor(p).length));
   const nw=typeof caNew==='function'&&caNew(),cn=SPEC?0:Math.max(0,...tab.map(p=>caOrder(p).length));
-  el.innerHTML=(n?`<button class="trainBtn" id="trainBtn"><span class="ti">🎮</span><span><b>Entraînement</b><small>${n}/${ORDER.length} jeux débloqués</small></span><span class="chev">›</span></button>`:'')+`<button class="trainBtn" id="carteBtn"><span class="ti">🗺️</span><span><b>Le Tour du Morbihan</b><small>${nw?'<i class="canw">Nouvelle étape !</i>':SPEC?'Suivre leur voyage':cn+'/'+(VILLES.length-1)+' étapes'}</small></span><span class="chev">›</span></button>`;
-  if(n)$('trainBtn').onclick=()=>openTrain();$('carteBtn').onclick=()=>openCarte()}
+  el.innerHTML=`<button class="camini" id="carteBtn" aria-label="Le Tour du Morbihan">${caMiniHTML()}<span class="camcap"><span><b>🗺️ Le Tour du Morbihan</b><small>${SPEC?'Suivre leur voyage':cn+'/'+(VILLES.length-1)+' étapes · '+Math.round(caLen(caPts(0,cn))*KMPX)+' km'}</small></span><span class="chev">›</span></span>${nw?'<i class="canw camb">Nouvelle étape !</i>':''}</button>`+(n?`<button class="trainBtn" id="trainBtn"><span class="ti">🎮</span><span><b>Entraînement</b><small>${n}/${ORDER.length} jeux débloqués</small></span><span class="chev">›</span></button>`:'');
+  if(n)$('trainBtn').onclick=()=>openTrain();$('carteBtn').onclick=()=>openCarte();caMiniPlace()}
+/* aperçu de la carte sur l'accueil : centré sur le joueur le plus avancé de la tablette */
+function caMiniHTML(){const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab,last=VILLES.length-1,pos=ps.map(p=>[p,Math.min(last,caOrder(p).length)]),lead=Math.max(0,...pos.map(q=>q[1])),ord=caOrder((pos.find(q=>q[1]===lead)||[ps[0]])[0]),S=pts=>pts.map(q=>q[0]+','+q[1]).join(' ');
+  let h=`<div class="camin" id="caMini" data-k="${lead}"><img src="decor/morbihan.webp" alt="" draggable="false"><svg viewBox="0 0 1680 1420" preserveAspectRatio="none"><polyline points="${S(caPts(0,last))}" fill="none" stroke="#16304a" stroke-opacity=".6" stroke-width="5" stroke-dasharray="2 12" stroke-linecap="round"/><polyline points="${S(caPts(0,lead))}" fill="none" stroke="#0009" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/><polyline points="${S(caPts(0,lead))}" fill="none" stroke="#ffd23f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const L=k=>`left:${VILLES[k][1]/CW*100}%;top:${VILLES[k][2]/CH*100}%`;
+  h+=`<i class="cmp home" style="${L(0)}">🏠</i>`;for(let k=1;k<=lead;k++)h+=`<i class="cmp" style="${L(k)}">${k===last?'🏁':GICON[ord[k-1]]||'🎲'}</i>`;
+  const at={};['Léa','Yaël','Anaïs'].map(p=>[p,Math.min(last,caOrder(p).length)]).forEach(([p,m])=>(at[m]=at[m]||[]).push(p));for(const m in at)at[m].forEach((p,i)=>{h+=`<span class="cmav" style="${L(m)};margin-left:${(i-(at[m].length-1)/2)*30}px">${av(p,36)}</span>`});
+  return h+'</div>'}
+function caMiniPlace(){const m=$('caMini');if(!m)return;const box=m.parentElement,k=+m.dataset.k,W=box.clientWidth*2.1,H=W*CH/CW;m.style.width=W+'px';m.style.height=H+'px';
+  const x=Math.max(box.clientWidth-W,Math.min(0,box.clientWidth/2-VILLES[k][1]/CW*W)),y=Math.max(box.clientHeight-H,Math.min(0,box.clientHeight*.36-VILLES[k][2]/CH*H));m.style.transform=`translate(${x}px,${y}px)`}
+addEventListener('resize',()=>caMiniPlace());
 function openTrain(){trainCtx=null;if(!tab)return;if(SPEC)trainP='François';else if(!tab.includes(trainP))trainP=tab[0];go('train');renderTrain();
   if(VOX>1&&!VISIT&&!rows.some(r=>r.day===dayKey()&&r.player===trainP)&&Date.now()-LS.get('vmatinT',0)>9e5){LS.set('vmatinT',Date.now());family(VMATIN,900)}}
 /* familles de jeux : une couleur par famille, pour ranger l'écran d'entraînement */
