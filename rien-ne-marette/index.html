@@ -197,7 +197,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.13</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.14</span></div>
   </div>
 </div>
 
@@ -4502,17 +4502,21 @@ async function cpBackCanvas(k){const W=1572,H=1001,c=document.createElement('can
 async function cpFrontCanvas(k){if(CPFULL[k]){const i=await cpLoad(CPFULL[k]),c=document.createElement('canvas');c.width=i.width;c.height=i.height;c.getContext('2d').drawImage(i,0,0);return c}return cpCanvas(k)}
 async function cpBothBlob(k){const f=await cpFrontCanvas(k),b=await cpBackCanvas(k),W=1572,fh=Math.round(f.height*W/f.width),G=40,c=document.createElement('canvas');c.width=W+2*G;c.height=fh+b.height+3*G;const x=c.getContext('2d');
   x.fillStyle='#2b2419';x.fillRect(0,0,c.width,c.height);x.drawImage(f,G,G,W,fh);x.drawImage(b,G,2*G+fh,W,b.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.92))}
+/* la voix du vieux voyageur lit le dos des cartes (fichiers voix/carte-N.mp3) */
+const CPVOX=[0];let cpVox=null,cpVoxLvl=0;
+function cpVoxStop(){if(!cpVox)return;try{cpVox.pause()}catch(e){}cpVox=null;try{if(!MUSIC.paused&&cpVoxLvl)MUSIC.volume=cpVoxLvl}catch(e){}cpVoxLvl=0}
+function cpVoxPlay(k){cpVoxStop();if(!SND||!CPVOX.includes(k))return;const a=new Audio('voix/carte-'+k+'.mp3');cpVox=a;try{if(!MUSIC.paused){cpVoxLvl=MUSIC.volume;clearInterval(musFade);MUSIC.volume=cpVoxLvl*.15}}catch(e){}a.onended=()=>{if(cpVox===a)cpVoxStop()};a.play().catch(()=>{if(cpVox===a)cpVoxStop()})}
 async function cpVerso(k){const o=document.createElement('div');o.className='cpov';
   o.innerHTML=`<div class="cpone"><div class="cpbtns cpbt"><button class="capc" data-a="l">⤢ En grand</button><button class="capc" data-a="f">🔄 Retourner</button></div><div class="cpflip"><div class="cpfin">${cpFront(k).replace('class="cpcard','class="cpcard cpface')}<div class="cpface cpback"><div class="cpwait">✉️</div></div></div></div><div class="cpbtns"><button class="capc" data-a="s">💾 Enregistrer</button><button class="capc" data-a="p">📤 Partager</button></div></div><button class="cpx" aria-label="Fermer">×</button>`;
   document.body.appendChild(o);const fl=o.querySelector('.cpflip');
   cpBackCanvas(k).then(c=>{const b=o.querySelector('.cpback');b.innerHTML='';const im=new Image();im.src=c.toDataURL('image/jpeg',.9);b.appendChild(im)});
-  setTimeout(()=>fl.classList.add('on'),450);
-  o.onclick=async e=>{const a=e.target.closest('[data-a]');if(e.target.closest('.cpflip')||a&&a.dataset.a==='f'){fl.classList.toggle('on');return}
+  setTimeout(()=>{if(!o.isConnected)return;fl.classList.add('on');cpVoxPlay(k)},450);
+  o.onclick=async e=>{const a=e.target.closest('[data-a]');if(e.target.closest('.cpflip')||a&&a.dataset.a==='f'){fl.classList.toggle('on');if(fl.classList.contains('on'))cpVoxPlay(k);else cpVoxStop();return}
     if(a&&a.dataset.a==='l'){const im=o.querySelector('.cpback img');if(!im)return;const z=document.createElement('div');z.className='cpland';z.innerHTML=`<div class="cplw"><img src="${im.src}" alt=""></div><button class="cplx">✕</button>`;document.body.appendChild(z);cpPinch(z);return}
     if(a){try{const bl=await cpBothBlob(k),fn='Carte postale - '+VILLES[k][0]+' (recto verso).jpg',f=new File([bl],fn,{type:'image/jpeg'});
       if(a.dataset.a==='p'&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Bons baisers de '+VILLES[k][0]});return}
       const l=document.createElement('a');l.href=URL.createObjectURL(bl);l.download=fn;document.body.appendChild(l);l.click();setTimeout(()=>{URL.revokeObjectURL(l.href);l.remove()},1500);toast('Carte postale enregistrée 📮')}catch(err){}return}
-    if(e.target===o||e.target.closest('.cpx')){o.classList.add('out');setTimeout(()=>o.remove(),300)}}}
+    if(e.target===o||e.target.closest('.cpx')){cpVoxStop();o.classList.add('out');setTimeout(()=>o.remove(),300)}}}
 
 const caDemoN_ON=()=>caDmOn();
 function caInfo(ord,n,fresh){const el=$('caInfo'),k=caSel??n,[nm]=VILLES[k],last=VILLES.length-1;
