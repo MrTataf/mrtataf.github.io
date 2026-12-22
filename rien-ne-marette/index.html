@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.94</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.95</span></div>
   </div>
 </div>
 
@@ -3838,7 +3838,7 @@ function calStart(){if(cal)return;const c=document.createElement('canvas');c.id=
 function calStop(){if(!cal)return;const b=cal;cal=null;cancelAnimationFrame(b.raf);removeEventListener('resize',b.size);b.c.style.opacity=0;setTimeout(()=>b.c.remove(),900)}
 function snowStop(){if(!snow)return;cancelAnimationFrame(snow.raf);removeEventListener('resize',snow.size);snow.c.remove();snow=null}
 /* le premier toucher débloque le son (règle des navigateurs) */
-document.addEventListener('pointerdown',()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}if(musOn&&MUSIC.paused){const pr=MUSIC.play();if(pr)pr.catch(()=>{})}},true);
+document.addEventListener('pointerdown',()=>{try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}if(musOn&&MUSIC.paused&&!clipOn){const pr=MUSIC.play();if(pr)pr.catch(()=>{})}},true);
 /* petite vibration sur les boutons */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button');if(b&&!b.disabled&&navigator.vibrate){try{navigator.vibrate(8)}catch(_){}}},true);
 
