@@ -107,6 +107,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .tshelf{background:var(--bg2);border-radius:18px;padding:12px;margin-bottom:10px}
 .tname{display:flex;align-items:center;gap:8px;margin-bottom:10px}.tname b{flex:1}.tname span{color:var(--yel);font-weight:800;font-size:14px}
 .tgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tshelf.shut .tgrid{display:none}.tshelf.shut .tname{margin-bottom:0}.tchev{font-style:normal;color:var(--mut);font-size:20px;margin-left:8px;transform:rotate(90deg);display:inline-block;line-height:1}.tshelf .tname:has(.tchev){cursor:pointer}
 .tb{aspect-ratio:1;min-height:0;padding:0;border-radius:12px;background:#0b1c2c;color:#ffffff40;font-size:clamp(20px,6vw,30px);border:2px dashed #ffffff1f}
 .tb.on{background:radial-gradient(circle at 50% 35%,#ffd23f55,#1a3650 70%);border:2px solid #ffd23f88;color:#fff}
 .tb.sel{border:2px solid #fff;transform:scale(1.08)}.tb{transition:transform .12s}
@@ -183,13 +184,13 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <p class="mot" id="mot"></p>
     <div id="demoNote" class="hide"><b>Mode spectateur</b>Tu vois tout ce que font Léa, Yaël et Anaïs. Tu peux essayer les jeux : rien de ce que tu joues ne compte.</div>
     <div id="banner"></div>
+    <div class="today" id="today"></div>
+    <div id="nask"></div>
     <div class="board" id="board"></div>
     <p class="lab">Journées gagnées</p>
     <div class="pvwrap"><button class="ghost" id="provBtn">😏 Provoquer</button></div>
     <div class="legend" id="legend"></div>
     <div class="gold" id="gold"></div>
-    <div class="today" id="today"></div>
-    <div id="nask"></div>
     <div id="mystery"></div>
     <div id="trainEntry"></div>
     <div class="trophies" id="trophies"></div>
@@ -197,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.27</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.28</span></div>
   </div>
 </div>
 
@@ -1119,7 +1120,8 @@ function checkTrophies(){
   showNextTrophy();
 }
 function renderTrophies(){
-  $('trophies').innerHTML=`<h3>Trophées</h3>`+[...tab,...PLAYERS.filter(x=>!tab.includes(x))].map(p=>{const got=earned(p);return `<div class="tshelf"><div class="tname">${av(p,30)}<b>${esc(p)}</b><span>${got.size}/${TROPHIES.length}</span></div><div class="tgrid">${TROPHIES.map(t=>`<button class="tb ${got.has(t.id)?'on':''}" data-t="${t.id}" aria-label="${esc(t.name)}"><span>${got.has(t.id)?t.ic:'?'}</span></button>`).join('')}</div></div>`}).join('')+`<p class="thint" id="thint"></p>`;
+  $('trophies').innerHTML=`<h3>Trophées</h3>`+[...tab,...PLAYERS.filter(x=>!tab.includes(x))].map(p=>{const got=earned(p);const mine=tab.includes(p)||SPEC||VISIT;return `<div class="tshelf${mine?'':' shut'}"><div class="tname">${av(p,30)}<b>${esc(p)}</b><span>${got.size}/${TROPHIES.length}</span>${mine?'':'<i class="tchev">›</i>'}</div><div class="tgrid">${TROPHIES.map(t=>`<button class="tb ${got.has(t.id)?'on':''}" data-t="${t.id}" aria-label="${esc(t.name)}"><span>${got.has(t.id)?t.ic:'?'}</span></button>`).join('')}</div></div>`}).join('')+`<p class="thint" id="thint"></p>`;
+  $('trophies').querySelectorAll('.tshelf.shut .tname').forEach(n=>n.addEventListener('click',()=>n.parentNode.classList.toggle('shut')));
   $('trophies').querySelectorAll('.tb').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const t=TROPHIES.find(x=>x.id===b.dataset.t);trophyTip(b,t,b.classList.contains('on'))}));
 }
 /* bulle d'explication juste au-dessus du trophée touché (le doigt ne la cache pas) */
@@ -3371,8 +3373,12 @@ function renderAdmin(d){
     ${row(`Profil : <b>${esc(prof)}</b>`,`<button class="ghost" id="aTab">Changer</button>`,'« François » : tu regardes tout sans compter comme joueur, et tu ne reçois pas leurs notifications. Tu peux aussi te mettre à la place de Léa ou de Yaël &amp; Anaïs pour jouer comme eux (tes scores compteraient alors vraiment).')}
     ${SPEC?'':row(`Notifications : <span id="aNotifSt">…</span>`,`<button class="ghost" id="aNotif">Réparer</button>`,'Réinscrit ce téléphone aux notifications si elles ne marchent plus.')}
     ${row('Remettre ce téléphone à zéro',`<button class="ghost" id="aZero">Remettre</button>`,'Ce téléphone oublie tout ce qu\'il a déjà vu ou trouvé (chanson secrète, visite de découverte, cartes déjà vues, réglages du son…), comme à la première ouverture. Il reste en mode François et admin. Tes scores à toi et ceux des joueurs ne sont pas touchés.')}
-    ${row('Inviter un spectateur',`<button class="ghost" id="aInv">Inviter</button>`,'Crée un lien à envoyer à quelqu\'un de la famille (Vincent, Stéphanie, Pépé, Manou…). Avec ce lien, son téléphone ouvre l\'appli en mode spectateur : il voit les scores, la carte, les cartes postales, les chansons, et peut essayer les jeux sans que ça compte.')}
     ${row('Mode admin',`<button class="ghost" id="aOut">Quitter</button>`,'Ce téléphone oublie le mode admin : le logo n\'ouvrira plus ce menu. Pour le retrouver, il faudra rouvrir le lien secret.')}
+  </div>
+
+  <div class="asec">👀 Spectateurs</div>
+  <div class="abox">
+    ${row('Inviter un spectateur',`<button class="ghost" id="aInv">Inviter</button>`,'Crée un lien à envoyer à quelqu\'un de la famille (Vincent, Stéphanie, Pépé, Manou…). Avec ce lien, son téléphone ouvre l\'appli en mode spectateur : il voit les scores, la carte, les cartes postales, les chansons, et peut essayer les jeux sans que ça compte.')}
   </div>
 
   <div class="asec red">🎄 Avant Noël <small>(définitif)</small></div>
