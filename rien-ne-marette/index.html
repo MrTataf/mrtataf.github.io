@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.86</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.87</span></div>
   </div>
 </div>
 
@@ -476,7 +476,7 @@ body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tmem,#tring,
 .cpcard.cpfull{padding:0!important;background:none!important;box-shadow:0 14px 40px #000a!important;border-radius:0!important}.cpcard.cpfull img{display:block;width:100%;height:auto;border-radius:6px}
 .cpflip{perspective:1600px;cursor:pointer}.cpfin{position:relative;transition:transform .9s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d}.cpflip.on .cpfin{transform:rotateY(180deg)}
 .cpface{backface-visibility:hidden;-webkit-backface-visibility:hidden;animation:none!important;transform:none!important}.cpback{position:absolute;inset:0;transform:rotateY(180deg)!important;display:flex;align-items:center;justify-content:center;background:#ede1c6;border-radius:6px;box-shadow:0 14px 40px #000a;overflow:hidden}.cpback img{width:100%;height:100%;object-fit:cover;display:block}.cpwait{font-size:40px;opacity:.4}
-.cpland{position:fixed;inset:0;z-index:9500;background:#0b1622;display:flex;align-items:center;justify-content:center;animation:cpIn .25s ease both}.cplw{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}.cpland{touch-action:none}.cplx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#0b1622cc;color:#fff;font-size:20px;box-shadow:0 2px 8px #0006}.cpland img{flex:none;position:absolute;left:50%;top:50%;width:min(calc(100vh - 16px),calc((100vw - 16px)*1.5704));height:auto;max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);box-shadow:0 10px 40px #000}@media(orientation:landscape){.cpland img{transform:translate(-50%,-50%);width:min(calc(100vw - 16px),calc((100vh - 16px)*1.5704))}}
+.clipov{position:fixed;inset:0;z-index:9400;background:#0b1622;animation:cpIn .25s ease both}.clipov.out{opacity:0;transition:opacity .3s}.clipov canvas{display:block;touch-action:none}.clipov .cpx{z-index:2}.clipld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#faf0d7;font:24px 'Lilita One',sans-serif}.clipplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;border:0;background:#ffd666;color:#14203a;font-size:40px;box-shadow:0 8px 30px #000a}.clipplay.hide{display:none}.cpland{position:fixed;inset:0;z-index:9500;background:#0b1622;display:flex;align-items:center;justify-content:center;animation:cpIn .25s ease both}.cplw{position:absolute;inset:0;transform-origin:50% 50%;will-change:transform}.cpland{touch-action:none}.cplx{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#0b1622cc;color:#fff;font-size:20px;box-shadow:0 2px 8px #0006}.cpland img{flex:none;position:absolute;left:50%;top:50%;width:min(calc(100vh - 16px),calc((100vw - 16px)*1.5704));height:auto;max-width:none;max-height:none;transform:translate(-50%,-50%) rotate(90deg);box-shadow:0 10px 40px #000}@media(orientation:landscape){.cpland img{transform:translate(-50%,-50%);width:min(calc(100vw - 16px),calc((100vh - 16px)*1.5704))}}
 .cpbtns{display:flex;gap:8px;flex-wrap:wrap}.cpbt{margin-bottom:12px}.cpbtns .capc{flex:1;margin:0;min-width:0;white-space:nowrap;font-size:14px;padding:0 6px}
 .cpmenu{position:absolute;inset:0;pointer-events:none;z-index:5;animation:cpIn .2s ease both}.cpmenu>div{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:8px}.cpmt{bottom:calc(100% + 10px)}.cpmb{top:calc(100% - 24px)}.cpmenu button{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:13px;background:#1f3a5a;color:#fff;font-weight:800;font-size:15px;box-shadow:0 4px 12px #0008;white-space:nowrap}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -630,7 +630,7 @@ details.abox summary{list-style:none;cursor:pointer;display:flex;align-items:cen
   <div class="ahead"><button class="ghost" id="caBack" aria-label="Retour" style="min-width:52px;padding:0">‹</button><h2 style="flex:1;text-align:center;font-size:clamp(22px,6vw,30px);margin:0">Le Tour du Morbihan</h2><span class="tcount" id="caCount"></span></div>
   <div class="pvrow" id="caWho" style="margin-bottom:10px"></div><div class="castats" id="caStats"></div>
   <div class="camw"><div class="camap" id="caMap"><div class="cain" id="caIn"><img src="decor/morbihan.webp" alt="" draggable="false"><svg id="caSvg" viewBox="0 0 1680 1420" preserveAspectRatio="none"></svg><div id="caPins"></div></div></div><div class="cazm"><button id="caZp" aria-label="Zoomer">+</button><button id="caZm" aria-label="Dézoomer">−</button><button id="caZf" aria-label="Toute la carte" style="font-size:24px">⤢</button></div></div>
-  <div class="cainfo" id="caInfo"></div><button class="capc" id="caAlb" style="margin-top:12px">📮 Les cartes postales</button><div id="caDemo"></div></div>
+  <div class="cainfo" id="caInfo"></div><button class="capc" id="caAlb" style="margin-top:12px">📮 Les cartes postales</button><button class="capc" id="caClip" style="margin-top:10px">🎵 Le clip du Tour</button><div id="caDemo"></div></div>
 </div>
 <div id="tsheet" class="hide"><div class="tsheet" id="tsBody"></div></div>
 <div id="profile" class="screen hide"><div class="wrap ov"><div id="pfBody"></div><button class="btn" id="pfOk">Fermer</button></div></div>
@@ -4543,7 +4543,7 @@ $('trBack').addEventListener('click',()=>home());$('caBack').addEventListener('c
 /* actualiser : seulement chez François, pour charger tout de suite la dernière version */
 {const rb=$('reloadBtn');rb.classList.toggle('hide',!SPEC);rb.onclick=async()=>{rb.querySelector('svg').style.animation='spin .8s linear infinite';
   try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
-  location.replace(location.pathname+'?v='+Date.now())}}$('caAlb').addEventListener('click',()=>caAlbum());
+  location.replace(location.pathname+'?v='+Date.now())}}$('caAlb').addEventListener('click',()=>caAlbum());$('caClip').addEventListener('click',()=>openClip());
 function startTraining(p,g,m){trainCtx={p,g,mult:m};openGame(p,g)}
 function trainEnd(score,G){
   const {p,g,mult}=trainCtx,k=trainKey(g,mult),old=trainBest(p,g,mult),hi=G.better==='high',better=old==null||(hi?score>old:score<old),best=better?score:old;
@@ -4599,6 +4599,73 @@ let booted=false;const skip=async()=>{if(booted)return;booted=true;
   if(SND&&MUS){try{MUSIC.volume=0;const pr=MUSIC.play();if(pr)pr.catch(()=>{})}catch(e){}}
   await firstLoad;checkForfeits();tab?(LS.get('tourDone',0)?home():startTour()):go('who')};
 $('splash').addEventListener('click',skip);
+/* =================== LE CLIP DU TOUR : la chanson, les 3 à vélo, et les cartes qui se dévoilent au fil des jours =================== */
+const CLB0=.186,CLBD=.51084,CLT0=13,CLT1=193,CLCHO=[[51,88.5],[116.5,137],[170,192]];
+function clipLim(){return caDmOn()?caDmGet():SPEC?VILLES.length-1:caStarted()?caToday():-1}
+async function clipMystery(k){const W=640,P=20,IW=W-2*P,IH=Math.round(IW*9/16),H=P+IH+52,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),nm=VILLES[k][0];
+  try{await Promise.all([document.fonts.load('200px Lobster'),document.fonts.load('20px "Special Elite"')])}catch(e){}
+  x.fillStyle='#ede1c6';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,P,0,P+IH);g.addColorStop(0,'#5d7390');g.addColorStop(1,'#2c3d55');x.fillStyle=g;x.fillRect(P,P,IW,IH);
+  x.textAlign='center';x.textBaseline='middle';x.font='230px Lobster';x.fillStyle='#0005';x.fillText('?',W/2+6,P+IH/2+18);x.fillStyle='#f5e6c4';x.fillText('?',W/2,P+IH/2+10);
+  x.font='26px "Special Elite"';x.fillStyle='#4a3b28';x.textAlign='left';x.fillText(nm.toUpperCase()+' (Morbihan)',P+4,P+IH+27);
+  x.textAlign='right';x.font='20px "Special Elite"';x.fillStyle='#8a6a3a';x.fillText('à découvrir…',W-P-4,P+IH+27);return c}
+async function clipReal(k){const f=await cpFrontCanvas(k),W=640,c=document.createElement('canvas');c.width=W;c.height=Math.round(f.height*W/f.width);c.getContext('2d').drawImage(f,0,0,c.width,c.height);return c}
+function openClip(){
+  try{MUSIC.pause()}catch(e){}clearInterval(musFade);musLvl=-1;
+  const o=document.createElement('div');o.className='clipov';o.innerHTML=`<canvas></canvas><button class="cpx" aria-label="Fermer">×</button><div class="clipld">🚲 Chargement…</div><button class="clipplay hide">▶</button>`;document.body.appendChild(o);
+  const cv=o.querySelector('canvas'),x=cv.getContext('2d'),ld=o.querySelector('.clipld'),pl=o.querySelector('.clipplay');
+  const au=new Audio('musique/tour.mp3');au.preload='auto';
+  const lim=clipLim(),cache={},want=k=>{if(k<0||k>=VILLES.length||cache[k])return;cache[k]=(k<=lim?clipReal(k):clipMystery(k)).then(c=>cache[k]=c).catch(()=>clipMystery(k).then(c=>cache[k]=c))};
+  const img=new Image();img.src='decor/morbihan.webp';const vel=new Image();vel.src='decor/velos.webp';
+  const avs=['Léa','Yaël','Anaïs'].map(p=>{const i=new Image();i.src=AV[p]||'';return i});
+  const P=[],CUM=[0];ROUTES.forEach((sg,k)=>sg.forEach((q,i)=>{if(!P.length||i){if(P.length)CUM.push(CUM[CUM.length-1]+Math.hypot(q[0]-P[P.length-1][0],q[1]-P[P.length-1][1]));P.push(q)}}));
+  const LT=CUM[CUM.length-1],cityD=[0];{let a=0;ROUTES.forEach(sg=>{for(let i=1;i<sg.length;i++)a+=Math.hypot(sg[i][0]-sg[i-1][0],sg[i][1]-sg[i-1][1]);cityD.push(a)})}
+  const posAt=d=>{d=Math.max(0,Math.min(LT,d));let lo=0,hi=CUM.length-1;while(hi-lo>1){const m=(lo+hi)>>1;if(CUM[m]<=d)lo=m;else hi=m}const f=(d-CUM[lo])/Math.max(CUM[hi]-CUM[lo],1e-6);return[P[lo][0]+(P[hi][0]-P[lo][0])*f,P[lo][1]+(P[hi][1]-P[lo][1])*f,lo]};
+  const dAt=t=>LT*Math.max(0,Math.min(1,(t-CLT0)/(CLT1-CLT0)));
+  const c01=v=>Math.max(0,Math.min(1,v)),win=(t,a,b,f)=>c01((t-a)/f)*c01((b-t)/f),ease=v=>v*v*(3-2*v);
+  let W=0,H=0,dpr=1,cam=null,last=0,raf=0,dead=false;
+  const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px'};size();addEventListener('resize',size);
+  for(let k=0;k<4;k++)want(k);
+  const close=()=>{dead=true;cancelAnimationFrame(raf);au.pause();removeEventListener('resize',size);o.classList.add('out');setTimeout(()=>o.remove(),300);ambi(false)};
+  o.querySelector('.cpx').onclick=e=>{e.stopPropagation();close()};
+  const start=()=>{pl.classList.add('hide');au.play().catch(()=>pl.classList.remove('hide'))};
+  pl.onclick=e=>{e.stopPropagation();start()};
+  cv.onclick=()=>{if(ld.style.display!=='none')return;if(au.paused){if(au.ended)au.currentTime=0;start()}else{au.pause();pl.classList.remove('hide')}};
+  au.onended=()=>{pl.textContent='↻';pl.classList.remove('hide')};
+  Promise.all([new Promise(r=>{au.oncanplaythrough=r;au.onerror=r;setTimeout(r,8000)}),img.decode().catch(()=>{}),vel.decode().catch(()=>{}),document.fonts.load('40px Lobster').catch(()=>{})]).then(()=>{if(dead)return;ld.style.display='none';start()});
+  function camT(t){const p=posAt(dAt(t)),sF=Math.min(W/1680,H*.52/1420);
+    if(t<11||t>=194)return[840,710,sF];const s=Math.max(H/1420,W/1680),hw=W/2/s;return[Math.min(Math.max(p[0],hw),1680-hw),710,s]}
+  function txt(t,y,size,col,font,tx){tx=tx==null?W/2:tx;x.font=`${size}px ${font||'Lobster'}`;x.textAlign='center';x.textBaseline='middle';x.lineWidth=size*.12;x.strokeStyle='#14203a';x.lineJoin='round';x.strokeText(t,tx,y);x.fillStyle=col;x.fillText(t,tx,y)}
+  function round(i,cx,cy,r,a){if(!i.complete||!i.naturalWidth)return;x.save();x.globalAlpha=a;x.beginPath();x.arc(cx,cy,r+4,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.drawImage(i,cx-r,cy-r,2*r,2*r);x.restore()}
+  function trio(y,r,a,pulse){['Léa','Yaël','Anaïs'].forEach((n,j)=>{const cx=W/2+(j-1)*Math.min(W*.3,r*3.4);round(avs[j],cx,y,r*pulse,a);x.globalAlpha=a;txt(n,y+r+28,26,'#faf0d7','"Lilita One"',cx);x.globalAlpha=1})}
+  function draw(now){if(dead)return;raf=requestAnimationFrame(draw);const dt=Math.min(.1,(now-last)/1000||0);last=now;const t=au.currentTime||0;
+    const tg=camT(t);if(!cam)cam=tg.slice();const a=1-Math.exp(-dt/.45);cam[0]+=(tg[0]-cam[0])*a;cam[1]+=(tg[1]-cam[1])*a;cam[2]=Math.exp(Math.log(cam[2])+(Math.log(tg[2])-Math.log(cam[2]))*a);
+    const [cx,cy,s]=cam,X=q=>(q[0]-cx)*s+W/2,Y=q=>(q[1]-cy)*s+H/2;
+    x.setTransform(dpr,0,0,dpr,0,0);x.fillStyle='#0b1622';x.fillRect(0,0,W,H);
+    if(img.complete)x.drawImage(img,X([0,0]),Y([0,0]),1680*s,1420*s);
+    x.lineCap='round';x.lineJoin='round';
+    x.setLineDash([2,8]);x.strokeStyle='#ffffffb0';x.lineWidth=2;x.beginPath();P.forEach((q,i)=>i?x.lineTo(X(q),Y(q)):x.moveTo(X(q),Y(q)));x.stroke();x.setLineDash([]);
+    const d=dAt(t),hp=posAt(d);x.beginPath();for(let i=0;i<=hp[2];i++){const q=P[i];i?x.lineTo(X(q),Y(q)):x.moveTo(X(q),Y(q))}x.lineTo(X(hp),Y(hp));
+    const lw=Math.max(3,2.2*s+2);x.strokeStyle='#fff';x.lineWidth=lw+6;x.stroke();x.strokeStyle='#d72d32';x.lineWidth=lw;x.stroke();
+    let k=0;cityD.forEach((cd,i)=>{if(cd<=d+.5&&i<VILLES.length){k=i;const q=[VILLES[i][1],VILLES[i][2]];x.beginPath();x.arc(X(q),Y(q),lw+3,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(X(q),Y(q),lw,0,7);x.fillStyle='#ffbe3c';x.fill()}});
+    /* les 3 vélos */
+    const mov=t>=CLT0&&t<=CLT1&&!au.paused,bsz=Math.max(.3,Math.min(.85,s*.75));
+    for(const j of[2,1,0]){const dj=Math.max(0,d-j*62*bsz/s),q=posAt(dj),q0=posAt(dj-6),q1=posAt(dj+6),fl=q1[0]-q0[0]<-.3,fr=mov?Math.floor(t*2.2*12)%12:0,bw=128*bsz,bh=150*bsz,px=X(q),py=Y(q)-bh*.42+(mov?2*Math.sin(t*9+j):0);
+      if(vel.complete){x.save();x.translate(px,py);if(fl)x.scale(-1,1);x.drawImage(vel,fr*128,j*150,128,150,-bw/2,-bh/2,bw,bh);x.restore()}}
+    const full=Math.max(win(t,-1,11,.8),win(t,194,999,.8)),cho=CLCHO.reduce((m,[a,b])=>Math.max(m,win(t,a,b,.6)),0);
+    /* textes */
+    if(t<12){const al=win(t,.3,11,1);x.globalAlpha=al;txt('Le Tour',H*.09,Math.min(84,W*.13),'#faf0d7');txt('du Morbihan',H*.09+Math.min(84,W*.13)*1.05,Math.min(84,W*.13),'#ffd666');x.globalAlpha=1}
+    if(t>=194){const al=win(t,194.4,999,1);x.globalAlpha=al;txt('La boucle est bouclée !',H*.1,Math.min(62,W*.09),'#ffd666');txt('25 décembre – 19 février',H*.1+Math.min(62,W*.09)*1.1,Math.min(34,W*.055),'#faf0d7','"Lilita One"');x.globalAlpha=1}
+    if(cho>.01){x.globalAlpha=cho;x.fillStyle='#0b162299';x.fillRect(0,0,W,H*.2);txt("C'est le tour,",H*.06,Math.min(58,W*.09),'#faf0d7');txt('le tour du Morbihan !',H*.06+Math.min(58,W*.09)*1.1,Math.min(58,W*.09),'#ffd666');x.globalAlpha=1}
+    const lab=1-Math.max(full,cho);if(lab>.02){x.globalAlpha=lab;x.fillStyle='#0b1622aa';x.fillRect(0,0,W,Math.min(110,H*.13));txt(k===0?'Départ':k===VILLES.length-1?'Arrivée':'Étape '+k,Math.min(34,H*.04),24,'#ffd666','"Lilita One"');txt(VILLES[k][0],Math.min(78,H*.09),Math.min(44,W*.075),'#faf0d7');x.globalAlpha=1}
+    if(full>.01){const pu=1+.05*c01(1-((t-CLB0)%CLBD)/.25);trio(H*.8,Math.min(58,W*.1),full,t>=194?pu:1)}
+    /* les cartes postales, une à une, dans l'ordre */
+    const ci=Math.floor((t-CLB0)/(7*CLBD));if(t>=CLB0&&ci<VILLES.length){want(ci);want(ci+1);want(ci+2);want(ci+3);const u=(t-CLB0)-ci*7*CLBD,dd=7*CLBD,c=cache[ci];
+      if(c&&c.getContext){const cw=Math.min(W*.74,H*.42*c.width/c.height,560),ch=cw*c.height/c.width,inn=ease(c01(u/.4)),out=ease(c01((u-(dd-.4))/.4)),bx=W/2+(1-inn)*W*.8-out*W*.8,by=H-ch/2-Math.max(26,H*.04)-(full>.5?H*.0:0),ang=(1-inn)*.25-out*.25+Math.sin(ci*2.3)*.035;
+        if(!(full>.5&&t<11)){x.save();x.translate(bx,by);x.rotate(ang);x.shadowColor='#000a';x.shadowBlur=24;x.shadowOffsetY=8;x.drawImage(c,-cw/2,-ch/2,cw,ch);x.restore();
+          txt(`${ci+1} / ${VILLES.length}`,by-ch/2-16,18,'#faf0d7','"Lilita One"',bx)}}}
+  }
+  raf=requestAnimationFrame(draw);
+}
 }
 
 function cpPinch(z){const w=z.querySelector('.cplw'),P=new Map();let sc=1,tx=0,ty=0,d0=0,s0=1,m0=null,mv=0,lastTap=0;
