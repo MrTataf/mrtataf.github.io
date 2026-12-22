@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.89</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.90</span></div>
   </div>
 </div>
 
@@ -3405,6 +3405,7 @@ const MUSIC=(()=>{let buf=null,src=null,g=null,vol=0,paused=true,startAt=0,offse
     play(){try{ensure()}catch(e){return Promise.resolve()}paused=false;if(AC.state!=='running')AC.resume().catch(()=>{});
       const my=gen;return load().then(()=>{if(paused||my!==gen)return;if(fb){fb.volume=vol;return fb.play().catch(()=>{})}if(!buf||src)return;
         src=AC.createBufferSource();src.buffer=buf;src.loop=true;src.connect(g);const o=offset%buf.duration;startAt=AC.currentTime-o;src.start(0,o)})},
+    seek(o){offset=o||0},
     pause(){paused=true;if(fb){fb.pause();return}if(src&&buf){offset=(AC.currentTime-startAt)%buf.duration;try{src.stop()}catch(e){}src.disconnect();src=null}}}})();
 let musOn=false,musFade=0,musLvl=-1;
 /* accueil : plein volume ; autres menus : léger fond à 20 % ; pendant un jeu : 1 % (inaudible, mais elle continue) ; son coupé ou appli cachée : silence */
@@ -3421,8 +3422,8 @@ function songUI(){songBtn.textContent=SHORT(SONGI.t);$('plTitle').textContent=SH
   $('plDots').innerHTML=SONGS.map((x,i)=>`<button class="${i===k?'on':''}" data-i="${i}" aria-label="${esc(SHORT(x.t))}"></button>`).join('');
   const def=LS.get('songDef','')===SONGI.f;$('plDef').classList.toggle('on',def);$('plDef').innerHTML=def?'★ Chanson par défaut':'☆ Mettre par défaut';
   $('plPlay').textContent=MUS&&SND?'⏸':'▶';$('plVol').value=Math.round(MUS_VOL/.7*100);{const on=LS.get('lyrOn',false);$('plLyrBtn').classList.toggle('on',on);$('plLyrBtn').textContent=on?'🎤 Paroles affichées':'🎤 Afficher les paroles';$('plLyr').classList.toggle('hide',!on);$('plEq').classList.toggle('stop',!(MUS&&SND))}$('plPlay').disabled=!SND}
-function setSong(i){SONGI=SONGS[(i+SONGS.length)%SONGS.length];if(!MUS){MUS=true;LS.set('mus',true);setSoundUI()}MUSIC.change();songUI();songDeco(musOn);ambi(true);plWake()}
-function openPlayer(){go('player');songUI();plWake()}
+function setSong(i){SONGI=SONGS[(i+SONGS.length)%SONGS.length];if(!MUS){MUS=true;LS.set('mus',true);setSoundUI()}MUSIC.change();songUI();songDeco(musOn);ambi(true);plWake();try{if(!$('player').classList.contains('hide'))bgPrep()}catch(e){}}
+function openPlayer(){go('player');songUI();plWake();try{bgPrep()}catch(e){}}
 $('plBack').addEventListener('click',()=>home());
 $('plPrev').addEventListener('click',()=>setSong(SONGS.indexOf(SONGI)-1));
 $('plNext').addEventListener('click',()=>setSong(SONGS.indexOf(SONGI)+1));
@@ -4586,6 +4587,15 @@ function roulette(next){const d=dayKey(),g=gameOf(d);LS.set('roulDay',d);const i
   o.addEventListener('click',()=>{if(performance.now()-t0>D)close()});return true}
 
 async function home(){if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}}cur=null;go('home');renderHome();logOpen();await flush();await pull();renderHome();pushRefresh();checkInbox();if($('home').classList.contains('hide')===false&&rouletteDue())roulette(()=>{if(online!==false&&!maybePodium())checkTrophies()});else if(online!==false&&$('home').classList.contains('hide')===false){if(!maybePodium())checkTrophies()}}
+/* lecteur : la chanson continue quand on réduit l'appli (relais par un lecteur audio classique, que le téléphone laisse tourner en arrière-plan) */
+let bgA=null,bgF='';
+function bgPrep(){if(bgF===SONGI.f&&bgA)return;if(bgA){bgA.pause();bgA.src=''}bgA=new Audio(SONGI.f);bgA.preload='auto';bgA.loop=true;bgF=SONGI.f}
+document.addEventListener('visibilitychange',()=>{try{
+  if(document.hidden){if($('player').classList.contains('hide')||!SND||!MUS||MUSIC.paused)return;const p=MUSIC.pos();if(p<0)return;bgPrep();MUSIC.pause();MUSIC.volume=0;
+    bgA.volume=Math.min(1,MUS_VOL);const go2=()=>{try{bgA.currentTime=p}catch(e){}bgA.play().catch(()=>{})};if(bgA.readyState>=1)go2();else bgA.addEventListener('loadedmetadata',go2,{once:true});
+    if('mediaSession'in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:SONGI.t,artist:'Rien ne Marette !'})}catch(e){}}}
+  else if(bgA&&!bgA.paused){const p=bgA.currentTime;bgA.pause();if(bgF===SONGI.f)MUSIC.seek(p);if(!$('player').classList.contains('hide')){musLvl=-1;ambi(true)}}
+}catch(e){}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)ambi(false);if(!document.hidden&&!$('home').classList.contains('hide'))home()});
 addEventListener('online',()=>{flush()});
 let homeDay=dayKey();setInterval(()=>{if(document.hidden||$('home').classList.contains('hide')||!tab)return;if(dayKey()!==homeDay){homeDay=dayKey();home()}else renderHome()},60000);
