@@ -200,7 +200,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.42</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.43</span></div>
   </div>
 </div>
 
@@ -3465,6 +3465,8 @@ setSoundUI();
 /* les chansons de l'accueil : une tirée au hasard à chaque ouverture, jouée en boucle sans blanc */
 const SECF='musique/apero.mp3',secOk=()=>!!LS.get('secFound',false);
 const SONGS=[{f:'musique/1.opus?v2',t:'Rien ne Marette',rnm:1},{f:'musique/2.opus',t:'Un jour, un jeu',cal:1},{f:'musique/4.opus?v2',t:'Trois prénoms',trio:1},{f:'musique/5.opus',t:'Hissez haut · Carnac, Crac\'h, Locoal-Mendon',breizh:1},{f:'musique/6.opus',t:'La route de Crac\'h',crach:1},{f:'musique/7.opus',t:'En camping-car',ccar:1},{f:'musique/8.opus',t:'Le temps qui passe',tps:1},{f:'musique/tour.mp3',t:'Le Tour du Morbihan',tour:1},{f:'musique/apero.mp3',t:'Yec\'hed mat',sec:1}];
+/* première ouverture : « Rien ne Marette » est cochée comme chanson par défaut (chacun peut la décocher ou en choisir une autre) */
+if(LS.get('songDef',null)===null){const s0=SONGS.find(x=>x.t==='Rien ne Marette');if(s0)LS.set('songDef',s0.f)}
 let SONGI=SONGS.find(x=>x.f===LS.get('songDef',''))||(P=>P[Math.floor(Math.random()*P.length)])(SONGS.filter(x=>!x.sec||LS.get('secFound',false)));let MUS_VOL=LS.get('musVol',.35); /* volume de la musique, réglable dans le lecteur */
 const MUSIC=(()=>{let a=null,vol=0,paused=true,src='',wait=false;
   const cl=v=>Math.max(0,Math.min(1,v));
