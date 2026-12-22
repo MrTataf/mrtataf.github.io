@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.88</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.89</span></div>
   </div>
 </div>
 
@@ -4601,7 +4601,7 @@ let booted=false;const skip=async()=>{if(booted)return;booted=true;
 $('splash').addEventListener('click',skip);
 /* =================== LE CLIP DU TOUR : la chanson, les 3 à vélo, et les cartes qui se dévoilent au fil des jours =================== */
 const CLB0=.186,CLBD=.51084,CLT0=13,CLT1=193,CLCHO=[[51,88.5],[116.5,137],[170,192]];
-function clipLim(){return caDmOn()?caDmGet():SPEC?VILLES.length-1:caStarted()?caToday():-1}
+function clipLim(){const q=new URLSearchParams(location.search).get('clip');if(q!==null&&q!==''&&!isNaN(+q))return Math.max(-1,Math.min(VILLES.length-1,+q));return caDmOn()?caDmGet():SPEC?VILLES.length-1:caStarted()?caToday():-1}
 async function clipMystery(k){const W=640,P=20,IW=W-2*P,IH=Math.round(IW*9/16),H=P+IH+52,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),nm=VILLES[k][0];
   try{await Promise.all([document.fonts.load('200px Lobster'),document.fonts.load('20px "Special Elite"')])}catch(e){}
   x.fillStyle='#ede1c6';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,P,0,P+IH);g.addColorStop(0,'#5d7390');g.addColorStop(1,'#2c3d55');x.fillStyle=g;x.fillRect(P,P,IW,IH);
