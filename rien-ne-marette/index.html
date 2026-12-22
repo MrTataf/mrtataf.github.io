@@ -182,7 +182,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <h1>Rien ne <span>Marette&nbsp;!</span></h1>
     <p class="sub">Un jeu différent chaque jour, le même défi pour tous. Le meilleur score gagne la journée.</p>
     <p class="mot" id="mot"></p>
-    <div id="demoNote" class="hide"><b>Mode démo</b>Dans la vraie version, Léa a sa tablette, Yaël et Anaïs partagent l'autre, et tout le monde voit les mêmes scores. Ici, rien de ce que tu joues ne compte.</div>
+    <div id="demoNote" class="hide"><b>Mode spectateur</b>Tu vois tout ce que font Léa, Yaël et Anaïs. Tu peux essayer les jeux : rien de ce que tu joues ne compte.</div>
     <div id="banner"></div>
     <div class="board" id="board"></div>
     <p class="lab">Journées gagnées</p>
@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.01</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.02</span></div>
   </div>
 </div>
 
@@ -905,7 +905,10 @@ function gameOf(k){
 LS.del('visit');
 /* « François » : le téléphone de l'admin regarde tout sans être un joueur (comme la visite, mais ça reste) */
 const SPEC=(LS.get('tab',null)||[]).includes('François');
-const VISIT=SPEC;
+/* invités (le frère, les grands-parents…) : un lien d'invitation les met en mode spectateur, qui reste ; ils voient tout, rien de ce qu'ils jouent ne compte */
+try{const m=/^#invite=(.+)$/.exec(decodeURIComponent(location.hash||''));if(m){if(!LS.get('tab',null)){LS.set('guest',m[1].replace(/[<>&"]/g,'').slice(0,20));LS.set('guestNew',1)}history.replaceState(null,'',location.pathname+location.search)}}catch(e){}
+const GUEST=!SPEC&&!LS.get('tab',null)?LS.get('guest',null):null;
+const VISIT=SPEC||!!GUEST;
 /* l'ancien lien …/#visite est fermé : il n'affiche plus qu'un petit mot */
 if(location.hash==='#visite'&&!SPEC){const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b1622;color:#faf0d7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;font:700 clamp(22px,6vw,34px)/1.35 Nunito,system-ui,sans-serif';v.innerHTML='<div style="font-size:72px;margin-bottom:18px">🎁</div>Navré, on garde le reste des surprises pour Noël 😁';(document.body||document.documentElement).appendChild(v)}
 let tab=LS.get('tab',null);if(VISIT)tab=['Léa','Yaël','Anaïs'];if(tab)tab=tab.filter(p=>PLAYERS.includes(p));if(tab&&!tab.length)tab=null;
@@ -1024,7 +1027,7 @@ function renderHome(){
   renderTrophies();
   {const days=dayNum(NEW_DAY)-dayNum(today);$('mystery').innerHTML=days>0&&days<400?`<div class="myst"><span>🔒</span><div><b>Jeu mystère</b>Arrive dans ${plural(days,'jour')}</div></div>`:''}
   renderTrainBtn();
-  $('offline').classList.toggle('hide',online!==false);{const sb=$('simBadge');sb.classList.toggle('hide',!OFF&&(!VISIT||SPEC));sb.textContent=OFF?'TEST J+'+OFF:'DÉMO'}$('demoNote').classList.toggle('hide',!VISIT||SPEC);
+  $('offline').classList.toggle('hide',online!==false);{const sb=$('simBadge');sb.classList.toggle('hide',!OFF&&(!VISIT||SPEC));sb.textContent=OFF?'TEST J+'+OFF:'SPECTATEUR'}$('demoNote').classList.toggle('hide',!VISIT||SPEC);
   if(VISIT)$('today').querySelectorAll('.jokers').forEach(e=>e.remove());renderNask();
   const past=Object.keys(m).filter(d=>closed(d,m,today)).sort().reverse().slice(0,14);
   $('hist').innerHTML=past.length?`<h3>Les derniers jours</h3><div class="r head"><span>Jour</span>${PLAYERS.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`+past.map(d=>{const gd=gameOf(d),x=winnerOf(m[d],gd),F=GAMES[gd].fmt;return `<div class="r"><span>${esc(shortDay(d))}<small>${esc(GAMES[gd].name)}</small></span>${PLAYERS.map(p=>`<span class="${x===p?'w':''}">${m[d][p]?esc((isForfeit(m[d][p])?'Abandon':F(m[d][p].strokes)).replace(/ (coups?|étages?|points?)$/,'').replace(/^Niveau /,'')):'–'}</span>`).join('')}</div>`}).join(''):'';
@@ -3350,6 +3353,7 @@ function renderAdmin(d){
   <div class="abox">
     ${row(`Profil : <b>${esc(prof)}</b>`,`<button class="ghost" id="aTab">Changer</button>`,'« François » : tu regardes tout sans compter comme joueur, et tu ne reçois pas leurs notifications. Tu peux aussi te mettre à la place de Léa ou de Yaël &amp; Anaïs pour jouer comme eux (tes scores compteraient alors vraiment).')}
     ${SPEC?'':row(`Notifications : <span id="aNotifSt">…</span>`,`<button class="ghost" id="aNotif">Réparer</button>`,'Réinscrit ce téléphone aux notifications si elles ne marchent plus.')}
+    ${row('Inviter un spectateur',`<button class="ghost" id="aInv">Inviter</button>`,'Crée un lien à envoyer à quelqu\'un de la famille (Vincent, Stéphanie, Pépé, Manou…). Avec ce lien, son téléphone ouvre l\'appli en mode spectateur : il voit les scores, la carte, les cartes postales, les chansons, et peut essayer les jeux sans que ça compte.')}
     ${row('Mode admin',`<button class="ghost" id="aOut">Quitter</button>`,'Ce téléphone oublie le mode admin : le logo n\'ouvrira plus ce menu. Pour le retrouver, il faudra rouvrir le lien secret.')}
   </div>
 
@@ -3364,6 +3368,7 @@ function renderAdmin(d){
   B.querySelectorAll('[data-del]').forEach(b=>confirm2(b,'Sûr ?',()=>rpc('duel_admin_delete',{p_code:adminCode,p_id:+b.dataset.del})));
   confirm2($('aR2'),'Sûr ? Appuie encore',()=>rpc('duel_admin_reset',{p_code:adminCode,p_what:'tout'}));
   confirm2($('aR3'),'Sûr ? Appuie encore',()=>rpc('duel_admin_wipe',{p_code:adminCode}));
+  $('aInv').onclick=async()=>{const n=(prompt('Prénom de l\'invité ?','Vincent')||'').trim();if(!n)return;const url=location.origin+location.pathname+'#invite='+encodeURIComponent(n);try{if(navigator.share){await navigator.share({title:'Rien ne Marette !',text:'Ton accès spectateur à Rien ne Marette !',url});return}}catch(e){}try{await navigator.clipboard.writeText(url);toast('Lien copié !')}catch(e){prompt('Lien à envoyer :',url)}};
   $('aOut').onclick=()=>{adminCode=null;LS.del('adminCode');LS.del('adminDevice');home()};
   $('aPush').onclick=async()=>{const b=$('aPush');b.disabled=true;const r=await rpc('duel_admin_push_test',{p_code:adminCode});b.textContent=r.ok?`Envoyé à ${r.subs} appareil${r.subs>1?'s':''}`:(r.error||'Erreur');setTimeout(()=>{if(b.isConnected){b.disabled=false;b.textContent='Envoyer un test'}},4000)};
   {const b=$('aPv'),show=v=>{const lim=+v<=10;b.textContent=lim?'Limitées à 10/jour':'Illimitées';b.classList.toggle('warn',!lim)};
@@ -4143,7 +4148,7 @@ function tourShow(i){tourT.forEach(t=>{clearTimeout(t);clearInterval(t)});tourT=
   const last=tourI===S.length-1;$('tNext').classList.toggle('hide',last);$('tSkip').classList.toggle('hide',last);$('tPrev').style.visibility=tourI?'visible':'hidden';
   if(tourI)beep(520+tourI*40,.06);s.go&&s.go()}
 function startTour(){if(!tab)return;go('tour');tourShow(0)}
-function tourEnd(goHome=true){tourT.forEach(t=>{clearTimeout(t);clearInterval(t)});tourT=[];if(!VISIT)LS.set('tourDone',1);if(goHome)home()}
+function tourEnd(goHome=true){tourT.forEach(t=>{clearTimeout(t);clearInterval(t)});tourT=[];if(!VISIT||GUEST)LS.set('tourDone',1);if(goHome)home()}
 $('tNext').addEventListener('click',()=>tourShow(tourI+1));
 $('tPrev').addEventListener('click',()=>tourShow(tourI-1));
 $('tSkip').addEventListener('click',()=>tourEnd());
