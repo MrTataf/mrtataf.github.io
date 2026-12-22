@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.46</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.47</span></div>
   </div>
 </div>
 
@@ -1086,7 +1086,7 @@ const TROPHIES=[
  {id:'mainchaude',ic:'🏀',name:'Main chaude',desc:'Marquer 20 points ou plus au Basket'},
  {id:'lynx',ic:'🥤',name:'Œil de lynx',desc:'Atteindre le niveau 8 aux Gobelets'},
  {id:'pilote',ic:'🐤',name:'As du ciel',desc:'Passer 15 obstacles à l\'Oiseau'},
- {id:'bosseur',ic:'💪',name:'Bosseur',desc:'Avoir un record d\'entraînement sur 15 jeux'},
+ {id:'bosseur',ic:'💪',name:'Bosseur',desc:'Avoir un record d\'entraînement en ×3, ×5 ou ×10 sur 15 jeux'},
 ];
 function earned(p){
   const mine=rows.filter(r=>r.player===p&&!isForfeit(r)),m=byDay(),today=dayKey(),got=new Set();
@@ -1109,7 +1109,7 @@ function earned(p){
   if(mine.some(r=>r.game==='basket'&&r.strokes>=20))got.add('mainchaude');
   if(mine.some(r=>r.game==='gobelets'&&r.strokes>=8))got.add('lynx');
   if(mine.some(r=>r.game==='oiseau'&&r.strokes>=15))got.add('pilote');
-  {const tg=new Set([...Object.keys(trainRec[p]||{}),...Object.keys(trainOth[p]||{})].map(k=>k.split('|')[0]));if(tg.size>=15)got.add('bosseur')}
+  {const tg=new Set([...Object.keys(trainRec[p]||{}),...Object.keys(trainOth[p]||{})].filter(k=>+k.split('|')[1]>1).map(k=>k.split('|')[0]));if(tg.size>=15)got.add('bosseur')}
   for(const w in wk){const mx=Math.max(...Object.values(wk[w]));if(wk[w][p]===mx)got.add('or')}
   return got;
 }
@@ -3407,7 +3407,8 @@ function renderAdmin(d){
 
   <div class="asec red">🎄 Avant Noël <small>(définitif)</small></div>
   <div class="abox dz">
-    ${row('Effacer les scores',`<button id="aR2">Effacer</button>`,'Supprime tous les défis joués et toutes les statistiques (ouvertures, entraînements). Tout le monde repart à zéro victoire. À faire juste avant d\'offrir le jeu.')}
+    ${row('Effacer les défis du jour',`<button id="aR2">Effacer</button>`,'Supprime tous les défis du jour joués (ceux des trois et ceux des invités) et les statistiques d\'ouverture. Tout le monde repart à zéro victoire. Les records d\'entraînement sont gardés.')}
+    ${row('Effacer les défis et les entraînements',`<button id="aR4">Tout effacer</button>`,'Comme au-dessus, et en plus tous les records d\'entraînement de tout le monde, invités compris. À faire juste avant d\'offrir le jeu.')}
     ${row('Remettre les tablettes à neuf',`<button id="aR3">Remettre</button>`,'À leur prochaine ouverture, les deux tablettes oublient tout ce qu\'elles ont en mémoire et redemandent « À qui est cette tablette ? », puis la visite de découverte et les notifications. Les tablettes doivent avoir la dernière version pour recevoir l\'ordre.')}
     <div class="aerr" id="aRE"></div>
   </div>`;
@@ -3415,6 +3416,7 @@ function renderAdmin(d){
   const confirm2=(b,label,fn)=>{b.onclick=async()=>{if(b.dataset.s!=='1'){b.dataset.s='1';const old=b.textContent;b.textContent=label;b.classList.add('sure');setTimeout(()=>{if(b.isConnected){b.dataset.s='';b.textContent=old;b.classList.remove('sure')}},4000);return}b.disabled=true;const r=await fn();if(!r.ok){b.disabled=false;$('aRE').textContent=r.error||'Erreur.';return}b.textContent='C\'est fait ✓';const nd=await rpc('duel_admin_data',{p_code:adminCode});if(nd.ok)setTimeout(()=>renderAdmin(nd),900)}};
   B.querySelectorAll('[data-del]').forEach(b=>confirm2(b,'Sûr ?',()=>rpc('duel_admin_delete',{p_code:adminCode,p_id:+b.dataset.del})));
   confirm2($('aR2'),'Sûr ? Appuie encore',()=>rpc('duel_admin_reset',{p_code:adminCode,p_what:'tout'}));
+  confirm2($('aR4'),'Sûr ? Appuie encore',async()=>{const r=await rpc('duel_admin_reset',{p_code:adminCode,p_what:'tout_train'});if(r.ok){trainRec={};trainLog={};trainOth={};LS.set('trainRec',{});LS.set('trainLog',{});LS.set('trainOth',{})}return r});
   confirm2($('aR3'),'Sûr ? Appuie encore',()=>rpc('duel_admin_wipe',{p_code:adminCode}));
   confirm2($('aZero'),'Sûr ? Appuie encore',()=>{const keep={};['tab','adminCode','adminDevice','guest','specDay','trainRec','specAll'].forEach(k=>{const v=localStorage.getItem(k);if(v!==null)keep[k]=v});localStorage.clear();Object.keys(keep).forEach(k=>localStorage.setItem(k,keep[k]));location.replace(location.pathname+'?v='+Date.now())});
   $('aInv').onclick=async()=>{const n=(prompt('Prénom de l\'invité ?','Vincent')||'').trim();if(!n)return;const url=location.origin+location.pathname+'#invite='+encodeURIComponent(n);try{if(navigator.share){await navigator.share({title:'Rien ne Marette !',text:'Ton accès spectateur à Rien ne Marette !',url});return}}catch(e){}try{await navigator.clipboard.writeText(url);toast('Lien copié !')}catch(e){prompt('Lien à envoyer :',url)}};
