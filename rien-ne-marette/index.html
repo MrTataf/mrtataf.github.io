@@ -197,7 +197,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.09</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.10</span></div>
   </div>
 </div>
 
@@ -4380,7 +4380,7 @@ const CPIMG={0:'decor/crach.webp',56:'decor/crach.webp'},CPPHOTO=[0,56];/* illus
 const CPSTAMP=`<svg viewBox="0 0 40 50"><rect width="40" height="50" fill="#f6f0e2"/><rect x="2.5" y="2.5" width="35" height="45" fill="none" stroke="#1f3a5a" stroke-width="1"/><text x="20" y="10" text-anchor="middle" font-size="5.2" font-weight="800" fill="#1f3a5a" letter-spacing=".6" font-family="Nunito,sans-serif">MORBIHAN</text><circle cx="14.5" cy="17" r="2.4" fill="#111"/><circle cx="20" cy="14.5" r="2.4" fill="#111"/><circle cx="25.5" cy="17" r="2.4" fill="#111"/><path d="M20 19C18 25 15 31 12.5 38L16.5 35L20 41L23.5 35L27.5 38C25 31 22 25 20 19Z" fill="#111"/><text x="20" y="47" text-anchor="middle" font-size="5.6" font-weight="800" fill="#b03a2e" font-family="Nunito,sans-serif">0,56 €</text></svg>`;
 function cpIll(k){return CPIMG[k]?`<img src="${CPIMG[k]}" alt="" loading="lazy"${CPPHOTO.includes(k)?' class="cpph"':''}>`:`<div class="cpplain" style="--h:${(k*47)%360}deg"></div>`}
 /* la carte postale seule : l'image, le nom et le timbre */
-const CPFULL={0:'cartes/0.webp',1:'cartes/1.webp',2:'cartes/2.webp',3:'cartes/3.webp?b',4:'cartes/4.webp',5:'cartes/5.webp',6:'cartes/6.webp',7:'cartes/7.webp',8:'cartes/8.webp'};
+const CPFULL={0:'cartes/0.webp',1:'cartes/1.webp',2:'cartes/2.webp',3:'cartes/3.webp?b',4:'cartes/4.webp',5:'cartes/5.webp',6:'cartes/6.webp',7:'cartes/7.webp',8:'cartes/8.webp',11:'cartes/11.webp'};
 function cpFront(k){const nm=VILLES[k][0];if(CPFULL[k])return `<div class="cpcard cpfull" data-cp="${k}"><img src="${CPFULL[k]}" alt="Carte postale de ${esc(nm)}" loading="lazy"></div>`;return `<div class="cpcard" data-cp="${k}"><div class="cpill">${cpIll(k)}<i class="cpgrain"></i><div class="cpttl"><small>Bons baisers de</small><b style="font-size:${nm.length>16?.6:nm.length>11?.78:1}em">${esc(nm)}</b></div><div class="cpstamp">${CPSTAMP}</div></div><div class="cpcap">${esc(nm.toUpperCase())} (Morbihan)</div></div>`}
 /* enregistrer / partager la carte seule (sans les profils) */
 const cpLoad=src=>new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=src});
@@ -4429,7 +4429,7 @@ const CPDOS=[
 "Des kilomètres de plages et de dunes sauvages. Erdeven a aussi ses alignements de menhirs, à Kerzerho, presque aussi impressionnants que ceux de Carnac.",
 "Étel, ancien port des thoniers, au bord de sa ria. Les marins redoutent la « barre d'Étel » à l'entrée : un passage où les vagues se brisent sur les bancs de sable.",
 "De Belz, on aperçoit Saint-Cado : une minuscule île reliée par une digue, avec sa chapelle et sa maison de pêcheur posée sur un rocher. La plus jolie vue de la ria !",
-"Halte chez Vincent et Stéphanie, au Ty Marette ! Ici, la ria d'Étel est calme comme un lac, parsemée de petits îlots. On m'a servi l'apéro… et je n'ai pas eu le choix. Yec'hed mat ! Il paraît que si l'on frappe à la porte de Locoal-Mendon, sur la carte, la maison se met à chanter…",
+"Me voici à Locoal-Mendon, petit village au bord de la ria d'Étel. Un couple charmant, Vincent et Stéphanie, m'a ouvert sa maison de pierre à la porte bleue. « Vous prendrez bien l'apéro ? » Je n'ai pas su dire non… ni au deuxième, ni au troisième ! Leurs deux chats m'ont même offert une souris. Yec'hed mat ! Il paraît que si l'on frappe à leur porte, sur la carte, la maison se met à chanter…",
 "Port-Louis et sa citadelle, face à Lorient. C'est d'ici que partaient autrefois les navires de la Compagnie des Indes, vers des pays lointains pleins d'épices.",
 "Un tour en bateau jusqu'à Groix, l'île des thoniers. On y trouve une plage bombée, l'une des très rares d'Europe. Les gens d'ici s'appellent les Groisillons !",
 "Larmor-Plage, la plage des Lorientais, face à l'île de Groix. On y regarde passer les gros bateaux qui entrent dans la rade.",
@@ -4486,7 +4486,7 @@ async function cpBackCanvas(k){const W=1572,H=1001,c=document.createElement('can
   x.fillStyle='#5a4a35';x.textAlign='center';x.font='46px "Special Elite"';x.fillText('C A R T E   P O S T A L E',W/2,92);
   x.font='22px "Special Elite"';const DX=Math.round(W*.70);x.fillText('Correspondance',DX/2,132);x.fillText('Adresse',(DX+W)/2,132);
   x.strokeStyle='#6b5536';x.lineWidth=2.5;x.beginPath();x.moveTo(DX,150);x.lineTo(DX,H-80);x.stroke();
-  x.textAlign='left';x.fillStyle='#22336b';const SAL=['Mes bien chers,','Bien chers tous,','Mes chers petits,','Chers tous trois,','Mes chers enfants,'],FIN=['Je vous embrasse bien affectueusement.','Mille affectueuses pensées.','Je vous embrasse de tout cœur.','Bien des choses à vous trois.','Affectueusement vôtre.'];const TXT=(k===0?'':SAL[k%SAL.length]+'\n')+(CPDOS[k]||('Bons baisers de '+nm+' !'))+(k%3===2&&k<56?' '+CPPS[((k-2)/3)%CPPS.length]:'')+'\n'+FIN[k%FIN.length];let fs=46,L2,lh;for(;fs>26;fs-=2){x.font=`${fs}px ${CPHAND}`;L2=cpWrap(x,TXT,DX-130);lh=Math.round(fs*1.8);if(L2.length*lh<=640)break}
+  x.textAlign='left';x.fillStyle='#22336b';const SAL=['Mes bien chers,','Bien chers tous,','Mes chers petits,','Chers tous trois,','Mes chers enfants,'],FIN=['Je vous embrasse bien affectueusement.','Mille affectueuses pensées.','Je vous embrasse de tout cœur.','Bien des choses à vous trois.','Affectueusement vôtre.'];const TXT=(k===0?'':SAL[k%SAL.length]+'\n')+(CPDOS[k]||('Bons baisers de '+nm+' !'))+(k%3===2&&k<56&&k!==11?' '+CPPS[((k-2)/3)%CPPS.length]:'')+'\n'+FIN[k%FIN.length];let fs=46,L2,lh;for(;fs>26;fs-=2){x.font=`${fs}px ${CPHAND}`;L2=cpWrap(x,TXT,DX-130);lh=Math.round(fs*1.8);if(L2.length*lh<=640)break}
   let y=240;x.save();x.rotate(-.012);for(const l of L2){x.fillText(l,70,y);y+=lh}x.font=`34px ${CPHAND}`;x.textAlign='right';x.fillText('Votre vieux voyageur',DX-60,Math.min(y+24,H-100));x.textAlign='left';x.restore();x.font=`28px ${CPHAND}`;x.fillStyle='#22336b';x.textAlign='right';x.fillText(nm+', le '+dl.slice(1).join(' '),DX-50,170);x.textAlign='left';
   const st=await cpLoad('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(CPSTAMP.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')));
   x.save();x.translate(W-150,250);x.rotate(.05);x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=8;x.shadowOffsetY=3;x.fillStyle='#fdf8ec';x.fillRect(-82,-100,164,200);x.shadowColor='#0000';x.filter='sepia(.35)';x.drawImage(st,-72,-90,144,180);x.filter='none';
