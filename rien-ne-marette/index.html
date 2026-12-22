@@ -197,7 +197,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.15</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.16</span></div>
   </div>
 </div>
 
@@ -4417,8 +4417,7 @@ function caAlbum(){const n=SPEC?VILLES.length-1:caToday(),n0=SPEC||caStarted()?n
 
 /* =================== LE DOS DES CARTES POSTALES : un petit mot écrit à la main, comme en 1950 =================== */
 const CPPS=["Léa, garde bien cette carte, elle ira dans ta collection !", "Yaël, j'ai pensé à toi en voyant ça : tu aurais adoré.", "Anaïs, je compte sur toi pour surveiller les deux autres !", "Léa, Yaël, Anaïs : j'ai vu vos scores d'hier… pas mal du tout !", "Yaël, je t'ai gardé une place dans ma valise pour la prochaine fois.", "Anaïs, tu aurais sûrement trouvé le plus beau coin pour une photo.", "Léa, si tu passes un jour par ici, pense à moi.", "Yaël et Anaïs, partagez bien la tablette, hein !", "Léa, on m'a demandé de tes nouvelles. J'ai dit que tu étais en tête… pour l'instant !", "Anaïs, j'ai acheté une crêpe et j'ai pensé à toi.", "Yaël, le vent soufflait si fort que j'ai failli perdre mon chapeau !", "Léa, je te garde un caillou de la plage. Promis.", "Tous les trois : ne trichez pas pendant que je ne regarde pas !", "Anaïs, il paraît que tu es redoutable aux jeux… on verra bien !", "Yaël, j'ai croisé un chien qui te ressemblait. Je plaisante !", "Léa, Yaël, Anaïs : je vous imagine penchés sur la tablette, et ça me fait sourire.", "Anaïs et Léa, je compte sur vous pour battre Yaël aujourd'hui.", "Yaël, n'oublie pas de jouer ta partie du jour !", "Je vous embrasse fort tous les trois, Léa, Yaël et Anaïs."];
-const CPDOS=[
-"Mes bien chers,\nLe grand voyage commence ici, à Crac'h, devant la maison aux volets bleus. Cinquante-six étapes à travers tout le Morbihan nous attendent, une par jour. Rendez-vous ici même le 19 février… Que le meilleur gagne !",
+const CPDOS=["Ma chère Léa, ma chère Anaïs, mon cher Yaël,\nC\'est ici que tout commence : à Crac\'h, devant la maison de Pépé et Manou. Les volets bleus, les plongeons dans la piscine, les goûters dans la cuisine… vous connaissez ! Cinquante-six étapes à travers tout le Morbihan vous attendent, une par jour. Pépé et Manou gardent la maison : rendez-vous ici même le 19 février. Que le meilleur gagne !",
 "Me voici à l'entrée du golfe du Morbihan. On dit qu'il y a ici presque autant d'îles que de jours dans l'année ! Le village garde le Grand Menhir brisé, le plus grand menhir connu : il mesurait plus de vingt mètres.",
 "Quel monde au port ! La Trinité, c'est le paradis des voiliers : les plus grands navigateurs partent d'ici pour leurs courses au large. Depuis le pont de Kérisper, la vue sur la rivière est magnifique.",
 "Des milliers de menhirs alignés dans la lande, dressés il y a plus de six mille ans ! Personne ne sait vraiment pourquoi. La légende raconte que ce sont des soldats romains changés en pierre par saint Cornély…",
@@ -4503,7 +4502,7 @@ async function cpFrontCanvas(k){if(CPFULL[k]){const i=await cpLoad(CPFULL[k]),c=
 async function cpBothBlob(k){const f=await cpFrontCanvas(k),b=await cpBackCanvas(k),W=1572,fh=Math.round(f.height*W/f.width),G=40,c=document.createElement('canvas');c.width=W+2*G;c.height=fh+b.height+3*G;const x=c.getContext('2d');
   x.fillStyle='#2b2419';x.fillRect(0,0,c.width,c.height);x.drawImage(f,G,G,W,fh);x.drawImage(b,G,2*G+fh,W,b.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.92))}
 /* la voix du vieux voyageur lit le dos des cartes (fichiers voix/carte-N.mp3) */
-const CPVOX=[0];let cpVox=null,cpVoxLvl=0;
+const CPVOX=[];let cpVox=null,cpVoxLvl=0;
 function cpVoxStop(){if(!cpVox)return;try{cpVox.pause()}catch(e){}cpVox=null;try{if(!MUSIC.paused&&cpVoxLvl)MUSIC.volume=cpVoxLvl}catch(e){}cpVoxLvl=0}
 function cpVoxPlay(k){cpVoxStop();if(!SND||!CPVOX.includes(k))return;const a=new Audio('voix/carte-'+k+'.mp3');cpVox=a;try{if(!MUSIC.paused){cpVoxLvl=MUSIC.volume;clearInterval(musFade);MUSIC.volume=cpVoxLvl*.15}}catch(e){}a.onended=()=>{if(cpVox===a)cpVoxStop()};a.play().catch(()=>{if(cpVox===a)cpVoxStop()})}
 async function cpVerso(k){const o=document.createElement('div');o.className='cpov';
