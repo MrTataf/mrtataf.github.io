@@ -200,7 +200,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.43</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.44</span></div>
   </div>
 </div>
 
@@ -1075,8 +1075,8 @@ function guestStats(today){const by={};for(const r of guestRows){if(r.game!==gam
   return S}
 function renderGuests(m,today){const el=$('guests');if(!el)return;const S=guestStats(today),N=Object.keys(S);if(!N.length){el.innerHTML='';return}
   const g=gameOf(today),F=GAMES[g].fmt,t=m[today]||{},show=GUEST?!!gMine(today):tab.every(p=>t[p]);
-  N.sort((a,b)=>S[b].w-S[a].w||S[b].n-S[a].n||a.localeCompare(b));
-  el.innerHTML=`<h3>Les invités</h3><div class="gbox">`+N.map(p=>{const r=gOf(today,p);return `<div class="grow${p===GUEST?' me':''}">${av(p,34)}<b>${esc(p)}</b><span class="gt">${r?(show?esc(F(r.strokes)):'✓'):''}</span><span class="gw">${S[p].w}<small>${S[p].w>1?'victoires':'victoire'}</small></span></div>`}).join('')+`</div>`}
+  N.sort((a,b)=>S[b].w-S[a].w||S[b].n-S[a].n||a.localeCompare(b));const solo=N.length<2; /* un seul invité : pas de victoire possible, on compte ses défis joués */
+  el.innerHTML=`<h3>Les invités</h3><div class="gbox">`+N.map(p=>{const r=gOf(today,p);return `<div class="grow${p===GUEST?' me':''}">${av(p,34)}<b>${esc(p)}</b><span class="gt">${r?(show?esc(F(r.strokes)):'✓'):''}</span><span class="gw">${solo?S[p].n:S[p].w}<small>${solo?(S[p].n>1?'défis':'défi'):(S[p].w>1?'victoires':'victoire')}</small></span></div>`}).join('')+`</div>`}
 
 /* =================== TROPHÉES =================== */
 const TROPHIES=[
