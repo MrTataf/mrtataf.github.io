@@ -197,7 +197,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.04</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.05</span></div>
   </div>
 </div>
 
@@ -3352,7 +3352,7 @@ function renderAdmin(d){
   <div class="abox">
     ${row(`Profil : <b>${esc(prof)}</b>`,`<button class="ghost" id="aTab">Changer</button>`,'« François » : tu regardes tout sans compter comme joueur, et tu ne reçois pas leurs notifications. Tu peux aussi te mettre à la place de Léa ou de Yaël &amp; Anaïs pour jouer comme eux (tes scores compteraient alors vraiment).')}
     ${SPEC?'':row(`Notifications : <span id="aNotifSt">…</span>`,`<button class="ghost" id="aNotif">Réparer</button>`,'Réinscrit ce téléphone aux notifications si elles ne marchent plus.')}
-    ${row('Remettre ce téléphone à zéro',`<button class="ghost" id="aZero">Remettre</button>`,'Ce téléphone oublie tout ce qu\'il a déjà vu ou trouvé (chanson secrète, visite de découverte, cartes déjà vues, réglages du son…), comme à la première ouverture. Il reste en mode François et admin. Les scores des joueurs ne sont pas touchés.')}
+    ${row('Remettre ce téléphone à zéro',`<button class="ghost" id="aZero">Remettre</button>`,'Ce téléphone oublie tout ce qu\'il a déjà vu ou trouvé (chanson secrète, visite de découverte, cartes déjà vues, réglages du son…), comme à la première ouverture. Il reste en mode François et admin. Tes scores à toi et ceux des joueurs ne sont pas touchés.')}
     ${row('Inviter un spectateur',`<button class="ghost" id="aInv">Inviter</button>`,'Crée un lien à envoyer à quelqu\'un de la famille (Vincent, Stéphanie, Pépé, Manou…). Avec ce lien, son téléphone ouvre l\'appli en mode spectateur : il voit les scores, la carte, les cartes postales, les chansons, et peut essayer les jeux sans que ça compte.')}
     ${row('Mode admin',`<button class="ghost" id="aOut">Quitter</button>`,'Ce téléphone oublie le mode admin : le logo n\'ouvrira plus ce menu. Pour le retrouver, il faudra rouvrir le lien secret.')}
   </div>
@@ -3368,7 +3368,7 @@ function renderAdmin(d){
   B.querySelectorAll('[data-del]').forEach(b=>confirm2(b,'Sûr ?',()=>rpc('duel_admin_delete',{p_code:adminCode,p_id:+b.dataset.del})));
   confirm2($('aR2'),'Sûr ? Appuie encore',()=>rpc('duel_admin_reset',{p_code:adminCode,p_what:'tout'}));
   confirm2($('aR3'),'Sûr ? Appuie encore',()=>rpc('duel_admin_wipe',{p_code:adminCode}));
-  confirm2($('aZero'),'Sûr ? Appuie encore',()=>{const keep={};['tab','adminCode','adminDevice','guest'].forEach(k=>{const v=localStorage.getItem(k);if(v!==null)keep[k]=v});localStorage.clear();Object.keys(keep).forEach(k=>localStorage.setItem(k,keep[k]));location.replace(location.pathname+'?v='+Date.now())});
+  confirm2($('aZero'),'Sûr ? Appuie encore',()=>{const keep={};['tab','adminCode','adminDevice','guest','specDay','trainRec'].forEach(k=>{const v=localStorage.getItem(k);if(v!==null)keep[k]=v});localStorage.clear();Object.keys(keep).forEach(k=>localStorage.setItem(k,keep[k]));location.replace(location.pathname+'?v='+Date.now())});
   $('aInv').onclick=async()=>{const n=(prompt('Prénom de l\'invité ?','Vincent')||'').trim();if(!n)return;const url=location.origin+location.pathname+'#invite='+encodeURIComponent(n);try{if(navigator.share){await navigator.share({title:'Rien ne Marette !',text:'Ton accès spectateur à Rien ne Marette !',url});return}}catch(e){}try{await navigator.clipboard.writeText(url);toast('Lien copié !')}catch(e){prompt('Lien à envoyer :',url)}};
   $('aOut').onclick=()=>{adminCode=null;LS.del('adminCode');LS.del('adminDevice');home()};
   $('aPush').onclick=async()=>{const b=$('aPush');b.disabled=true;const r=await rpc('duel_admin_push_test',{p_code:adminCode});b.textContent=r.ok?`Envoyé à ${r.subs} appareil${r.subs>1?'s':''}`:(r.error||'Erreur');setTimeout(()=>{if(b.isConnected){b.disabled=false;b.textContent='Envoyer un test'}},4000)};
