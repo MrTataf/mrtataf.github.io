@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.28</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.29</span></div>
   </div>
 </div>
 
@@ -4273,7 +4273,7 @@ const FIXED=['memoire','tour','taquin','labyrinthe','paires','nage','gobelets','
 let trainP=null,trainSel=null;
 const trainKey=(g,m)=>g+'|'+m;
 const trainBest=(p,g,m)=>(trainRec[p]||{})[trainKey(g,m)];
-const unlockedFor=p=>VISIT||isAdminDevice()?ORDER.slice():ORDER.filter(g=>rows.some(r=>r.player===p&&(r.game||'golf')===g&&!isForfeit(r)));
+const unlockedFor=p=>VISIT?ORDER.slice():ORDER.filter(g=>rows.some(r=>r.player===p&&(r.game||'golf')===g&&!isForfeit(r)));
 function renderTrainBtn(){const el=$('trainEntry');if(!tab){el.innerHTML='';return}const n=Math.max(...tab.map(p=>unlockedFor(p).length));
   const nw=typeof caNew==='function'&&caNew(),cn=SPEC?0:Math.max(0,...tab.map(p=>caOrder(p).length));
   el.innerHTML=`<div class="camini" id="carteBtn" role="button" aria-label="Le Tour du Morbihan"></div>`+(n?`<button class="trainBtn" id="trainBtn"><span class="ti">🎮</span><span><b>Entraînement</b><small>${n}/${ORDER.length} jeux débloqués</small></span><span class="chev">›</span></button>`:'');
