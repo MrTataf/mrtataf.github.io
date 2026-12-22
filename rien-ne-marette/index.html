@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.90</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.91</span></div>
   </div>
 </div>
 
@@ -620,7 +620,7 @@ details.abox summary{list-style:none;cursor:pointer;display:flex;align-items:cen
   <div class="plctl"><button class="ic" id="plPrev" aria-label="Chanson précédente">⏮</button><button class="ic big" id="plPlay" aria-label="Lecture ou pause"></button><button class="ic" id="plNext" aria-label="Chanson suivante">⏭</button></div>
   <label class="plvol"><span>🔈</span><input type="range" id="plVol" min="0" max="100" step="1" aria-label="Volume de la musique"><span>🔊</span></label>
   <div class="pldots" id="plDots"></div>
-  <div class="plopts"><button class="pldef" id="plLyrBtn"></button><button class="pldef" id="plDef"></button></div></div><div id="plLyr"><p id="plL1"></p><p id="plL2"></p></div></div>
+  <div class="plopts"><button class="pldef hide" id="plClip">🎬 Voir le clip</button><button class="pldef" id="plLyrBtn"></button><button class="pldef" id="plDef"></button></div></div><div id="plLyr"><p id="plL1"></p><p id="plL2"></p></div></div>
 <div id="train" class="screen hide"><div class="wrap">
   <div class="ahead"><button class="ghost" id="trBack" aria-label="Retour" style="min-width:52px;padding:0">‹</button><h2 style="flex:1;text-align:center;font-size:30px;margin:0">Entraînement</h2><span class="tcount" id="trCount"></span></div>
   <div class="pvrow" id="trWhoRow" style="margin-bottom:14px"></div>
@@ -3396,7 +3396,7 @@ $('musBtn').addEventListener('click',()=>openPlayer()); /* le bouton musique ouv
 setSoundUI();
 /* musique d'accueil : la chanson de François (fichier à part), en boucle, assez bas */
 /* les chansons de l'accueil : une tirée au hasard à chaque ouverture, jouée en boucle sans blanc */
-const SONGS=[{f:'musique/1.opus?v2',t:'Rien ne Marette',rnm:1},{f:'musique/2.opus',t:'Un jour, un jeu',cal:1},{f:'musique/4.opus?v2',t:'Trois prénoms',trio:1},{f:'musique/5.opus',t:'Hissez haut · Carnac, Crac\'h, Locoal-Mendon',breizh:1},{f:'musique/6.opus',t:'La route de Crac\'h',crach:1},{f:'musique/7.opus',t:'En camping-car',ccar:1},{f:'musique/8.opus',t:'Le temps qui passe',tps:1}];
+const SONGS=[{f:'musique/1.opus?v2',t:'Rien ne Marette',rnm:1},{f:'musique/2.opus',t:'Un jour, un jeu',cal:1},{f:'musique/4.opus?v2',t:'Trois prénoms',trio:1},{f:'musique/5.opus',t:'Hissez haut · Carnac, Crac\'h, Locoal-Mendon',breizh:1},{f:'musique/6.opus',t:'La route de Crac\'h',crach:1},{f:'musique/7.opus',t:'En camping-car',ccar:1},{f:'musique/8.opus',t:'Le temps qui passe',tps:1},{f:'musique/tour.mp3',t:'Le Tour du Morbihan',tour:1}];
 let SONGI=SONGS.find(x=>x.f===LS.get('songDef',''))||SONGS[Math.floor(Math.random()*SONGS.length)];let MUS_VOL=LS.get('musVol',.35); /* volume de la musique, réglable dans le lecteur */
 const MUSIC=(()=>{let buf=null,src=null,g=null,vol=0,paused=true,startAt=0,offset=0,loading=null,fb=null,gen=0;
   const ensure=()=>{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(!g){g=AC.createGain();g.gain.value=vol;g.connect(AC.destination)}};
@@ -3421,10 +3421,10 @@ const songBtn=document.createElement('button'),SHORT=t=>t.split(' · ')[0];
 function songUI(){songBtn.textContent=SHORT(SONGI.t);$('plTitle').textContent=SHORT(SONGI.t);const k=SONGS.indexOf(SONGI);
   $('plDots').innerHTML=SONGS.map((x,i)=>`<button class="${i===k?'on':''}" data-i="${i}" aria-label="${esc(SHORT(x.t))}"></button>`).join('');
   const def=LS.get('songDef','')===SONGI.f;$('plDef').classList.toggle('on',def);$('plDef').innerHTML=def?'★ Chanson par défaut':'☆ Mettre par défaut';
-  $('plPlay').textContent=MUS&&SND?'⏸':'▶';$('plVol').value=Math.round(MUS_VOL/.7*100);{const on=LS.get('lyrOn',false);$('plLyrBtn').classList.toggle('on',on);$('plLyrBtn').textContent=on?'🎤 Paroles affichées':'🎤 Afficher les paroles';$('plLyr').classList.toggle('hide',!on);$('plEq').classList.toggle('stop',!(MUS&&SND))}$('plPlay').disabled=!SND}
+  $('plPlay').textContent=MUS&&SND?'⏸':'▶';$('plVol').value=Math.round(MUS_VOL/.7*100);{const on=LS.get('lyrOn',false);$('plLyrBtn').classList.toggle('on',on);$('plLyrBtn').textContent=on?'🎤 Paroles affichées':'🎤 Afficher les paroles';$('plLyr').classList.toggle('hide',!on);$('plEq').classList.toggle('stop',!(MUS&&SND))}$('plPlay').disabled=!SND;$('plClip').classList.toggle('hide',!SONGI.tour);$('plLyrBtn').classList.toggle('hide',!!SONGI.tour)}
 function setSong(i){SONGI=SONGS[(i+SONGS.length)%SONGS.length];if(!MUS){MUS=true;LS.set('mus',true);setSoundUI()}MUSIC.change();songUI();songDeco(musOn);ambi(true);plWake();try{if(!$('player').classList.contains('hide'))bgPrep()}catch(e){}}
 function openPlayer(){go('player');songUI();plWake();try{bgPrep()}catch(e){}}
-$('plBack').addEventListener('click',()=>home());
+$('plBack').addEventListener('click',()=>home());$('plClip').addEventListener('click',()=>openClip());
 $('plPrev').addEventListener('click',()=>setSong(SONGS.indexOf(SONGI)-1));
 $('plNext').addEventListener('click',()=>setSong(SONGS.indexOf(SONGI)+1));
 $('plDots').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)setSong(+b.dataset.i)});
@@ -4635,7 +4635,7 @@ function openClip(){
   let W=0,H=0,dpr=1,cam=null,last=0,raf=0,dead=false;
   const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px'};size();addEventListener('resize',size);
   for(let k=0;k<4;k++)want(k);
-  const close=()=>{dead=true;cancelAnimationFrame(raf);au.pause();removeEventListener('resize',size);o.classList.add('out');setTimeout(()=>o.remove(),300);ambi(false)};
+  const close=()=>{dead=true;cancelAnimationFrame(raf);au.pause();removeEventListener('resize',size);o.classList.add('out');setTimeout(()=>o.remove(),300);musLvl=-1;ambi(!$('player').classList.contains('hide'))};
   o.querySelector('.cpx').onclick=e=>{e.stopPropagation();close()};
   const start=()=>{pl.classList.add('hide');au.play().catch(()=>pl.classList.remove('hide'))};
   pl.onclick=e=>{e.stopPropagation();start()};
