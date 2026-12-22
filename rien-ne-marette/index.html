@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.45</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.46</span></div>
   </div>
 </div>
 
@@ -1050,9 +1050,9 @@ function renderHome(){
   }
   $('today').innerHTML=h;
   {const tw0=reveal&&!PLAYERS.some(p=>!t[p])?winnerOf(t,g):null;if(tw0&&LS.get('vday',null)!==today){LS.set('vday',today);const lst=ranked(t,g).slice(-1)[0]?.player;
-    if(tab.includes(tw0))family(VWIN[tw0],1200);else if(tab.includes(lst))family(VLOSE[lst],1200)}
+    if(VISIT){}else if(tab.includes(tw0))family(VWIN[tw0],1200);else if(tab.includes(lst))family(VLOSE[lst],1200)}
    else if(!reveal&&todo.length===tab.length&&(VOX>1?Date.now()-LS.get('vmatinT',0)>9e5:LS.get('vmatin',null)!==today)){LS.set('vmatin',today);LS.set('vmatinT',Date.now());family(VMATIN,1500)}}
-  {const tw=reveal&&!PLAYERS.some(p=>!t[p])?winnerOf(t,g):null;if(tw&&tab.includes(tw)&&LS.get('fete',null)!==today){LS.set('fete',today);setTimeout(confetti,400)}}
+  {const tw=reveal&&!PLAYERS.some(p=>!t[p])?winnerOf(t,g):null;if(tw&&!VISIT&&tab.includes(tw)&&LS.get('fete',null)!==today){LS.set('fete',today);setTimeout(confetti,400)}}
   /* François : un seul bouton, à son nom ; son score reste sur son téléphone */
   if(SELF){const tv=$('today');tv.querySelectorAll('.plays,.jokers').forEach(e=>e.remove());const gm=gMine(today),mine=GUEST?(gm?{g,s:gm.strokes}:null):LS.get('specDay',{})[today],ok=mine&&mine.g===g;
     tv.insertAdjacentHTML('beforeend',`<div class="plays">${ok?`<p style="margin:4px 0 8px">${av(SELF,30)} Ton score : <b>${esc(GAMES[g].fmt(mine.s))}</b></p>`:''}${GUEST&&ok?'':`<button class="btn pbtn" data-play="${esc(SELF)}">${av(SELF,36)}<span>${ok?'Rejouer pour le fun':'Jouer le défi du jour'}</span></button>`}</div>`)}
@@ -1136,7 +1136,7 @@ function checkTrophies(){
   showNextTrophy();
 }
 function renderTrophies(){
-  $('trophies').innerHTML=`<h3>Trophées</h3>`+[...tab,...PLAYERS.filter(x=>!tab.includes(x))].map(p=>{const got=earned(p);const mine=tab.includes(p)||SPEC||VISIT;return `<div class="tshelf${mine?'':' shut'}"><div class="tname">${av(p,30)}<b>${esc(p)}</b><span>${got.size}/${TROPHIES.length}</span>${mine?'':'<i class="tchev">›</i>'}</div><div class="tgrid">${TROPHIES.map(t=>`<button class="tb ${got.has(t.id)?'on':''}" data-t="${t.id}" aria-label="${esc(t.name)}"><span>${got.has(t.id)?t.ic:'?'}</span></button>`).join('')}</div></div>`}).join('')+`<p class="thint" id="thint"></p>`;
+  $('trophies').innerHTML=`<h3>Trophées</h3>`+[...tab,...PLAYERS.filter(x=>!tab.includes(x))].map(p=>{const got=earned(p);const mine=GUEST?false:(tab.includes(p)||SPEC);return `<div class="tshelf${mine?'':' shut'}"><div class="tname">${av(p,30)}<b>${esc(p)}</b><span>${got.size}/${TROPHIES.length}</span>${mine?'':'<i class="tchev">›</i>'}</div><div class="tgrid">${TROPHIES.map(t=>`<button class="tb ${got.has(t.id)?'on':''}" data-t="${t.id}" aria-label="${esc(t.name)}"><span>${got.has(t.id)?t.ic:'?'}</span></button>`).join('')}</div></div>`}).join('')+`<p class="thint" id="thint"></p>`;
   $('trophies').querySelectorAll('.tshelf.shut .tname').forEach(n=>n.addEventListener('click',()=>n.parentNode.classList.toggle('shut')));
   $('trophies').querySelectorAll('.tb').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const t=TROPHIES.find(x=>x.id===b.dataset.t);trophyTip(b,t,b.classList.contains('on'))}));
 }
@@ -4651,7 +4651,7 @@ document.querySelectorAll('#who button').forEach(b=>b.addEventListener('click',(
 $('eBack').addEventListener('click',()=>{if(trainCtx)openTrain();else if(fromAdmin){fromAdmin=false;openAdmin()}else home()});
 
 /* --- le tirage du jour : à la première ouverture de la journée, la machine à sous s'arrête sur le jeu du jour (le même pour toute la famille) --- */
-function rouletteDue(){const d=dayKey();return tab&&!VISIT&&LS.get('tourDone',0)&&LS.get('roulDay',null)!==d&&!rows.some(r=>r.day===d&&tab.includes(r.player))}
+function rouletteDue(){const d=dayKey();return tab&&(GUEST?!gMine(d):!VISIT)&&LS.get('tourDone',0)&&LS.get('roulDay',null)!==d&&(GUEST||!rows.some(r=>r.day===d&&tab.includes(r.player)))}
 function roulette(next){const d=dayKey(),g=gameOf(d);LS.set('roulDay',d);const ics=ORDER.map(k=>GICON[k]).filter(Boolean);
   const N=34,strip=Array.from({length:N},(_,i)=>i===N-1?GICON[g]:ics[Math.floor(Math.random()*ics.length)]);
   const o=document.createElement('div');o.id='roul';o.innerHTML=`<div class="rk">LE TIRAGE DU JOUR</div><div class="rd">${esc(dayLabel(d))}</div><div class="rw"><div class="rs">${strip.map(e=>`<span>${e}</span>`).join('')}</div></div><div class="rn">${esc(GAMES[g].name)}</div><div class="rf">Le même défi pour toute la famille</div>`;
@@ -4891,7 +4891,7 @@ function openCarnet(){
   const lim=bkLim(),o=document.createElement('div');o.className='bkov';const last=VILLES.length-1;
   const ph=n=>`<img src="${AV[n]||''}" alt="">`,pl=n=>n>1?'s':'';
   const P=[`<div class="bkcover"><i>🧳</i><h1>Le Carnet<br>du vieux voyageur</h1><p>Tour du Morbihan</p><small>25 décembre 2026 – 19 février 2027</small><em>Touche le bord droit pour tourner la page</em></div>`,
-    `<div class="bkded"><p>Pour Léa, Yaël et Anaïs.</p><p class="bkh">Chaque lundi, j'écris ici<br>le récit de votre semaine :<br>qui a gagné, qui a boudé,<br>et qui mène le Tour.</p><div class="bksig">Votre vieux voyageur</div></div>`];
+    `<div class="bkded"><p>Pour Léa, Yaël et Anaïs.</p><p class="bkh">Chaque semaine, j'écris ici<br>ce qui s'est passé :<br>qui a gagné, qui a boudé,<br>et qui mène le Tour.</p><div class="bksig">Votre vieux voyageur</div></div>`];
   if(lim<0)P.push(`<div class="bkded"><p style="font-size:34px">✍️</p><p>Le voyage commence<br>le 25 décembre, à Crac'h.</p><p class="bkh">Les pages s'écriront toutes seules,<br>semaine après semaine.</p></div>`);
   else{let prev=null;
     for(let c=0;c<BKW.length;c++){const[a,b,da]=BKW[c];if(lim<a)break;const live=lim<=b&&!(lim>=last&&b===last&&dayKey()>caDayOf(last)),e=live?lim:b,S=bkStats(a,e),G=bkStats(0,e),rank=p=>G.order.indexOf(p),tx=bkText(S,G,live),D=bkDist(S,live);
@@ -4902,7 +4902,7 @@ function openCarnet(){
         ${D.length?`<h3>Les distinctions</h3><ul class="bkdis">${D.map(([em,t,wh])=>`<li><span>${em}</span><b>${t}</b><i>${esc(wh)}</i></li>`).join('')}</ul>`:''}
         <h3>Classement général</h3><ol class="bkgen">${G.order.map(nm=>{const ar=prev?prev.indexOf(nm)-rank(nm):0;return `<li>${ph(nm)}<b>${nm}</b><i>${G.w[nm]} victoire${pl(G.w[nm])}</i><u class="${ar>0?'up':ar<0?'dn':''}">${ar>0?'▲':ar<0?'▼':'='}</u></li>`}).join('')}</ol></div>`);
       prev=G.order.slice();
-      if(live){if(c<BKW.length-1)P.push(`<div class="bkded"><p class="bkh">Semaine ${c+2}</p><p style="font-size:34px">✍️</p><p>À suivre…</p><div class="bksig">La page s'écrira lundi</div></div>`);break}
+      if(live){if(c<BKW.length-1)P.push(`<div class="bkded"><p class="bkh">Semaine ${c+2}</p><p style="font-size:34px">✍️</p><p>À suivre…</p><div class="bksig">La page s'écrira bientôt</div></div>`);break}
       if(c===BKW.length-1){const[g1,g2]=G.order,eq=G.w[g1]===G.w[g2];P.push(`<div class="bkded"><p class="bkfin">Fin</p>${eq?`<p>${g1} et ${g2} terminent à égalité,<br>${G.w[g1]} victoires chacun !</p>`:`<div class="bkpod"><div class="r0"><span>🏆</span>${ph(g1)}<b>${g1}</b></div></div><p>remporte le Tour du Morbihan<br>avec ${G.w[g1]} victoires !</p>`}<p class="bkh">La revanche commence ici,<br>devant la maison aux volets bleus.</p><div class="bksig">Merci, mes enfants</div></div>`)}}}
   o.innerHTML=`<div class="bkbook"><div class="bkpg under"></div><div class="bkpg top"></div></div><div class="bknum"></div><button class="cpx" aria-label="Fermer">×</button>`;document.body.appendChild(o);
   const top=o.querySelector('.top'),und=o.querySelector('.under'),num=o.querySelector('.bknum');let i=0,busy=false;
