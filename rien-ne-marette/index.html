@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.98</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.99</span></div>
   </div>
 </div>
 
@@ -4616,6 +4616,15 @@ async function clipMystery(k){const W=640,P=20,IW=W-2*P,IH=Math.round(IW*9/16),H
   x.font='26px "Special Elite"';x.fillStyle='#4a3b28';x.textAlign='left';x.fillText(nm.toUpperCase()+' (Morbihan)',P+4,P+IH+27);
   x.textAlign='right';x.font='20px "Special Elite"';x.fillStyle='#8a6a3a';x.fillText('à découvrir…',W-P-4,P+IH+27);return c}
 async function clipReal(k){const f=await cpFrontCanvas(k),W=640,c=document.createElement('canvas');c.width=W;c.height=Math.round(f.height*W/f.width);c.getContext('2d').drawImage(f,0,0,c.width,c.height);return c}
+const clipLyrC={};
+function clipLyrSplit(key){if(clipLyrC[key])return clipLyrC[key];const o=[];(LYR[key]||[]).forEach(l=>{const w=l[2],n=w.reduce((m,q)=>m+q[0].length+1,0);if(n<=34||w.length<4){o.push(l);return}
+  let acc=0,cut=1,best=1e9;for(let i=0;i<w.length-1;i++){acc+=w[i][0].length+1;const d=Math.abs(acc-n/2)-(/[,;:]$/.test(w[i][0])?4:0);if(d<best){best=d;cut=i+1}}
+  o.push([l[0],w[cut][1]-.05,w.slice(0,cut)],[w[cut][1],l[1],w.slice(cut)])});return clipLyrC[key]=o}
+function clipLyr(x,W,yB,key,t){const A=clipLyrSplit(key);let i=-1;for(let k=0;k<A.length;k++)if(t>=A[k][0]-.25)i=k;const cur=i>=0&&t<=A[i][1]+1.2?A[i]:null,nx=A[i+1]&&A[i+1][0]-t<(cur?12:3)?A[i+1]:null;if(!cur&&!nx)return;
+  const F='"Lilita One",sans-serif',f1=Math.max(16,Math.min(25,W*.056)),f2=f1*.72,bh=f1*1.35+f2*1.3+14,y0=yB-bh;x.fillStyle='#0b1622cc';x.fillRect(0,y0,W,bh);x.textBaseline='middle';
+  const fit=(str,f)=>{x.font=`${f}px ${F}`;const w=x.measureText(str).width;return w>W-28?f*(W-28)/w:f};
+  if(cur){const str=cur[2].map(q=>q[0]).join(' '),f=fit(str,f1);x.font=`${f}px ${F}`;x.textAlign='left';const sp=x.measureText(' ').width;let px=(W-x.measureText(str).width)/2;const py=y0+7+f1*.68;cur[2].forEach(q=>{x.fillStyle=t>=q[1]-.05?'#ffd666':'#faf0d7';x.fillText(q[0],px,py);px+=x.measureText(q[0]).width+sp})}
+  if(nx){const str=nx[2].map(q=>q[0]).join(' '),f=fit(str,f2);x.font=`${f}px ${F}`;x.textAlign='center';x.fillStyle='#faf0d799';x.fillText(str,W/2,y0+7+f1*1.35+f2*.6)}}
 function openClip(bg){
   if(!bg){clipOn=true;try{MUSIC.pause()}catch(e){}clearInterval(musFade);musLvl=-1}
   const o=document.createElement('div');o.className='clipov';o.innerHTML=`<canvas></canvas><button class="cpx" aria-label="Fermer">×</button><div class="clipld">🚲 Chargement…</div><button class="clipplay hide">▶</button>`;if(!bg)document.body.appendChild(o);
@@ -4667,11 +4676,7 @@ function openClip(bg){
       for(let k=k0;k<=k0+4;k++)want(k);
       for(let k=k0-2;k<=k0+2;k++){const c=cache[k];if(k<0||k>=VILLES.length||!c||!c.getContext)continue;const cw=ch*c.width/c.height,bx=W/2+(k-p)*(wRef+gap),by=H-ch/2-Math.max(22,H*.035);
         x.save();x.shadowColor='#000a';x.shadowBlur=18;x.shadowOffsetY=6;x.drawImage(c,bx-cw/2,by-ch/2,cw,ch);x.restore()}
-      const L=(LYR['musique/tour.mp3']||[]).find(l=>t>=l[0]-.25&&t<=l[1]+.7);
-      if(L&&(!bg||LS.get('lyrOn',false))){const fs=Math.max(17,Math.min(27,W*.058)),top=H-ch-Math.max(22,H*.035),ws=L[2];x.font=`${fs}px "Lilita One",sans-serif`;x.textBaseline='middle';x.textAlign='left';
-        const sp=fs*.28,rows=[[]];let rw=0;ws.forEach(q=>{const w=x.measureText(q[0]).width;if(rw+w>W-36&&rows[rows.length-1].length){rows.push([]);rw=0}rows[rows.length-1].push([q[0],q[1],w]);rw+=w+sp});
-        const bh=rows.length*fs*1.3+16,y0=top-12-bh;x.fillStyle='#0b1622cc';x.fillRect(0,y0,W,bh);
-        rows.forEach((r,ri)=>{const tw=r.reduce((m,q)=>m+q[2]+sp,-sp);let px=(W-tw)/2;const py=y0+8+fs*.65+ri*fs*1.3;r.forEach(q=>{x.fillStyle=t>=q[1]-.05?'#ffd666':'#faf0d7';x.fillText(q[0],px,py);px+=q[2]+sp})})}}
+      if(!bg||LS.get('lyrOn',false))clipLyr(x,W,H-ch-Math.max(22,H*.035)-12,'musique/tour.mp3',t)}
   }
   raf=requestAnimationFrame(draw);
   if(bg)return{stop(){dead=true;cancelAnimationFrame(raf);removeEventListener('resize',size);cv.remove()}};
@@ -4754,11 +4759,7 @@ function openClip2(bg){
     YM.forEach(a=>{const f=(t-a)/1.7;if(f<0||f>1)return;const sc=1+.5*Math.pow(1-c01(f*4),2);x.globalAlpha=c01((1-f)*3);x.save();x.translate(W/2,H*.12);x.rotate(-.05);x.scale(sc,sc);txt("Yec'hed mat !",0,0,Math.min(70,W*.15),'#ffd666');x.restore();x.globalAlpha=1});
     if(t>144){const al=c01((t-144)/1.5);x.globalAlpha=al;txt("Yec'hed mat !",W/2,H*.1,Math.min(62,W*.13),'#ffd666');x.globalAlpha=1}
     /* paroles */
-    const L=(LYR[SECF]||[]).find(l=>t>=l[0]-.25&&t<=l[1]+.7);
-    if(L&&(!bg||LS.get('lyrOn',false))){const fs=Math.max(17,Math.min(27,W*.058)),ws=L[2];x.font=`${fs}px "Lilita One",sans-serif`;x.textBaseline='middle';x.textAlign='left';
-      const sp=fs*.28,rows=[[]];let rw=0;ws.forEach(q=>{const w=x.measureText(q[0]).width;if(rw+w>W-36&&rows[rows.length-1].length){rows.push([]);rw=0}rows[rows.length-1].push([q[0],q[1],w]);rw+=w+sp});
-      const bh=rows.length*fs*1.3+16,y0=H-Math.max(26,H*.045)-bh;x.fillStyle='#0b1622cc';x.fillRect(0,y0,W,bh);
-      rows.forEach((r,ri)=>{const tw2=r.reduce((m,q)=>m+q[2]+sp,-sp);let px=(W-tw2)/2;const py=y0+8+fs*.65+ri*fs*1.3;r.forEach(q=>{x.fillStyle=t>=q[1]-.05?'#ffd666':'#faf0d7';x.fillText(q[0],px,py);px+=q[2]+sp})})}
+    if(!bg||LS.get('lyrOn',false))clipLyr(x,W,H-Math.max(26,H*.045),SECF,t);
   }
   raf=requestAnimationFrame(draw);
   if(bg)return{stop(){dead=true;cancelAnimationFrame(raf);removeEventListener('resize',size);cv.remove()}};
