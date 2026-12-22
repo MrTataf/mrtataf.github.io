@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.99</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.00</span></div>
   </div>
 </div>
 
@@ -4756,8 +4756,8 @@ function openClip2(bg){
     if(t>105&&t<121)for(let i=0;i<9;i++){const f=((t-105)*.16+i*.111)%1;x.save();x.translate((i*.123+.06)%1*W+Math.sin(t*2+i)*18*u,f*gy*1.5);x.rotate(Math.sin(t*3+i));x.fillStyle=i%2?'#4b9fe0':'#fff';x.globalAlpha=.9*(1-f);x.beginPath();x.ellipse(0,0,4*u,11*u,0,0,7);x.fill();x.restore()}
     /* titres */
     if(t<21&&!bg){const al=win(t,.3,20.5,1);x.globalAlpha=al;txt('Chez Vincent',W/2,H*.1,Math.min(62,W*.13),'#faf0d7');txt('et Stéphanie',W/2,H*.1+Math.min(62,W*.13)*1.08,Math.min(62,W*.13),'#ffd666');x.globalAlpha=1}
-    YM.forEach(a=>{const f=(t-a)/1.7;if(f<0||f>1)return;const sc=1+.5*Math.pow(1-c01(f*4),2);x.globalAlpha=c01((1-f)*3);x.save();x.translate(W/2,H*.12);x.rotate(-.05);x.scale(sc,sc);txt("Yec'hed mat !",0,0,Math.min(70,W*.15),'#ffd666');x.restore();x.globalAlpha=1});
-    if(t>144){const al=c01((t-144)/1.5);x.globalAlpha=al;txt("Yec'hed mat !",W/2,H*.1,Math.min(62,W*.13),'#ffd666');x.globalAlpha=1}
+    YM.forEach(a=>{const f=(t-a)/1.7;if(f<0||f>1)return;const sc=1+.5*Math.pow(1-c01(f*4),2);x.globalAlpha=c01((1-f)*3);x.save();x.translate(W/2,H*.27);x.rotate(-.05);x.scale(sc,sc);txt("Yec'hed mat !",0,0,Math.min(70,W*.15),'#ffd666');txt('« À ta santé ! »',0,Math.min(70,W*.15)*.72,Math.min(22,W*.05),'#faf0d7','"Lilita One",sans-serif');x.restore();x.globalAlpha=1});
+    if(t>144){const al=c01((t-144)/1.5);x.globalAlpha=al;txt("Yec'hed mat !",W/2,H*.27,Math.min(62,W*.13),'#ffd666');txt('« À ta santé ! »',W/2,H*.27+Math.min(62,W*.13)*.72,Math.min(22,W*.05),'#faf0d7','"Lilita One",sans-serif');x.globalAlpha=1}
     /* paroles */
     if(!bg||LS.get('lyrOn',false))clipLyr(x,W,H-Math.max(26,H*.045),SECF,t);
   }
