@@ -197,7 +197,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.25</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.26</span></div>
   </div>
 </div>
 
@@ -4673,6 +4673,8 @@ function openClip(bg){
   let W=0,H=0,dpr=1,cam=null,last=0,raf=0,dead=false;
   const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px'};size();addEventListener('resize',size);
   for(let k=0;k<4;k++)want(k);
+  /* toutes les cartes se chargent d'avance, dans l'ordre, pour qu'aucune ne manque quand la bande arrive dessus (réseau lent) */
+  (async()=>{for(let k=0;k<VILLES.length&&!dead;k++){want(k);try{await cache[k]}catch(e){}}})();
   const close=()=>{dead=true;cancelAnimationFrame(raf);au.pause();removeEventListener('resize',size);o.classList.add('out');setTimeout(()=>o.remove(),300);clipOn=false;musLvl=-1;ambi(!$('player').classList.contains('hide'))};
   o.querySelector('.cpx').onclick=e=>{e.stopPropagation();close()};
   const start=()=>{pl.classList.add('hide');au.play().catch(()=>pl.classList.remove('hide'))};
@@ -4706,7 +4708,7 @@ function openClip(bg){
     /* les cartes postales, une à une, dans l'ordre */
     {const p=56*c01((t-CLT0)/(CLT1-CLT0)),k0=Math.floor(p),ch=Math.min(H*.25,W*.62*.64,330),gap=18;let wRef=ch*1.57;
       for(let k=k0;k<=k0+4;k++)want(k);
-      for(let k=k0-2;k<=k0+2;k++){const c=cache[k];if(k<0||k>=VILLES.length||!c||!c.getContext)continue;const cw=ch*c.width/c.height,bx=W/2+(k-p)*(wRef+gap),by=H-ch/2-Math.max(22,H*.035);
+      for(let k=k0-2;k<=k0+2;k++){const c=cache[k];if(k<0||k>=VILLES.length)continue;const bx=W/2+(k-p)*(wRef+gap),by=H-ch/2-Math.max(22,H*.035);if(!c||!c.getContext){x.fillStyle='#ede1c6';x.fillRect(bx-wRef/2,by-ch/2,wRef,ch);x.fillStyle='#8a6a3a';x.font='15px "Special Elite",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(VILLES[k][0]+'…',bx,by);continue}const cw=ch*c.width/c.height;
         x.save();x.shadowColor='#000a';x.shadowBlur=18;x.shadowOffsetY=6;x.drawImage(c,bx-cw/2,by-ch/2,cw,ch);x.restore()}
       if(!bg||LS.get('lyrOn',false))clipLyr(x,W,H-ch-Math.max(22,H*.035)-12,'musique/tour.mp3',t)}
   }
