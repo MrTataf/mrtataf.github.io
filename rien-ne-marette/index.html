@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.87</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.88</span></div>
   </div>
 </div>
 
@@ -4651,18 +4651,15 @@ function openClip(){
     const mov=t>=CLT0&&t<=CLT1&&!au.paused,bsz=Math.max(.3,Math.min(.85,s*.75));
     for(const j of[2,1,0]){const dj=Math.max(0,d-j*62*bsz/s),q=posAt(dj),q0=posAt(dj-6),q1=posAt(dj+6),fl=q1[0]-q0[0]<-.3,fr=mov?Math.floor(t*2.2*12)%12:0,bw=128*bsz,bh=150*bsz,px=X(q),py=Y(q)-bh*.42+(mov?2*Math.sin(t*9+j):0);
       if(vel.complete){x.save();x.translate(px,py);if(fl)x.scale(-1,1);x.drawImage(vel,fr*128,j*150,128,150,-bw/2,-bh/2,bw,bh);x.restore()}}
-    const full=Math.max(win(t,-1,11,.8),win(t,194,999,.8)),cho=CLCHO.reduce((m,[a,b])=>Math.max(m,win(t,a,b,.6)),0);
+    const full=Math.max(win(t,-1,11,.8),win(t,194,999,.8));
     /* textes */
     if(t<12){const al=win(t,.3,11,1);x.globalAlpha=al;txt('Le Tour',H*.09,Math.min(84,W*.13),'#faf0d7');txt('du Morbihan',H*.09+Math.min(84,W*.13)*1.05,Math.min(84,W*.13),'#ffd666');x.globalAlpha=1}
     if(t>=194){const al=win(t,194.4,999,1);x.globalAlpha=al;txt('La boucle est bouclée !',H*.1,Math.min(62,W*.09),'#ffd666');txt('25 décembre – 19 février',H*.1+Math.min(62,W*.09)*1.1,Math.min(34,W*.055),'#faf0d7','"Lilita One"');x.globalAlpha=1}
-    if(cho>.01){x.globalAlpha=cho;x.fillStyle='#0b162299';x.fillRect(0,0,W,H*.2);txt("C'est le tour,",H*.06,Math.min(58,W*.09),'#faf0d7');txt('le tour du Morbihan !',H*.06+Math.min(58,W*.09)*1.1,Math.min(58,W*.09),'#ffd666');x.globalAlpha=1}
-    const lab=1-Math.max(full,cho);if(lab>.02){x.globalAlpha=lab;x.fillStyle='#0b1622aa';x.fillRect(0,0,W,Math.min(110,H*.13));txt(k===0?'Départ':k===VILLES.length-1?'Arrivée':'Étape '+k,Math.min(34,H*.04),24,'#ffd666','"Lilita One"');txt(VILLES[k][0],Math.min(78,H*.09),Math.min(44,W*.075),'#faf0d7');x.globalAlpha=1}
-    if(full>.01){const pu=1+.05*c01(1-((t-CLB0)%CLBD)/.25);trio(H*.8,Math.min(58,W*.1),full,t>=194?pu:1)}
     /* les cartes postales, une à une, dans l'ordre */
-    const ci=Math.floor((t-CLB0)/(7*CLBD));if(t>=CLB0&&ci<VILLES.length){want(ci);want(ci+1);want(ci+2);want(ci+3);const u=(t-CLB0)-ci*7*CLBD,dd=7*CLBD,c=cache[ci];
-      if(c&&c.getContext){const cw=Math.min(W*.74,H*.42*c.width/c.height,560),ch=cw*c.height/c.width,inn=ease(c01(u/.4)),out=ease(c01((u-(dd-.4))/.4)),bx=W/2+(1-inn)*W*.8-out*W*.8,by=H-ch/2-Math.max(26,H*.04)-(full>.5?H*.0:0),ang=(1-inn)*.25-out*.25+Math.sin(ci*2.3)*.035;
-        if(!(full>.5&&t<11)){x.save();x.translate(bx,by);x.rotate(ang);x.shadowColor='#000a';x.shadowBlur=24;x.shadowOffsetY=8;x.drawImage(c,-cw/2,-ch/2,cw,ch);x.restore();
-          txt(`${ci+1} / ${VILLES.length}`,by-ch/2-16,18,'#faf0d7','"Lilita One"',bx)}}}
+    {const p=56*c01((t-CLT0)/(CLT1-CLT0)),k0=Math.floor(p),ch=Math.min(H*.25,W*.62*.64,330),gap=18;let wRef=ch*1.57;
+      for(let k=k0;k<=k0+4;k++)want(k);
+      for(let k=k0-2;k<=k0+2;k++){const c=cache[k];if(k<0||k>=VILLES.length||!c||!c.getContext)continue;const cw=ch*c.width/c.height,bx=W/2+(k-p)*(wRef+gap),by=H-ch/2-Math.max(22,H*.035);
+        x.save();x.shadowColor='#000a';x.shadowBlur=18;x.shadowOffsetY=6;x.drawImage(c,bx-cw/2,by-ch/2,cw,ch);x.restore()}}
   }
   raf=requestAnimationFrame(draw);
 }
