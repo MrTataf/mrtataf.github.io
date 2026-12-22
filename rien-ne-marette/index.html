@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v2.91</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v2.92</span></div>
   </div>
 </div>
 
@@ -905,7 +905,9 @@ function gameOf(k){
 LS.del('visit');
 /* « François » : le téléphone de l'admin regarde tout sans être un joueur (comme la visite, mais ça reste) */
 const SPEC=(LS.get('tab',null)||[]).includes('François');
-const VISIT=location.hash==='#visite'||SPEC;
+const VISIT=SPEC;
+/* l'ancien lien …/#visite est fermé : il n'affiche plus qu'un petit mot */
+if(location.hash==='#visite'&&!SPEC){const v=document.createElement('div');v.style.cssText='position:fixed;inset:0;z-index:99999;background:#0b1622;color:#faf0d7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;font:700 clamp(22px,6vw,34px)/1.35 Nunito,system-ui,sans-serif';v.innerHTML='<div style="font-size:72px;margin-bottom:18px">🎁</div>Navré, on garde le reste des surprises pour Noël 😁';(document.body||document.documentElement).appendChild(v)}
 let tab=LS.get('tab',null);if(VISIT)tab=['Léa','Yaël','Anaïs'];if(tab)tab=tab.filter(p=>PLAYERS.includes(p));if(tab&&!tab.length)tab=null;
 let me=SPEC?'François':tab?tab[0]:null;
 let specRun=false; /* François joue le défi du jour pour lui seul : rien n'est envoyé */
