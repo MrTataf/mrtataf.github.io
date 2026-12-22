@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.48</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.49</span></div>
   </div>
 </div>
 
@@ -1061,7 +1061,7 @@ function renderHome(){
   renderTrophies();
   {const days=dayNum(NEW_DAY)-dayNum(today);$('mystery').innerHTML=days>0&&days<400?`<div class="myst"><span>🔒</span><div><b>Jeu mystère</b>Arrive dans ${plural(days,'jour')}</div></div>`:''}
   renderTrainBtn();
-  $('offline').classList.toggle('hide',online!==false);{const sb=$('simBadge');sb.classList.toggle('hide',!OFF&&(!VISIT||SPEC));sb.textContent=OFF?'TEST J+'+OFF:GUEST?'INVITÉ':'SPECTATEUR'}$('demoNote').classList.toggle('hide',!GUEST||guestRows.some(r=>r.player===GUEST));
+  $('offline').classList.toggle('hide',online!==false);{const sb=$('simBadge');sb.classList.toggle('hide',!OFF&&(!VISIT||SPEC));sb.textContent=OFF?'TEST J+'+OFF:GUEST?'INVITÉ':'SPECTATEUR'}$('demoNote').classList.add('hide');
   if(VISIT)$('today').querySelectorAll('.jokers').forEach(e=>e.remove());renderNask();
   const past=Object.keys(m).filter(d=>closed(d,m,today)).sort().reverse().slice(0,14);
   $('hist').innerHTML=past.length?`<h3>Les derniers jours</h3><div class="r head"><span>Jour</span>${PLAYERS.map(p=>`<span>${esc(p)}</span>`).join('')}</div>`+past.map(d=>{const gd=gameOf(d),x=winnerOf(m[d],gd),F=GAMES[gd].fmt;return `<div class="r"><span>${esc(shortDay(d))}<small>${esc(GAMES[gd].name)}</small></span>${PLAYERS.map(p=>`<span class="${x===p?'w':''}">${m[d][p]?esc((isForfeit(m[d][p])?'Abandon':F(m[d][p].strokes)).replace(/ (coups?|étages?|points?)$/,'').replace(/^Niveau /,'')):'–'}</span>`).join('')}</div>`}).join(''):'';
