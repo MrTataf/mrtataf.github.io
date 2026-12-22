@@ -198,7 +198,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.00</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.01</span></div>
   </div>
 </div>
 
@@ -3399,7 +3399,7 @@ setSoundUI();
 /* musique d'accueil : la chanson de François (fichier à part), en boucle, assez bas */
 /* les chansons de l'accueil : une tirée au hasard à chaque ouverture, jouée en boucle sans blanc */
 const SECF='musique/apero.mp3',secOk=()=>!!LS.get('secFound',false);
-const SONGS=[{f:'musique/1.opus?v2',t:'Rien ne Marette',rnm:1},{f:'musique/2.opus',t:'Un jour, un jeu',cal:1},{f:'musique/4.opus?v2',t:'Trois prénoms',trio:1},{f:'musique/5.opus',t:'Hissez haut · Carnac, Crac\'h, Locoal-Mendon',breizh:1},{f:'musique/6.opus',t:'La route de Crac\'h',crach:1},{f:'musique/7.opus',t:'En camping-car',ccar:1},{f:'musique/8.opus',t:'Le temps qui passe',tps:1},{f:'musique/tour.mp3',t:'Le Tour du Morbihan',tour:1},{f:'musique/apero.mp3',t:'Chez Vincent et Stéphanie',sec:1}];
+const SONGS=[{f:'musique/1.opus?v2',t:'Rien ne Marette',rnm:1},{f:'musique/2.opus',t:'Un jour, un jeu',cal:1},{f:'musique/4.opus?v2',t:'Trois prénoms',trio:1},{f:'musique/5.opus',t:'Hissez haut · Carnac, Crac\'h, Locoal-Mendon',breizh:1},{f:'musique/6.opus',t:'La route de Crac\'h',crach:1},{f:'musique/7.opus',t:'En camping-car',ccar:1},{f:'musique/8.opus',t:'Le temps qui passe',tps:1},{f:'musique/tour.mp3',t:'Le Tour du Morbihan',tour:1},{f:'musique/apero.mp3',t:'Yec\'hed mat',sec:1}];
 let SONGI=SONGS.find(x=>x.f===LS.get('songDef',''))||(P=>P[Math.floor(Math.random()*P.length)])(SONGS.filter(x=>!x.sec||LS.get('secFound',false)));let MUS_VOL=LS.get('musVol',.35); /* volume de la musique, réglable dans le lecteur */
 const MUSIC=(()=>{let a=null,vol=0,paused=true,src='',wait=false;
   const cl=v=>Math.max(0,Math.min(1,v));
@@ -4755,7 +4755,7 @@ function openClip2(bg){
     const cy=ty+96*u;CATS.forEach(([a,d,dir,kind,prey])=>{if(t<a||t>a+d)return;const f=(t-a)/d,px=dir>0?-80*u+f*(W+160*u):W+80*u-f*(W+160*u);cat(px,cy+kind*16*u+2*u*Math.sin(t*11),u*1.05,dir,kind,prey,t)});
     if(t>105&&t<121)for(let i=0;i<9;i++){const f=((t-105)*.16+i*.111)%1;x.save();x.translate((i*.123+.06)%1*W+Math.sin(t*2+i)*18*u,f*gy*1.5);x.rotate(Math.sin(t*3+i));x.fillStyle=i%2?'#4b9fe0':'#fff';x.globalAlpha=.9*(1-f);x.beginPath();x.ellipse(0,0,4*u,11*u,0,0,7);x.fill();x.restore()}
     /* titres */
-    if(t<21&&!bg){const al=win(t,.3,20.5,1);x.globalAlpha=al;txt('Chez Vincent',W/2,H*.1,Math.min(62,W*.13),'#faf0d7');txt('et Stéphanie',W/2,H*.1+Math.min(62,W*.13)*1.08,Math.min(62,W*.13),'#ffd666');x.globalAlpha=1}
+    if(t<21&&!bg){const al=win(t,.3,20.5,1);x.globalAlpha=al;txt("Yec'hed mat !",W/2,H*.1,Math.min(66,W*.15),'#ffd666');txt('Chez Vincent et Stéphanie',W/2,H*.1+Math.min(66,W*.15)*.85,Math.min(26,W*.06),'#faf0d7','"Lilita One",sans-serif');x.globalAlpha=1}
     YM.forEach(a=>{const f=(t-a)/1.7;if(f<0||f>1)return;const sc=1+.5*Math.pow(1-c01(f*4),2);x.globalAlpha=c01((1-f)*3);x.save();x.translate(W/2,H*.27);x.rotate(-.05);x.scale(sc,sc);txt("Yec'hed mat !",0,0,Math.min(70,W*.15),'#ffd666');txt('« À ta santé ! »',0,Math.min(70,W*.15)*.72,Math.min(22,W*.05),'#faf0d7','"Lilita One",sans-serif');x.restore();x.globalAlpha=1});
     if(t>144){const al=c01((t-144)/1.5);x.globalAlpha=al;txt("Yec'hed mat !",W/2,H*.27,Math.min(62,W*.13),'#ffd666');txt('« À ta santé ! »',W/2,H*.27+Math.min(62,W*.13)*.72,Math.min(22,W*.05),'#faf0d7','"Lilita One",sans-serif');x.globalAlpha=1}
     /* paroles */
