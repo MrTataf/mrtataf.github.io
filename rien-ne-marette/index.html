@@ -197,7 +197,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.08</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.09</span></div>
   </div>
 </div>
 
@@ -4737,13 +4737,34 @@ function openClip2(bg){
     x.fillStyle=rgb(mix([255,214,120],[240,240,255],night));x.beginPath();x.arc(W*.8,gy*(.62-.4*night),26*u,0,7);x.fill();
     x.fillStyle=rgb(mix([70,120,150],[24,40,70],night));x.fillRect(0,gy-34*u,W,34*u);x.fillStyle='#ffffff22';for(let i=0;i<6;i++)x.fillRect(((i*.19+t*.01)%1)*W,gy-28*u+i*5*u,40*u,2);
     x.fillStyle=rgb(mix([86,140,74],[30,58,44],night));x.fillRect(0,gy,W,H-gy);x.fillStyle=rgb(mix([70,120,60],[24,48,36],night));x.beginPath();x.ellipse(W/2,gy,W*.8,26*u,0,Math.PI,0);x.fill();
-    /* la maison */
-    const hw=250*u,hh=150*u,hx=W/2-hw/2,hy=gy-hh+10*u,sw=1+.012*kick*(1+cho);x.save();x.translate(W/2,gy);x.scale(sw,sw);x.translate(-W/2,-gy);
-    x.fillStyle='#55606e';x.fillRect(hx+24*u,hy-62*u,22*u,44*u);x.fillRect(hx+hw-46*u,hy-62*u,22*u,44*u);
-    x.fillStyle='#3d4856';x.beginPath();x.moveTo(hx-14*u,hy+4*u);x.lineTo(hx+26*u,hy-58*u);x.lineTo(hx+hw-26*u,hy-58*u);x.lineTo(hx+hw+14*u,hy+4*u);x.closePath();x.fill();
-    x.fillStyle='#f4efe4';x.fillRect(hx,hy,hw,hh);x.fillStyle='#b9b2a2';x.fillRect(hx,hy+hh-10*u,hw,10*u);
-    const glow=.55+.45*night+.2*kick*cho;for(const wx of[hx+26*u,hx+hw-82*u]){x.fillStyle='#3f7fc4';x.fillRect(wx-13*u,hy+34*u,13*u,58*u);x.fillRect(wx+56*u,hy+34*u,13*u,58*u);x.fillStyle=`rgba(255,${200+Math.round(40*kick*cho)},110,${glow})`;x.fillRect(wx,hy+34*u,56*u,58*u);x.strokeStyle='#f4efe4';x.lineWidth=3*u;x.beginPath();x.moveTo(wx+28*u,hy+34*u);x.lineTo(wx+28*u,hy+92*u);x.moveTo(wx,hy+63*u);x.lineTo(wx+56*u,hy+63*u);x.stroke()}
-    const op=c01((t-30.6)/1.2);x.fillStyle=`rgba(255,214,120,${.9*op})`;x.fillRect(W/2-22*u,hy+62*u,44*u,88*u);x.fillStyle='#3f7fc4';x.fillRect(W/2-22*u,hy+62*u,44*u*(1-.8*op),88*u);
+    /* la maison de Vincent et Stéphanie : pignon en pierre, porte en arche bleue, extension à baie vitrée, terrasse en bois */
+    const hw=260*u,hh=150*u,hy=gy-hh+10*u,B=gy+10*u,mw=150*u,ew=110*u,mx=W/2-20*u,mh=104*u,pk=74*u,cxm=mx+mw/2,sw=1+.012*kick*(1+cho),dim=1-.45*night,st=c=>rgb(c.map(v=>Math.round(v*dim)));
+    x.save();x.translate(W/2,gy);x.scale(sw,sw);x.translate(-W/2,-gy);
+    /* arbres derrière */
+    x.fillStyle=st([122,62,62]);for(const[ax,ay,ar]of[[-150,-150,58],[-110,-190,52],[-70,-150,50],[-160,-100,46]]){x.beginPath();x.arc(W/2+ax*u,B+ay*u,ar*u,0,7);x.fill()}
+    x.fillStyle=st([44,92,56]);for(const[ax,ay,ar]of[[120,-160,56],[160,-120,50],[70,-190,48],[20,-170,44]]){x.beginPath();x.arc(W/2+ax*u,B+ay*u,ar*u,0,7);x.fill()}
+    /* palissade */
+    x.fillStyle=st([43,51,64]);x.fillRect(mx-ew-58*u,B-48*u,58*u,48*u);x.fillStyle=st([30,36,46]);for(let i=1;i<5;i++)x.fillRect(mx-ew-58*u,B-48*u+i*10*u,58*u,1.5*u);
+    const glow=.55+.45*night+.2*kick*cho,lit=`rgba(255,${200+Math.round(40*kick*cho)},110,${glow})`;
+    const stones=(px,py,w,h,seed)=>{for(let i=0;i<Math.round(w*h/(210*u*u));i++){const r1=Math.sin(seed+i*12.9898)*43758.5453,r2=Math.sin(seed+i*78.233)*12345.678,fx=r1-Math.floor(r1),fy=r2-Math.floor(r2),sw2=(9+7*fx)*u,sh=(5+3*fy)*u;x.fillStyle=st(i%3?[214,196,160]:[176,160,134]);rr(px+fx*(w-sw2),py+fy*(h-sh),sw2,sh,1.5*u);x.fill()}};
+    /* extension : toit d'ardoise en pente, mur de pierre, baie vitrée */
+    x.fillStyle=st([58,66,78]);x.beginPath();x.moveTo(mx-ew-8*u,B-58*u);x.lineTo(mx-ew+16*u,B-84*u);x.lineTo(mx+2*u,B-112*u);x.lineTo(mx+2*u,B-58*u);x.closePath();x.fill();
+    x.fillStyle=st([196,178,144]);x.fillRect(mx-ew,B-60*u,ew,60*u);x.save();x.beginPath();x.rect(mx-ew,B-60*u,ew,60*u);x.clip();stones(mx-ew,B-60*u,ew,60*u,3);x.restore();
+    x.fillStyle='#2f4f9a';x.fillRect(mx-ew+22*u,B-54*u,80*u,54*u);x.fillStyle='#16202e';x.fillRect(mx-ew+25*u,B-51*u,74*u,51*u);x.fillStyle=lit;x.fillRect(mx-ew+25*u,B-51*u,74*u,51*u);x.fillStyle='#2f4f9a';x.fillRect(mx-ew+60*u,B-51*u,3*u,51*u);
+    /* pignon en pierre */
+    x.fillStyle=st([196,178,144]);x.beginPath();x.moveTo(mx,B);x.lineTo(mx,B-mh);x.lineTo(cxm,B-mh-pk);x.lineTo(mx+mw,B-mh);x.lineTo(mx+mw,B);x.closePath();x.fill();
+    x.save();x.clip();stones(mx,B-mh-pk,mw,mh+pk,7);x.restore();
+    x.strokeStyle=st([58,66,78]);x.lineWidth=10*u;x.lineCap='round';x.lineJoin='round';x.beginPath();x.moveTo(mx-9*u,B-mh+9*u);x.lineTo(cxm,B-mh-pk-4*u);x.lineTo(mx+mw+9*u,B-mh+9*u);x.stroke();
+    /* fenêtre du haut, cadre bleu et garde-corps blanc */
+    x.fillStyle=st([150,150,150]);x.fillRect(cxm-22*u,B-mh-30*u,44*u,8*u);x.fillStyle='#2f4f9a';x.fillRect(cxm-17*u,B-mh-22*u,34*u,44*u);x.fillStyle='#16202e';x.fillRect(cxm-14*u,B-mh-19*u,28*u,38*u);x.fillStyle=lit;x.fillRect(cxm-14*u,B-mh-19*u,28*u,38*u);
+    x.strokeStyle='#eef2f6';x.lineWidth=2*u;x.beginPath();x.moveTo(cxm-15*u,B-mh+6*u);x.lineTo(cxm+15*u,B-mh+6*u);x.moveTo(cxm-15*u,B-mh+15*u);x.lineTo(cxm+15*u,B-mh+15*u);x.stroke();for(const ox of[-7,7]){x.beginPath();x.arc(cxm+ox*u,B-mh+10.5*u,3.5*u,0,7);x.stroke()}
+    /* porte en arche */
+    const dx=cxm+8*u,dw=44*u,dh=56*u,arch=(w,h)=>{x.beginPath();x.moveTo(dx-w/2,B);x.lineTo(dx-w/2,B-h);x.arc(dx,B-h,w/2,Math.PI,0);x.lineTo(dx+w/2,B);x.closePath()};
+    arch(dw+18*u,dh);x.fillStyle=st([226,220,206]);x.fill();arch(dw+4*u,dh);x.fillStyle='#2f4f9a';x.fill();
+    const op=c01((t-30.6)/1.2);arch(dw-2*u,dh);x.fillStyle='#16202e';x.fill();x.fillStyle=`rgba(255,214,120,${.25+.7*op})`;x.fill();
+    x.save();arch(dw-2*u,dh);x.clip();x.fillStyle='#2f4f9a';x.fillRect(dx-dw/2,B-dh-dw/2,(dw-2*u)*(1-.82*op),dh+dw/2);x.restore();
+    /* terrasse en bois */
+    x.fillStyle=st([154,132,104]);x.beginPath();x.moveTo(mx-ew-16*u,B);x.lineTo(mx+mw+18*u,B);x.lineTo(mx+mw+34*u,B+20*u);x.lineTo(mx-ew-30*u,B+20*u);x.closePath();x.fill();x.strokeStyle=st([120,100,78]);x.lineWidth=1*u;for(let i=0;i<19;i++){const fx=mx-ew-16*u+i*(mw+ew+34*u)/18;x.beginPath();x.moveTo(fx,B);x.lineTo(fx+(i-9)*1.6*u,B+20*u);x.stroke()}
     x.restore();
     /* notes de musique */
     for(let i=0;i<5;i++){const f=((t*.22+i*.2)%1),nx=W/2+Math.sin(i*2.4+t)*90*u,ny=hy-40*u-f*160*u;x.globalAlpha=(1-f)*(.5+.5*cho);x.font=`${22*u}px sans-serif`;x.fillStyle='#fff';x.textAlign='center';x.fillText(i%2?'♪':'♫',nx,ny)}x.globalAlpha=1;
@@ -4753,7 +4774,7 @@ function openClip2(bg){
     /* la table et les deux hôtes */
     const ty=gy+92*u,tw=150*u,clink=cho>.3?Math.pow(1-((bt/2)%1),4):.0,bob=-5*u*kick,reach=.35+.65*clink+.1*Math.sin(t*2);
     const hA=person(W/2-118*u,ty+34*u,u,1,hd[0],'#3b6fc9',reach,bob),hB=person(W/2+118*u,ty+34*u,u,-1,hd[1],'#d94f6a',reach,bob);
-    x.fillStyle='#7a5a36';x.fillRect(W/2-tw/2+8*u,ty,8*u,40*u);x.fillRect(W/2+tw/2-16*u,ty,8*u,40*u);x.fillStyle='#f6f1e6';rr(W/2-tw/2,ty-12*u,tw,16*u,5*u);x.fill();x.fillStyle='#d94f6a';for(let i=0;i<7;i++)x.fillRect(W/2-tw/2+8*u+i*20*u,ty-12*u,10*u,16*u);
+    x.fillStyle='#7a5a36';x.fillRect(W/2-tw/2+8*u,ty,8*u,40*u);x.fillRect(W/2+tw/2-16*u,ty,8*u,40*u);x.fillStyle='#8a7354';rr(W/2-tw/2-14*u,ty+14*u,tw+28*u,7*u,3*u);x.fill();x.fillStyle='#a58c6c';rr(W/2-tw/2,ty-12*u,tw,13*u,4*u);x.fill();x.fillStyle='#8a7354';for(let i=1;i<4;i++)x.fillRect(W/2-tw/2+i*tw/4,ty-12*u,1.5*u,13*u);
     const nb=Math.min(7,1+Math.floor(t/18));for(let i=0;i<nb;i++){const bx=W/2-54*u+i*18*u;x.fillStyle=i%2?'#2f6b3a':'#7a3b1e';rr(bx-5*u,ty-44*u,10*u,32*u,3*u);x.fill();x.fillRect(bx-2*u,ty-56*u,4*u,14*u)}
     x.fillStyle='#e9c36a';x.beginPath();x.ellipse(W/2-64*u,ty-14*u,13*u,6*u,0,0,7);x.fill();
     if(clink>.55){const mx=(hA[0]+hB[0])/2,my=(hA[1]+hB[1])/2;x.strokeStyle='#fff';x.lineWidth=2*u;for(let i=0;i<8;i++){const a=i*.785,r1=8*u,r2=(14+18*clink)*u;x.beginPath();x.moveTo(mx+Math.cos(a)*r1,my+Math.sin(a)*r1);x.lineTo(mx+Math.cos(a)*r2,my+Math.sin(a)*r2);x.stroke()}}
