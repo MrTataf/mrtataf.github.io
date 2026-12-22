@@ -200,7 +200,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.41</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.42</span></div>
   </div>
 </div>
 
@@ -426,7 +426,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 /* décors des chansons : à moitié transparents sur l'accueil, en entier dans le lecteur */
 #snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tourc,#aperoc,#tmem,#tring,.cbub,.tbub,.tdrop{filter:opacity(.5);transition:filter .8s}
 body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tourc,#aperoc,#tmem,#tring,.cbub,.tbub,.tdrop){filter:none}
-body:not(.deco-full) :is(#tourc,#aperoc){visibility:hidden}
+body:not(.deco-full) :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tourc,#aperoc,#tmem,#tring,.cbub,.tbub,.tdrop){visibility:hidden}
 #breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tourc,#aperoc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;transition:opacity .9s}
 .tbub{position:fixed;bottom:6vh;z-index:46;pointer-events:none;width:78px;height:78px;margin-left:-39px;border-radius:50%;animation:tbubUp 4.6s cubic-bezier(.35,.1,.4,1) both}
 .tbub img{position:absolute;inset:7px;width:64px;height:64px;border-radius:50%;object-fit:cover}
