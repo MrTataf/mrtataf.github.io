@@ -197,7 +197,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.26</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.27</span></div>
   </div>
 </div>
 
@@ -483,7 +483,7 @@ body.deco-full :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tourc,#apero
 .bkcover{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px solid #d9b65a88;border-radius:8px;padding:16px}.bkcover i{font-style:normal;font-size:54px}.bkcover h1{font:400 clamp(30px,8.5vw,42px)/1.15 Lobster,serif;color:#f3d77e;margin:14px 0 18px;text-shadow:0 2px 0 #0006}.bkcover p{font-size:19px;letter-spacing:.08em;margin:0 0 6px;text-transform:uppercase}.bkcover small{font-size:12.5px;opacity:.85}.bkcover em{position:absolute;bottom:30px;left:0;right:0;font-size:11.5px;font-style:normal;opacity:.6}
 .bkded{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:17px;gap:10px}.bkded p{margin:0}.bkded .bkh{font-size:14px;opacity:.8}.bksig{font:19px 'Homemade Apple',cursive;color:#22336b;margin-top:26px;transform:rotate(-3deg)}.bkfin{font:400 54px Lobster,serif;color:#8a3a2a}
 .bktx small{display:block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#8a6a3a}.bktx h2{font:400 clamp(25px,7vw,32px)/1.1 Lobster,serif;color:#8a3a2a;margin:2px 0 10px}.bktx p{margin:0 0 9px;font-size:clamp(12.5px,3.5vw,15px);line-height:1.5;text-align:left}
-.bkal{height:100%;display:flex;flex-direction:column;gap:10px}.bkmap{width:100%;height:auto;border-radius:6px;box-shadow:0 2px 8px #0005;transform:rotate(-1deg);flex:none}
+.bkal{height:100%;display:flex;flex-direction:column;gap:10px}.bkmap{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 2px 8px #0005;transform:rotate(-1deg);margin-top:12px}
 .bkcards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 8px;align-content:start;flex:1;min-height:0}.bkcards figure{margin:0;transform:rotate(var(--r));background:#fff;padding:3px 3px 0;box-shadow:0 2px 6px #0006}.bkcards img,.bkno{display:block;width:100%;aspect-ratio:1.5;object-fit:cover}.bkno{background:#5d7390;color:#f5e6c4;display:flex;align-items:center;justify-content:center;font:400 26px Lobster,serif}.bkcards .lk .bkno{background:#8a8f98}.bkcards figcaption{font-size:9.5px;line-height:1.2;text-align:center;padding:3px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bknote{font:14px/1.5 'Homemade Apple',cursive;color:#22336b;transform:rotate(-2deg);text-align:right;padding:0 6px 2px;flex:none}
 .bkex{position:absolute;right:14px;top:18px;border:2px solid #c8323a;color:#c8323a;font:13px 'Special Elite',serif;padding:2px 8px;border-radius:4px;transform:rotate(9deg);opacity:.75}
@@ -647,7 +647,7 @@ details.abox summary{list-style:none;cursor:pointer;display:flex;align-items:cen
   <div class="ahead"><button class="ghost" id="caBack" aria-label="Retour" style="min-width:52px;padding:0">‹</button><h2 style="flex:1;text-align:center;font-size:clamp(22px,6vw,30px);margin:0">Le Tour du Morbihan</h2><span class="tcount" id="caCount"></span></div>
   <div class="pvrow" id="caWho" style="margin-bottom:10px"></div><div class="castats" id="caStats"></div>
   <div class="camw"><div class="camap" id="caMap"><div class="cain" id="caIn"><img src="decor/morbihan.webp" alt="" draggable="false"><svg id="caSvg" viewBox="0 0 1680 1420" preserveAspectRatio="none"></svg><div id="caPins"></div></div></div><div class="cazm"><button id="caZp" aria-label="Zoomer">+</button><button id="caZm" aria-label="Dézoomer">−</button><button id="caZf" aria-label="Toute la carte" style="font-size:24px">⤢</button></div></div>
-  <div class="cainfo" id="caInfo"></div><button class="capc" id="caAlb" style="margin-top:12px">📮 Les cartes postales</button><button class="capc" id="caClip" style="margin-top:10px">🎵 Le clip du Tour</button><button class="capc" id="caBook" style="margin-top:10px">📖 Le carnet du vieux voyageur</button><div id="caDemo"></div></div>
+  <div class="cainfo" id="caInfo"></div><button class="capc" id="caBook" style="margin-top:12px">📖 Le carnet du vieux voyageur</button><div id="caDemo"></div></div>
 </div>
 <div id="tsheet" class="hide"><div class="tsheet" id="tsBody"></div></div>
 <div id="profile" class="screen hide"><div class="wrap ov"><div id="pfBody"></div><button class="btn" id="pfOk">Fermer</button></div></div>
@@ -4582,7 +4582,7 @@ $('trBack').addEventListener('click',()=>home());$('caBack').addEventListener('c
 /* actualiser : seulement chez François, pour charger tout de suite la dernière version */
 {const rb=$('reloadBtn');rb.classList.toggle('hide',!SPEC);rb.onclick=async()=>{rb.querySelector('svg').style.animation='spin .8s linear infinite';
   try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
-  location.replace(location.pathname+'?v='+Date.now())}}$('caAlb').addEventListener('click',()=>caAlbum());$('caClip').addEventListener('click',()=>openClip());$('caBook').addEventListener('click',()=>openCarnet());if(SPEC){const b2=document.createElement('button');b2.className='capc';b2.style.marginTop='10px';b2.textContent='📖 Carnet : essai du journal (faux)';b2.onclick=()=>openCarnet(1);$('caBook').after(b2)}
+  location.replace(location.pathname+'?v='+Date.now())}}$('caBook').addEventListener('click',()=>openCarnet());
 function startTraining(p,g,m){trainCtx={p,g,mult:m};openGame(p,g)}
 function trainEnd(score,G){
   const {p,g,mult}=trainCtx,k=trainKey(g,mult),old=trainBest(p,g,mult),hi=G.better==='high',better=old==null||(hi?score>old:score<old),best=better?score:old;
@@ -4819,40 +4819,52 @@ function openClip2(bg){
   raf=requestAnimationFrame(draw);
   if(bg)return{stop(){dead=true;cancelAnimationFrame(raf);removeEventListener('resize',size);cv.remove()}};
 }
-/* =================== LE CARNET DU VIEUX VOYAGEUR : un livre dont on tourne les pages, le récit du Tour du Morbihan =================== */
-const BKCH=[
- [0,6,'Le départ','25 – 31 décembre',"Je suis parti de Crac'h un matin de Noël, avec une valise, une canne et trois prénoms en tête : Léa, Yaël et Anaïs. Pépé et Manou m'ont regardé m'éloigner depuis le portail de la maison aux volets bleus.\n\nJ'ai longé le golfe et ses îles, salué le Grand Menhir brisé, compté les voiliers de La Trinité, puis les menhirs de Carnac, jusqu'à ce que la tête me tourne. À Quiberon, la Côte sauvage grondait si fort que j'ai mangé ma niniche à l'abri.\n\nJ'ai même pris le bateau pour Belle-Île. Sept jours, sept villes. Je ne savais pas encore que vous trois alliez me faire courir pendant huit semaines…","Sept villes, sept défis.\nMes genoux tiennent bon !"],
- [7,13,"La ria et l'apéro",'1er – 7 janvier',"J'ai commencé l'année à Plouharnel, entre les dunes et les hortensias, en vous souhaitant à chacun de gagner au moins une fois.\n\nPuis j'ai suivi la ria d'Étel. À Belz, je me suis assis au Café du Port, sur les conseils de Vincent et Stéphanie. Le lendemain, à Locoal-Mendon, je suis allé leur dire bonjour. « Tu prendras bien l'apéro ? » J'ai dit oui. Trois fois. Leurs deux chats m'ont offert une souris, que j'ai poliment refusée.\n\nJe suis reparti un peu de travers jusqu'à Port-Louis, et le bateau de Groix a fini de me remettre d'aplomb. Ou l'inverse.","Yec'hed mat !\n(Je n'ai pas compté\nles bolées.)"],
- [14,20,'Le pays de Lorient','8 – 14 janvier',"Retour sur le continent, à Larmor-Plage, où l'on regarde passer les gros bateaux. À Plœmeur, le vent emportait les surfeurs et mon chapeau.\n\nÀ Guidel, je me suis arrêté au bord de la Laïta : de l'autre côté, c'est le Finistère, et notre tour ne sort pas du Morbihan. J'ai fait demi-tour comme un homme sérieux.\n\nPuis Quéven, Lorient et ses cinq ports, Lanester, Caudan. Une semaine entière autour de la rade, à écouter les cornemuses dans ma tête et à surveiller vos scores de loin. Vous ne lâchiez rien, tous les trois.","Lorient : cinq ports.\nMoi : deux pieds,\net ils fatiguent."],
- [21,27,'En remontant les rivières','15 – 21 janvier',"J'ai quitté la mer pour remonter le Scorff et le Blavet. Pont-Scorff et ses artistes, Hennebont et ses remparts, ses chevaux qui n'aiment pas perdre : ils m'ont rappelé quelqu'un.\n\nÀ Inzinzac-Lochrist, j'ai longé le canal. À Plouay, capitale du vélo, j'ai cherché lequel de vous portait le maillot jaune. Ça changeait tous les jours !\n\nPuis la route a grimpé : Le Faouët et sa chapelle accrochée à la falaise, Gourin au pied des Montagnes Noires, Langonnet tout là-haut. Nous étions à mi-chemin, mes enfants, et je n'avais jamais été aussi loin de la maison.","Mi-chemin !\n28 villes derrière moi,\n28 devant."],
- [28,34,'Le cœur du pays','22 – 28 janvier',"Plouray : le calme absolu, on n'entend que les oiseaux. Tout le contraire de vous trois quand vous jouez, à ce qu'on m'a raconté.\n\nÀ Guémené, j'ai goûté l'andouille. Non, ce n'est pas à vous que je pensais. Enfin, presque pas. Après Cléguérec et ses collines, Pontivy m'a parlé de Napoléon, et Rohan m'a appris sa devise : « Roi ne puis, duc ne daigne, Rohan suis ». Je vous en ai trouvé une : « Perdre ne veux, tricher ne dois, Marette suis ».\n\nNaizin, où l'on prend le temps. Et Josselin, son château de conte de fées : une tour pour Léa, une pour Anaïs, et le pont-levis pour Yaël.","Devise adoptée ?\nSignez ici : ………"],
- [35,41,'Du côté de Brocéliande','29 janvier – 4 février',"La Trinité-Porhoët, toute petite, toute calme. Puis Mauron, à la lisière de Brocéliande. J'y ai cherché Merlin et la fée Viviane. Je n'ai trouvé qu'un vieux monsieur avec une canne : c'était mon reflet dans une flaque.\n\nÀ Ploërmel, l'horloge m'a rappelé que le temps filait. À Guer, j'ai salué les futurs officiers. À Carentoir, tout à l'est, j'ai touché le bout du voyage : à partir de là, chaque pas me ramenait vers vous.\n\nMalestroit et son lièvre qui joue de la cornemuse, puis Rochefort-en-Terre, le plus beau village de France. Il ne lui manquait que vous trois.","Aucun enchanteur croisé.\nMais Yaël gagne\ntrop souvent…\nlouche."],
- [42,48,'Le retour vers la mer','5 – 11 février',"À Questembert, je vous ai acheté des crêpes sous les halles. Je les ai mangées en route. C'est l'intention qui compte.\n\nLa Roche-Bernard, perchée au-dessus de la Vilaine : Yaël à la barre, Anaïs à la vigie, Léa au canon. Muzillac et son moulin à papier, celui de mes cartes, peut-être.\n\nPuis j'ai retrouvé l'odeur de la mer. Sarzeau et son château face aux vagues, Arzon tout au bout de la presqu'île : en face, c'était Locmariaquer, où je vous écrivais six semaines plus tôt. Séné, ses voiles rouges. Et Vannes, la grande ville, où « Vannes et sa femme » m'ont chargé de vous saluer.","Le golfe à nouveau !\nJe sens la maison."],
- [49,56,'La maison','12 – 19 février',"Les derniers jours, j'ai marché moins vite. Saint-Avé, Elven et son donjon, dont je n'ai pas compté les marches. Grand-Champ, Locminé, Baud et sa Vénus mystérieuse.\n\nÀ Pluvigner, j'ai senti la cuisine de Manou. À Auray, sur le vieux port de Saint-Goustan, j'ai regardé l'eau en pensant à tout ce chemin.\n\nEt puis Crac'h. Le portail, les volets bleus, Pépé et Manou sur le pas de la porte. Cinquante-six étapes, des centaines de kilomètres, et vous trois qui ne m'avez jamais laissé seul.\n\nPeu importe qui a gagné. Enfin… dites-le-moi quand même.","La boucle est bouclée.\nMerci, mes enfants."]];
-function openCarnet(demo){
-  const lim=clipLim(),o=document.createElement('div');o.className='bkov';
-  const card=(k,i)=>{const r=((Math.sin(k*12.9898)*43758.5453)%1)*10-3,nm=esc(VILLES[k][0]);
-    return k<=lim?(CPFULL[k]?`<figure style="--r:${r}deg"><img src="${CPFULL[k]}" alt="" loading="lazy"><figcaption>${nm}</figcaption></figure>`:`<figure style="--r:${r}deg"><div class="bkno">📮</div><figcaption>${nm}</figcaption></figure>`):`<figure class="lk" style="--r:${r}deg"><div class="bkno">?</div><figcaption>${nm}</figcaption></figure>`};
+/* =================== LE CARNET DU VIEUX VOYAGEUR : le journal du Tour, une double page par semaine, écrite avec les vrais résultats =================== */
+const BKW=[[0,6,'du 25 au 31 décembre'],[7,13,'du 1er au 7 janvier'],[14,20,'du 8 au 14 janvier'],[21,27,'du 15 au 21 janvier'],[28,34,'du 22 au 28 janvier'],[35,41,'du 29 janvier au 4 février'],[42,48,'du 5 au 11 février'],[49,56,'du 12 au 19 février']];
+function bkLim(){const q=new URLSearchParams(location.search).get('clip');if(q!==null&&q!==''&&!isNaN(+q))return Math.max(-1,Math.min(VILLES.length-1,+q));return caDmOn()?caDmGet():caStarted()?caToday():-1}
+/* résultats d'une tranche d'étapes : victoires, jours joués, séries… (un seul joueur ce jour-là = victoire ; égalité = personne) */
+function bkStats(a,b){const P3=['Léa','Yaël','Anaïs'],BD=byDay(),w={},pl={},st={},cur={},S={w,pl,st,days:b-a+1,ties:0,empty:0,full:0,first:null,last:null};P3.forEach(p=>{w[p]=0;pl[p]=0;st[p]=0;cur[p]=0});
+  for(let k=a;k<=b;k++){const day=caDayOf(k),d=BD[day]||{},ok={};let n=0;P3.forEach(p=>{if(d[p]&&!isForfeit(d[p])){ok[p]=d[p];pl[p]++;n++}});
+    let win=null;if(n===1)win=Object.keys(ok)[0];else if(n>1){const r=winnerOf(ok,gameOf(day));if(r==='égalité')S.ties++;else win=r}
+    if(!n)S.empty++;if(n===3)S.full++;P3.forEach(p=>{if(p===win){w[p]++;cur[p]++;st[p]=Math.max(st[p],cur[p])}else cur[p]=0});if(win){if(!S.first)S.first=win;S.last=win}}
+  S.order=P3.slice().sort((x,y)=>w[y]-w[x]||pl[y]-pl[x]);return S}
+function bkText(S,G,live){const[A,B,C]=S.order,w=S.w,N=S.days,pl=n=>n>1?'s':'',tot=w[A]+w[B]+w[C],T=[];
+  if(!(S.pl[A]+S.pl[B]+S.pl[C]))return[live?'La semaine commence à peine, mes enfants. J\'ai taillé mon crayon : dès que l\'un de vous joue, je l\'écris ici.':'Semaine bien calme, mes enfants… Personne n\'a touché à sa tablette. Je me suis senti un peu seul sur la route, je ne vous le cache pas.'];
+  if(!tot)T.push('Drôle de semaine : vous avez joué, mais personne n\'a réussi à gagner un seul défi. Des égalités partout ! Je n\'ai jamais vu ça de toute ma longue vie.');
+  else if(w[A]===w[B]&&w[B]===w[C])T.push(`Incroyable : ${w[A]} victoire${pl(w[A])} chacun ! Léa, Yaël, Anaïs, vous l'avez fait exprès pour m'empêcher d'écrire un gagnant ?`);
+  else if(w[A]===w[B])T.push(`Impossible de départager ${A} et ${B} : ${w[A]} victoire${pl(w[A])} chacun${live?' pour l\'instant':''}. ${C} ${w[C]?`suit avec ${w[C]}, et n'a pas dit son dernier mot.`:'attend son heure. Méfiez-vous.'}`);
+  else{T.push(w[A]>=5?`Quelle domination ! ${A} a remporté ${w[A]} défis sur ${N}. Les deux autres, il va falloir vous réveiller.`:w[A]>=3?`${A} ${live?'mène':'remporte'} la semaine avec ${w[A]} victoires. Du beau travail, je l'écris en grand.`:`Semaine serrée : ${A} ${live?'est devant':'l\'emporte'} avec ${w[A]} victoire${pl(w[A])} seulement. Rien n'est joué.`);
+    T.push(w[B]===w[C]?(w[B]?`${B} et ${C} se partagent le reste : ${w[B]} victoire${pl(w[B])} chacun.`:`${B} et ${C} repartent sans victoire. Ça arrive aux meilleurs. Enfin, il paraît.`):`${B} n'a rien lâché avec ${w[B]} victoire${pl(w[B])}. ${C} ${w[C]?`en compte ${w[C]}`:'ferme la marche'}, mais le Tour est encore long.`)}
+  const miss=S.order.filter(p=>S.pl[p]<(live?S.pl[S.order.slice().sort((x,y)=>S.pl[y]-S.pl[x])[0]]:N)).sort((x,y)=>S.pl[x]-S.pl[y]);
+  if(miss.length&&!live){const m=miss[0],k=N-S.pl[m];T.push(`${m} a oublié de jouer ${k} jour${pl(k)}. Je note tout, vous savez.`)}else if(S.full===N&&!live)T.push('Et pas un seul jour manqué, par aucun de vous trois. Je suis fier.');
+  if(G){const[g1,g2]=G.order;T.push(G.w[g1]===G.w[g2]?`Au classement général, ${g1} et ${g2} sont à égalité : ${G.w[g1]} victoire${pl(G.w[g1])} chacun. Quel suspense !`:`Au classement général, ${g1} est en tête avec ${G.w[g1]} victoire${pl(G.w[g1])}.`)}
+  return T}
+function bkDist(S,live){const D=[],[A]=S.order,P3=S.order,mx=k=>P3.slice().sort((x,y)=>S[k][y]-S[k][x])[0];
+  if(S.w[A]>=4&&S.w[A]>S.w[S.order[1]])D.push(['👑','Le patron',`${A}, ${S.w[A]} victoires`]);
+  const s=mx('st');if(S.st[s]>=3)D.push(['🔥','La série',`${s}, ${S.st[s]} victoires de suite`]);
+  const reg=P3.filter(p=>S.pl[p]===S.days);if(!live&&reg.length&&reg.length<3)D.push(['📅','L\'assidu',reg.join(' et ')+', aucun jour manqué']);
+  const bd=P3.slice().sort((x,y)=>S.pl[x]-S.pl[y])[0];if(!live&&S.days-S.pl[bd]>=2&&S.pl[bd]<S.pl[mx('pl')])D.push(['😴','Le boudeur',`${bd}, ${S.days-S.pl[bd]} jours sans jouer`]);
+  if(S.first)D.push(['🚀','Le départ canon',`${S.first}, premier gagnant de la semaine`]);
+  if(!live&&S.last&&S.last!==S.first)D.push(['🏁','Le finisseur',`${S.last}, dernier mot de la semaine`]);
+  if(S.ties)D.push(['🤝','Les inséparables',`${S.ties} égalité${S.ties>1?'s':''} parfaite${S.ties>1?'s':''}`]);
+  return D.slice(0,3)}
+function openCarnet(){
+  const lim=bkLim(),o=document.createElement('div');o.className='bkov';const last=VILLES.length-1;
+  const ph=n=>`<img src="${AV[n]||''}" alt="">`,pl=n=>n>1?'s':'';
   const P=[`<div class="bkcover"><i>🧳</i><h1>Le Carnet<br>du vieux voyageur</h1><p>Tour du Morbihan</p><small>25 décembre 2026 – 19 février 2027</small><em>Touche le bord droit pour tourner la page</em></div>`,
-    `<div class="bkded"><p>Pour Léa, Yaël et Anaïs,<br>qui m'ont suivi jusqu'au bout.</p><p class="bkh">Ce carnet raconte notre voyage,<br>de Crac'h… à Crac'h.</p><div class="bksig">Votre vieux voyageur</div></div>`];
-  BKCH.forEach(([a,b,ti,da,tx,no],c)=>{
-    P.push(`<div class="bktx"><small>Chapitre ${c+1} · ${da}</small><h2>${esc(ti)}</h2>${tx.split('\n\n').map(p=>`<p>${esc(p)}</p>`).join('')}</div>`);
-    let cs='';for(let k=a;k<=b;k++)cs+=card(k);
-    P.push(`<div class="bkal"><canvas class="bkmap" data-a="${a}" data-b="${b}" width="560" height="300"></canvas><div class="bkcards">${cs}</div><div class="bknote">${esc(no).replace(/\n/g,'<br>')}</div></div>`)});
-  if(demo){P.length=2;const ph=n=>`<img src="${AV[n]||''}" alt="">`,
-    wk=(n,da,sub,tx,pod,ch,dis,gen)=>{P.push(`<div class="bktx"><small>Semaine ${n} · ${da}</small><h2>${sub}</h2>${tx.map(p=>`<p>${p}</p>`).join('')}<div class="bkex">EXEMPLE</div></div>`);
-      P.push(`<div class="bkst"><h3>Le podium de la semaine</h3><div class="bkpod">${pod.map(([nm,w],r)=>`<div class="r${r}"><span>${['🥇','🥈','🥉'][r]}</span>${ph(nm)}<b>${nm}</b><i>${w} défi${w>1?'s':''}</i></div>`).join('')}</div>
-        <div class="bkhand">${ch.map(c=>`<div>${c}</div>`).join('')}</div>
-        <h3>Les distinctions</h3><ul class="bkdis">${dis.map(([e,t,w])=>`<li><span>${e}</span><b>${t}</b><i>${w}</i></li>`).join('')}</ul>
-        <h3>Classement général</h3><ol class="bkgen">${gen.map(([nm,pts,ar])=>`<li>${ph(nm)}<b>${nm}</b><i>${pts} victoire${pts>1?'s':''}</i><u class="${ar>0?'up':ar<0?'dn':''}">${ar>0?'▲':ar<0?'▼':'='}</u></li>`).join('')}</ol></div>`)};
-    wk(1,'du 25 au 31 décembre','De Crac\'h à Saint-Pierre-Quiberon',["Quel départ, mes enfants ! À peine sortis de chez Pépé et Manou, vous vous êtes jetés sur les défis comme sur le goûter.","Léa et Yaël ont gagné trois jours chacun : impossible de les départager. Anaïs a pris son temps, puis a tout raflé à Quiberon avec le meilleur score de la semaine.","Je note aussi onze provocations envoyées, dont six par Yaël. Mon garçon, garde un peu de souffle pour jouer."],
-      [['Léa',3],['Yaël',3],['Anaïs',1]],['7 jours joués sur 7 : bravo !','Meilleure série : Léa, 2 victoires de suite','11 provocations envoyées'],
-      [['💥','Le coup d\'éclat','Anaïs, à Quiberon'],['🗣️','La pipelette','Yaël, 6 provocations'],['🐢','Le lève-tard','Léa, jouée à 23 h 52']],[['Léa',3,0],['Yaël',3,0],['Anaïs',1,0]]);
-    wk(2,'du 1er au 7 janvier','De Plouharnel à Groix',["Bonne année ! Léa a remporté quatre défis sur sept et prend seule la tête du Tour. Elle n'aime pas perdre, je l'avais bien dit.","Yaël n'a rien lâché : il signe le meilleur score de la semaine jeudi, à Belz. Anaïs a démarré doucement, puis a gagné les deux derniers jours. Méfiez-vous d'elle.","Mardi, à Locoal-Mendon, personne n'a battu le score de Vincent. Mais lui, il joue chez lui."],
-      [['Léa',4],['Yaël',2],['Anaïs',1]],['Yaël a oublié de jouer dimanche…','Meilleure série : Léa, 3 victoires de suite','14 provocations envoyées'],
-      [['🚀','La remontada','Anaïs, de 3e à 1re en deux jours'],['😴','Le boudeur','Yaël, absent dimanche'],['🎯','Le sans-faute','Léa, à Erdeven']],[['Léa',7,1],['Yaël',5,-1],['Anaïs',2,0]]);
-    P.push(`<div class="bkded"><p class="bkh">Semaine 3</p><p style="font-size:34px">✍️</p><p>À suivre…</p><div class="bksig">La page s'écrira lundi</div></div>`)}
-  P.push(`<div class="bkded"><p class="bkfin">Fin</p><p>…ou presque.<br>La revanche commence ici,<br>devant la maison aux volets bleus.</p><div class="bksig">À bientôt, mes enfants</div></div>`);
+    `<div class="bkded"><p>Pour Léa, Yaël et Anaïs.</p><p class="bkh">Chaque lundi, j'écris ici<br>le récit de votre semaine :<br>qui a gagné, qui a boudé,<br>et qui mène le Tour.</p><div class="bksig">Votre vieux voyageur</div></div>`];
+  if(lim<0)P.push(`<div class="bkded"><p style="font-size:34px">✍️</p><p>Le voyage commence<br>le 25 décembre, à Crac'h.</p><p class="bkh">Les pages s'écriront toutes seules,<br>semaine après semaine.</p></div>`);
+  else{let prev=null;
+    for(let c=0;c<BKW.length;c++){const[a,b,da]=BKW[c];if(lim<a)break;const live=lim<=b&&!(lim>=last&&b===last&&dayKey()>caDayOf(last)),e=live?lim:b,S=bkStats(a,e),G=bkStats(0,e),rank=p=>G.order.indexOf(p),tx=bkText(S,G,live),D=bkDist(S,live);
+      P.push(`<div class="bktx"><small>Semaine ${c+1} · ${da}</small><h2>De ${esc(VILLES[a][0])} à ${esc(VILLES[b][0])}</h2>${tx.map(p=>`<p>${esc(p)}</p>`).join('')}<canvas class="bkmap" data-a="${a}" data-b="${b}" width="560" height="250"></canvas>${live?'<div class="bkex">EN COURS</div>':''}</div>`);
+      const full=S.full===S.days;
+      P.push(`<div class="bkst"><h3>${live?'La semaine en cours':'Le podium de la semaine'}</h3><div class="bkpod">${S.order.map((nm,r)=>`<div class="r${r}"><span>${['🥇','🥈','🥉'][r]}</span>${ph(nm)}<b>${nm}</b><i>${S.w[nm]} défi${pl(S.w[nm])}</i></div>`).join('')}</div>
+        <div class="bkhand"><div>${live?`Jour ${e-a+1} sur ${b-a+1}`:full?`${S.days} jours joués sur ${S.days} : bravo !`:`Tous les trois présents ${S.full} jour${pl(S.full)} sur ${S.days}`}</div>${S.empty?`<div>${S.empty} jour${pl(S.empty)} sans aucun joueur…</div>`:''}</div>
+        ${D.length?`<h3>Les distinctions</h3><ul class="bkdis">${D.map(([em,t,wh])=>`<li><span>${em}</span><b>${t}</b><i>${esc(wh)}</i></li>`).join('')}</ul>`:''}
+        <h3>Classement général</h3><ol class="bkgen">${G.order.map(nm=>{const ar=prev?prev.indexOf(nm)-rank(nm):0;return `<li>${ph(nm)}<b>${nm}</b><i>${G.w[nm]} victoire${pl(G.w[nm])}</i><u class="${ar>0?'up':ar<0?'dn':''}">${ar>0?'▲':ar<0?'▼':'='}</u></li>`}).join('')}</ol></div>`);
+      prev=G.order.slice();
+      if(live){if(c<BKW.length-1)P.push(`<div class="bkded"><p class="bkh">Semaine ${c+2}</p><p style="font-size:34px">✍️</p><p>À suivre…</p><div class="bksig">La page s'écrira lundi</div></div>`);break}
+      if(c===BKW.length-1){const[g1,g2]=G.order,eq=G.w[g1]===G.w[g2];P.push(`<div class="bkded"><p class="bkfin">Fin</p>${eq?`<p>${g1} et ${g2} terminent à égalité,<br>${G.w[g1]} victoires chacun !</p>`:`<div class="bkpod"><div class="r0"><span>🏆</span>${ph(g1)}<b>${g1}</b></div></div><p>remporte le Tour du Morbihan<br>avec ${G.w[g1]} victoires !</p>`}<p class="bkh">La revanche commence ici,<br>devant la maison aux volets bleus.</p><div class="bksig">Merci, mes enfants</div></div>`)}}}
   o.innerHTML=`<div class="bkbook"><div class="bkpg under"></div><div class="bkpg top"></div></div><div class="bknum"></div><button class="cpx" aria-label="Fermer">×</button>`;document.body.appendChild(o);
   const top=o.querySelector('.top'),und=o.querySelector('.under'),num=o.querySelector('.bknum');let i=0,busy=false;
   const img=new Image();img.src='decor/morbihan.webp';
@@ -4863,13 +4875,14 @@ function openCarnet(demo){
       for(let k=a;k<=b;k++){const v=VILLES[k],px=v[1]*s+ox,py=v[2]*s+oy;x.beginPath();x.arc(px,py,6,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(px,py,3.6,0,7);x.fillStyle=k<=lim?'#c8323a':'#8a8f98';x.fill()}};
     if(img.complete&&img.naturalWidth)d();else img.addEventListener('load',d,{once:true})});
   const show=()=>{top.innerHTML=P[i];top.className='bkpg top'+(i===0?' cov':'');maps(top);num.textContent=i?`${i} / ${P.length-1}`:''};
-  const go2=d=>{const n=i+d;if(busy||n<0||n>=P.length)return;busy=true;try{sfx&&sfx.tap&&sfx.tap()}catch(e){}
+  const go2=d=>{const n=i+d;if(busy||n<0||n>=P.length)return;busy=true;
     if(d>0){und.innerHTML=P[n];und.className='bkpg under'+(n===0?' cov':'');maps(und);top.classList.add('turn');setTimeout(()=>{i=n;top.classList.remove('turn');show();busy=false},560)}
     else{und.innerHTML=P[i];und.className='bkpg under'+(i===0?' cov':'');maps(und);top.innerHTML=P[n];top.className='bkpg top turned'+(n===0?' cov':'');maps(top);void top.offsetWidth;top.classList.add('back');top.classList.remove('turned');setTimeout(()=>{i=n;top.classList.remove('back');show();busy=false},560)}};
   show();let sx=null;
   o.addEventListener('pointerdown',e=>{sx=e.clientX});
   o.addEventListener('pointerup',e=>{if(e.target.closest('.cpx')){o.classList.add('out');setTimeout(()=>o.remove(),300);return}if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>40)go2(dx<0?1:-1);else go2(e.clientX>innerWidth*.38?1:-1)});
 }
+
 }
 
 function cpPinch(z){const w=z.querySelector('.cplw'),P=new Map();let sc=1,tx=0,ty=0,d0=0,s0=1,m0=null,mv=0,lastTap=0;
