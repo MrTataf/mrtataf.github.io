@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.64</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.65</span></div>
   </div>
 </div>
 
@@ -4556,14 +4556,14 @@ function cpWrap(x,t,w){const out=[];for(const para of t.split('\n')){let l='';fo
 let PGA=null;function pageSnd(){if(!SND)return;try{PGA=PGA||new Audio('sons/page.mp3');PGA.currentTime=0;PGA.volume=.7;PGA.play().catch(()=>{})}catch(e){}}
 async function cpBackCanvas(k){const W=1572,H=1001,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),nm=VILLES[k][0],d=caDayOf(k),dl=dayLabel(d).split(' ');
   try{await Promise.all([document.fonts.load('40px '+CPHAND),document.fonts.load('40px "Special Elite"'),document.fonts.load('40px Lobster')])}catch(e){}
-  const DX=1020; /* la ligne imprimée du carton (cartes/dos.webp) */
-  try{x.drawImage(await cpLoad('cartes/dos.webp'),0,0,W,H)}catch(e){x.fillStyle='#e8cf9c';x.fillRect(0,0,W,H);x.strokeStyle='#6b4a22';x.lineWidth=2.5;x.beginPath();x.moveTo(DX,160);x.lineTo(DX,H-70);x.stroke()}
+  const DX=1100; /* la ligne imprimée du carton (cartes/dos.webp), à 70 % */
+  try{x.drawImage(await cpLoad('cartes/dos.webp?2'),0,0,W,H)}catch(e){x.fillStyle='#e8cf9c';x.fillRect(0,0,W,H);x.strokeStyle='#6b4a22';x.lineWidth=2.5;x.beginPath();x.moveTo(DX,160);x.lineTo(DX,H-70);x.stroke()}
   x.textAlign='left';x.fillStyle='#22336b';const SAL=['Mes bien chers,','Bien chers tous,','Mes chers petits,','Chers tous trois,','Mes chers enfants,'],FIN=['Je vous embrasse bien affectueusement.','Mille affectueuses pensées.','Je vous embrasse de tout cœur.','Bien des choses à vous trois.','Affectueusement vôtre.'];const TXT=(k===0?'':SAL[k%SAL.length]+'\n')+(CPDOS[k]||('Bons baisers de '+nm+' !'))+'\n'+FIN[k%FIN.length];let fs=46,L2,lh;for(;fs>26;fs-=2){x.font=`${fs}px ${CPHAND}`;L2=cpWrap(x,TXT,DX-140);lh=Math.round(fs*1.8);if(L2.length*lh<=600)break}
   let y=262;x.save();x.rotate(-.012);for(const l of L2){x.fillText(l,78,y);y+=lh}x.font=`34px ${CPHAND}`;x.textAlign='right';x.fillText('Votre vieux voyageur',DX-60,Math.min(y+24,H-100));x.textAlign='left';x.restore();x.font=`28px ${CPHAND}`;x.fillStyle='#22336b';x.textAlign='right';x.fillText(nm+', le '+dl.slice(1).join(' '),DX-50,196);x.textAlign='left';
   const st=await cpLoad('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(CPSTAMP.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')));
   x.save();x.translate(1421,196);x.rotate(.03);x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=8;x.shadowOffsetY=3;x.fillStyle='#fdf8ec';x.fillRect(-82,-100,164,200);x.shadowColor='#0000';x.filter='sepia(.35)';x.drawImage(st,-72,-90,144,180);x.filter='none';
   x.fillStyle='#e6cd9b';for(let t=-82;t<=82;t+=10){for(const yy of[-100,100]){x.beginPath();x.arc(t,yy,4,0,6.3);x.fill()}}for(let t=-100;t<=100;t+=10){for(const xx of[-82,82]){x.beginPath();x.arc(xx,t,4,0,6.3);x.fill()}}x.restore();
-  x.save();x.translate(1262,268);x.rotate(-.22);x.strokeStyle='rgba(40,50,90,.75)';x.fillStyle='rgba(40,50,90,.8)';x.lineWidth=4;x.beginPath();x.arc(0,0,98,0,6.3);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,64,0,6.3);x.stroke();
+  x.save();x.translate(1272,268);x.rotate(-.22);x.strokeStyle='rgba(40,50,90,.75)';x.fillStyle='rgba(40,50,90,.8)';x.lineWidth=4;x.beginPath();x.arc(0,0,98,0,6.3);x.stroke();x.lineWidth=2;x.beginPath();x.arc(0,0,64,0,6.3);x.stroke();
   x.textAlign='center';x.font='bold 30px "Special Elite"';x.fillText((dl[1]||'')+' '+(dl[2]||'').slice(0,3).toUpperCase()+'.',0,-2);x.font='bold 26px "Special Elite"';x.fillText(d.slice(0,4),0,30);
   const tc=nm.toUpperCase();x.font='bold 19px "Special Elite"';const ang=Math.min(.11,3.1/tc.length);for(let i=0;i<tc.length;i++){x.save();x.rotate((i-(tc.length-1)/2)*ang);x.translate(0,-80);x.fillText(tc[i],0,0);x.restore()}
   x.lineWidth=3;for(let i=0;i<5;i++){x.beginPath();x.moveTo(104,-48+i*24);for(let t=0;t<=170;t+=10)x.lineTo(104+t,-48+i*24+Math.sin(t/14)*6);x.stroke()}x.restore();
