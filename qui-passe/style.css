@@ -187,7 +187,7 @@ dialog[open]{animation:monte .2s ease-out}
 .motg small{display:block;font-size:.8em;font-weight:750}
 .touches{display:grid;gap:2.4vmin}
 .touches .b{font-size:clamp(1.5rem,5.4vmin,3rem);min-height:clamp(84px,15vmin,160px);border-radius:16px}
-.appels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:2.4vmin}
+.appels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:2.4vmin}
 .appels .b{min-height:clamp(70px,12vmin,120px);font-size:clamp(1.25rem,4vmin,2.2rem);justify-content:flex-start;padding:10px 18px}
 .appels .av{--t:clamp(48px,9vmin,84px)}
 .panne{font-size:1.15rem;font-weight:650}
@@ -197,3 +197,16 @@ dialog[open]{animation:monte .2s ease-out}
 .nuit .ecran .b{filter:brightness(.75)}
 @media(min-width:760px){dialog{margin:auto;border-radius:16px}}
 @media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition:none!important}}
+
+/* exemple, annonces, visages */
+.essai{background:var(--encre);color:#fff;border-radius:10px;padding:12px 14px;margin-bottom:14px;display:grid;gap:10px}
+.essai span{display:flex;gap:8px;flex-wrap:wrap}.essai .b{flex:1;white-space:nowrap}
+.essai .b.clair{color:#fff;box-shadow:inset 0 0 0 2px #fff}.essai .b:not(.clair){background:var(--beurre);color:var(--encre)}
+.annonce{display:flex;align-items:center;gap:8px;background:#fff;border-left:6px solid var(--beurre);border-radius:4px;padding:10px 6px 10px 14px;margin-bottom:14px;width:100%}
+.annonce p{flex:1;font-weight:600}.annonce.ligne{padding-right:14px;min-height:54px}
+.reponse{background:var(--fond);border-radius:8px;padding:10px 12px;margin:8px 0!important}
+.visages summary{min-height:44px;display:flex;align-items:center;font-weight:650;cursor:pointer;margin-top:8px;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px;text-decoration-color:var(--beurre)}
+.visages div{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:10px;padding:8px 0}
+.visages button{padding:0;border-radius:50%}.visages img{width:100%;border-radius:50%;display:block}
+.accueil .actions .lien{justify-self:center}
+.retour{grid-column:1/-1;justify-self:start}

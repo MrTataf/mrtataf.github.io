@@ -16,8 +16,9 @@ const installee = matchMedia('(display-mode: standalone)').matches || navigator.
 
 const $ = s => document.querySelector(s), app = $('#app'), volet = $('#volet');
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const lire = (k, d = null) => { try { return JSON.parse(localStorage.getItem('qp_' + k)) ?? d; } catch { return d; } };
-const ecrire = (k, v) => { try { v === null ? localStorage.removeItem('qp_' + k) : localStorage.setItem('qp_' + k, JSON.stringify(v)); } catch { } };
+const DEMO = new URLSearchParams(location.search).has('exemple'), memoire = {}; // l'exemple n'écrit rien sur le téléphone
+const lire = (k, d = null) => { if (DEMO) return memoire[k] ?? d; try { return JSON.parse(localStorage.getItem('qp_' + k)) ?? d; } catch { return d; } };
+const ecrire = (k, v) => { if (DEMO) { memoire[k] = v; return; } try { v === null ? localStorage.removeItem('qp_' + k) : localStorage.setItem('qp_' + k, JSON.stringify(v)); } catch { } };
 
 /* ---- icônes ---- */
 const I = (d, t = 24) => `<svg width="${t}" height="${t}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -47,8 +48,9 @@ let comptes = lire('comptes', []), actif = Math.min(lire('actif', 0), Math.max(0
 let E = null, P = {}, onglet = 'accueil', jourVu = auj(), sem = 0, horsLigne = false, invite = null, installer = null;
 const jeton = () => comptes[actif]?.jeton, cache = () => 'etat_' + (jeton() || '').slice(0, 8);
 
-const ERR = { vide: 'Il manque un texte.', pris: "Quelqu'un vient de le prendre.", disparu: "Ce passage n'existe plus.", plein: 'La liste est pleine.', trop: 'Trop de demandes. Réessaie plus tard.', code: "Ce lien ou ce code n'est plus valable.", droit: "Seul un organisateur peut le faire.", photo: "Cette photo n'est pas lisible.", date: 'Cette date est trop loin.', reseau: 'Pas de connexion internet.', acces: "Tu n'as plus accès à cette famille." };
+const ERR = { vide: 'Il manque un texte.', pris: "Quelqu'un vient de le prendre.", disparu: "Ce passage n'existe plus.", plein: 'La liste est pleine.', trop: 'Trop de demandes. Réessaie plus tard.', code: "Ce lien ou ce code n'est plus valable.", droit: "Seul un organisateur peut le faire.", photo: "Cette photo n'est pas lisible.", date: 'Cette date est trop loin.', reseau: 'Pas de connexion internet.', acces: "Tu n'as plus accès à cette famille.", ferme: 'Les inscriptions sont fermées pour le moment.', exemple: "C'est un exemple : crée ta famille pour utiliser cette partie." };
 async function rpc(f, a = {}) {
+  if (DEMO) return Exemple.rpc(f, a);
   let r;
   const stop = new AbortController(), t = setTimeout(() => stop.abort(), 15000);
   try { r = await fetch(API + 'qp_' + f, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLE }, body: JSON.stringify(a), signal: stop.signal }); }
@@ -91,7 +93,7 @@ async function agir1(f, a, ok) {
   try { await rpc(f, { jeton: jeton(), ...a }); await sync(); if (ok) toast(ok); return true; }
   catch (e) { direErreur(e); if (['pris', 'disparu', 'acces'].includes(e.message)) sync(true); return false; }
 }
-function entrer(j, nom) { comptes.push({ jeton: j, nom }); actif = comptes.length - 1; ecrire('comptes', comptes); ecrire('actif', actif); E = null; P = {}; onglet = 'accueil'; navigator.storage?.persist?.().catch(() => { }); }
+function entrer(j, nom) { comptes.push({ jeton: j, nom }); actif = comptes.length - 1; ecrire('comptes', comptes); ecrire('actif', actif); E = null; P = {}; onglet = 'accueil'; infos = {}; bonjour(true); navigator.storage?.persist?.().catch(() => { }); }
 
 /* ---- petits morceaux ---- */
 const membre = id => E.membres.find(m => m.id === id);
@@ -102,7 +104,7 @@ const aLieu = (p, j) => p.hb ? j >= p.j && ecart(j, p.j) % 7 === 0 && (!p.fin ||
 const duJour = (j, L = E.passages) => L.filter(p => aLieu(p, j)).sort((a, b) => a.mo - b.mo || (a.h || '99').localeCompare(b.h || '99'));
 const verbe = p => p.q === 'Coup de fil' ? 'appelle' : 'passe';
 const moment = p => p.h ? 'à ' + heure(p.h) : QUAND[p.mo];
-const detail = p => [p.q === 'Visite' ? '' : p.q, p.n].filter(Boolean).join(' : ');
+const detail = p => [['Visite', 'Coup de fil'].includes(p.q) ? '' : p.q, p.n].filter(Boolean).join(' : ');
 function lignePassage(p, j) {
   const m = p.m && membre(p.m), t = m ? `${esc(m.id === E.moi ? 'Tu' : m.nom)} ${m.id === E.moi ? (verbe(p) === 'passe' ? 'passes' : 'appelles') : verbe(p)} ${moment(p)}` : `On cherche quelqu'un ${moment(p)}`;
   const d = m ? detail(p) : [p.q, p.n].filter(Boolean).join(' : ');
@@ -119,10 +121,15 @@ function rendre() {
   if (!comptes.length || invite) { if (!app.querySelector('.accueil,.formulaire')) invite ? vueInvite() : vueEntree(); return; }
   if (!E) { app.innerHTML = `<main class="page"><p class="rien">${horsLigne ? 'Pas de connexion internet.</p><button class="b" data-a="resync">Réessayer</button>' : 'Ouverture…</p>'}</main>`; return; }
   const V = { accueil: vueAccueil, planning: vuePlanning, liste: vueListe, famille: vueFamille }[onglet];
-  app.innerHTML = `<main class="page">${horsLigne ? '<p class="hors">Pas de connexion. Affichage de la dernière version reçue.</p>' : ''}${V()}</main>
+  app.innerHTML = `<main class="page">${DEMO ? `<div class="essai"><b>Famille d'exemple</b><span><a class="b petit clair" href="?exemple#ecran=exemple">Voir son écran</a><a class="b petit" href="./?creer">Créer la mienne</a></span></div>` : ''}${horsLigne ? '<p class="hors">Pas de connexion. Affichage de la dernière version reçue.</p>' : ''}${bandeau()}${V()}</main>
   <nav class="bas"><div>${[['accueil', 'Accueil'], ['planning', 'Planning', 'agenda'], ['liste', 'Liste'], ['famille', 'Famille']].map(([k, t, i]) => `<button data-a="onglet" data-k="${k}" ${k === onglet ? 'aria-current="page"' : ''}>${ic[i || k]}${t}</button>`).join('')}</div></nav>`;
   for (const k in garde) { const i = document.getElementById(k); if (i) i.value = garde[k]; }
   if (f && !volet.open) document.getElementById(f)?.focus({ preventScroll: true });
+}
+let infos = {};
+function bandeau() {
+  const rep = (infos.avis || []).filter(a => a.r && !a.lu).length;
+  return (infos.annonce && lire('annonce', 0) !== infos.annonce_id ? `<div class="annonce"><p>${esc(infos.annonce)}</p><button class="rond" data-a="annonce-vue" aria-label="Masquer">${ic.croix}</button></div>` : '') + (rep ? `<button class="annonce ligne" data-a="avis"><span><b>Tu as une réponse à ton message</b></span>${ic.droite}</button>` : '');
 }
 function feuille(j) {
   const L = duJour(j), futur = j >= auj();
@@ -137,7 +144,7 @@ function vueAccueil() {
   <div class="bloc"><div class="reliure"><button data-a="tourner" data-n="-1" aria-label="Jour précédent">${ic.gauche}</button><span>${moisHtml(jourVu)}</span><button data-a="tourner" data-n="1" aria-label="Jour suivant">${ic.droite}</button></div>${feuille(jourVu)}</div>
   <div class="semaine">${[0, 1, 2, 3, 4, 5, 6].map(i => { const j = plus(lundi, i), d = dt(j), L = duJour(j), M = [...new Set(L.map(p => p.m))].slice(0, 2); return `<button data-a="jour" data-j="${j}" aria-pressed="${j === jourVu}" class="${d.getDay() ? '' : 'dim'}" aria-label="${JOURS[d.getDay()]} ${d.getDate()}, ${L.length ? L.map(p => p.m ? membre(p.m).nom : 'à prendre').join(', ') : 'personne'}">${JOURS[d.getDay()].slice(0, 3)}<b>${d.getDate()}</b><span class="pts">${M.map(m => av(m && membre(m))).join('')}</span></button>`; }).join('')}</div>
   ${cherche.length ? `<div class="cherche"><h2>On cherche quelqu'un</h2>${cherche.slice(0, 3).map(([p, j]) => `<div class="ligne"><span><b>${Maj(jourDit(j))}, ${moment(p)}</b><small>${esc([p.q, p.n].filter(Boolean).join(' : '))}</small></span><button class="b petit" data-a="prendre" data-id="${p.id}" data-j="${j}">Je m'en occupe</button></div>`).join('')}</div>` : ''}
-  ${!lire('demarre_' + E.code) && etapes.some(e => !e[0]) ? `<div class="demarrer"><div class="tete"><h2>Pour démarrer</h2><button class="rond" data-a="demarre" aria-label="Masquer">${ic.croix}</button></div>${etapes.map(([ok, k, t]) => ok ? `<div class="ligne fait">${t}</div>` : `<button class="ligne" data-a="${k}" data-j="${a}"><span>${t}</span>${ic.droite}</button>`).join('')}</div>` : ''}
+  ${!DEMO && !lire('demarre_' + E.code) && etapes.some(e => !e[0]) ? `<div class="demarrer"><div class="tete"><h2>Pour démarrer</h2><button class="rond" data-a="demarre" aria-label="Masquer">${ic.croix}</button></div>${etapes.map(([ok, k, t]) => ok ? `<div class="ligne fait">${t}</div>` : `<button class="ligne" data-a="${k}" data-j="${a}"><span>${t}</span>${ic.droite}</button>`).join('')}</div>` : ''}
   <section><div class="tete"><h2>Nouvelles</h2><button class="b petit" data-a="nouvelle">Donner des nouvelles</button></div>
   ${N.slice(0, 4).map(nouvelle).join('') || `<p class="rien">Rien pour l'instant.</p>`}${N.length > 4 ? '<button class="lien" data-a="nouvelles">Tout voir</button>' : ''}</section>`;
 }
@@ -162,16 +169,16 @@ function vueFamille() {
   <div class="liste">${E.membres.map(x => `<div class="item"><button class="ligne" data-a="membre" data-id="${x.id}">${av(x)}<span><b>${esc(x.nom)}${x.id === E.moi ? ' (toi)' : ''}</b>${x.orga ? '<small>Organise</small>' : ''}</span></button>${x.tel && x.id !== E.moi ? `<a class="rond" href="${telHref(x.tel)}" aria-label="Appeler ${esc(x.nom)}">${ic.tel}</a>` : ''}</div>`).join('')}</div></section>
   <section><h2>L'écran chez ${esc(E.nom)}</h2><p style="margin:6px 0 12px">Une vieille tablette suffit : elle affiche qui vient et vos petits mots.</p><button class="b clair" data-a="ecran">Installer l'écran</button>
   <form data-f="mot"><label class="l" for="mot">Ton petit mot affiché dessus</label><div class="ajout" style="margin:0"><input class="champ" id="mot" maxlength="140" autocomplete="off" placeholder="Gros bisous, à samedi" value="${esc(m?.x || '')}"><button class="b" aria-label="Afficher le mot">${ic.coche}</button></div></form><p class="note" style="margin-top:8px">Il reste affiché 7 jours.</p></section>
-  <section><div class="tete"><h2>Numéros utiles</h2><button class="b petit clair" data-a="contact">Ajouter</button></div>${E.contacts.length ? `<div class="liste">${E.contacts.map(c => `<div class="item"><a class="ligne" style="text-decoration:none" href="${telHref(c.tel)}">${ic.tel}<span><b>${esc(c.nom)}</b><small>${esc([c.role, c.tel].filter(Boolean).join(', '))}</small></span></a><button class="rond" data-a="contact-oter" data-id="${c.id}" aria-label="Supprimer ${esc(c.nom)}">${ic.croix}</button></div>`).join('')}</div>` : '<p class="rien">Le voisin, la pharmacie, le plombier…</p>'}</section>`;
+  <section><div class="tete"><h2>Numéros utiles</h2><button class="b petit clair" data-a="contact">Ajouter</button></div>${E.contacts.length ? `<div class="liste">${E.contacts.map(c => `<div class="item"><a class="ligne" style="text-decoration:none" href="${telHref(c.tel)}">${ic.tel}<span><b>${esc(c.nom)}</b>${c.role ? `<small>${esc(c.role)}</small>` : ''}<small>${esc(c.tel)}</small></span></a><button class="rond" data-a="contact-oter" data-id="${c.id}" aria-label="Supprimer ${esc(c.nom)}">${ic.croix}</button></div>`).join('')}</div>` : '<p class="rien">Le voisin, la pharmacie, le plombier…</p>'}</section>`;
 }
 
 /* ---- entrée ---- */
-const exemple = () => { const j = auj(); return `<div class="bloc" aria-label="Exemple"><div class="reliure" style="justify-content:center">${moisHtml(j)}</div><div class="feuille">${dateHtml(j)}<div class="passages"><div class="ligne"><span class="av" style="--c:${COUL[0]}">J</span><span><b>Julie passe à 15 h</b><small>Courses : penser au café</small></span></div><div class="ligne"><span class="av" style="--c:${COUL[2]}">M</span><span><b>Marc appelle le soir</b></span></div></div></div></div>`; };
+const exemple = () => { const j = auj(); return `<div class="bloc" aria-label="Exemple"><div class="reliure" style="justify-content:center">${moisHtml(j)}</div><div class="feuille">${dateHtml(j)}<div class="passages"><div class="ligne"><img class="av" src="${visageUrl(0)}" alt=""><span><b>Julie passe à 15 h</b><small>Courses : penser au café</small></span></div><div class="ligne"><img class="av" src="${visageUrl(1)}" alt=""><span><b>Marc appelle le soir</b></span></div></div></div></div>`; };
 function vueEntree() {
   document.body.className = '';
   app.innerHTML = `<main class="page accueil"><div class="marque">Qui passe ?</div>${exemple()}
   <h1>Qui passe voir Mamie aujourd'hui ?</h1><p>Toute la famille voit le même planning, et votre proche sait qui vient.</p>
-  <div class="actions"><button class="b" data-a="creer">Créer ma famille</button><button class="b clair" data-a="code">J'ai un lien ou un code</button></div><p class="note">Gratuit, sans publicité, sans adresse e-mail.</p>
+  <div class="actions"><button class="b" data-a="creer">Créer ma famille</button><a class="b clair" href="?exemple">Essayer avec un exemple</a><button class="lien" data-a="code">J'ai un lien ou un code</button></div><p class="note">Gratuit, sans publicité, sans adresse e-mail.</p>
   <section><h2>Chacun prend un jour</h2><p>Visite, courses, repas ou coup de fil. Un empêchement ? La place se libère et la famille est prévenue.</p></section>
   <section><h2>Tout le monde a des nouvelles</h2><p>« Tout va bien », en deux appuis après la visite.</p></section>
   <section><h2>Un écran très lisible chez votre proche</h2><p>Sur une vieille tablette : qui vient, quand, et vos petits mots. Un bouton « Je vais bien » vous rassure.</p></section>
@@ -219,15 +226,16 @@ function voletNouvelle() {
   ouvrir('Donner des nouvelles', `<form data-f="nouvelle"><fieldset><div class="choix">${radio('ton', 'bien', 'Tout va bien', true)}${radio('ton', 'savoir', 'À savoir', false)}</div></fieldset><label class="l" for="n-x">Un mot pour la famille</label><textarea id="n-x" maxlength="400" placeholder="On a fait des crêpes."></textarea><p class="note" style="margin-top:8px">Pas d'informations médicales ici.</p><div class="actions"><button class="b">Envoyer à la famille</button></div></form>`);
 }
 async function partager(titre, texte, lien) {
+  if (DEMO) return direErreur(Error('exemple'));
   if (navigator.share) { try { await navigator.share({ title: titre, text: texte, url: lien }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   copier(lien);
 }
-async function copier(t) { try { await navigator.clipboard.writeText(t); toast('Copié'); } catch { toast('Appuie longuement sur le texte pour le copier.'); } }
+async function copier(t) { if (DEMO) return direErreur(Error('exemple')); try { await navigator.clipboard.writeText(t); toast('Copié'); } catch { toast('Appuie longuement sur le texte pour le copier.'); } }
 let aPartager = null;
 const blocLien = (lien, titre, texte) => { aPartager = [titre, texte, lien]; return `<p class="cle" style="font-size:1rem">${esc(lien)}</p><div class="actions"><button class="b" data-a="partager">${ic.partage}Envoyer le lien</button><button class="b clair" data-a="copier">Copier le lien</button></div>`; };
 function voletEcran() {
   ecrire('ecran_vu_' + E.code, 1);
-  ouvrir(`L'écran chez ${esc(E.nom)}`, `<p>Ouvre ce lien sur la tablette, puis laisse-la branchée et bien en vue. Dans ses réglages, choisis une mise en veille longue.</p>${blocLien(BASE + '#ecran=' + E.ecran, "L'écran chez " + E.nom, 'À ouvrir sur la tablette :')}<p style="margin-top:10px"><a class="lien" href="#ecran=${E.ecran}" target="_blank" rel="noopener">Voir à quoi ça ressemble</a></p>${E.membres.some(m => m.tel) ? '' : '<p>Ajoute ton numéro dans les réglages pour avoir un bouton d\'appel dessus.</p>'}<p class="note" style="margin-top:14px">Ce n'est pas une téléalarme : en cas d'urgence, appeler le 15 ou le 112.</p>`);
+  ouvrir(`L'écran chez ${esc(E.nom)}`, `<p>Ouvre ce lien sur la tablette, puis laisse-la branchée et bien en vue. Dans ses réglages, choisis une mise en veille longue.</p>${blocLien(BASE + '#ecran=' + E.ecran, "L'écran chez " + E.nom, 'À ouvrir sur la tablette :')}<p style="margin-top:10px"><a class="lien" href="${DEMO ? '?exemple' : ''}#ecran=${E.ecran}" ${DEMO ? '' : 'target="_blank" rel="noopener"'}>Voir à quoi ça ressemble</a></p>${E.membres.some(m => m.tel) ? '' : '<p>Ajoute ton numéro dans les réglages pour avoir un bouton d\'appel dessus.</p>'}<p class="note" style="margin-top:14px">Ce n'est pas une téléalarme : en cas d'urgence, appeler le 15 ou le 112.</p>`);
 }
 function voletMembre(m) {
   const orga = moi().orga, soi = m.id === E.moi;
@@ -238,13 +246,14 @@ const notifOk = () => 'serviceWorker' in navigator && 'PushManager' in window &&
 let abonne = false;
 async function voletReglages() {
   const m = moi(); try { abonne = notifOk() && Notification.permission === 'granted' && lire('push', '') === E.moi && !!(await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription()); } catch { abonne = false; }
-  ouvrir('Réglages', `<form data-f="profil"><div style="display:flex;align-items:center;gap:14px"><span style="--t:0">${av(m).replace('class="av"', 'class="av" id="monav"')}</span><label class="b petit clair">Changer ma photo<input type="file" accept="image/*" data-photo="" hidden></label>${P.membres?.[m.id] ? '<button type="button" class="lien" data-a="photo-oter">Enlever</button>' : ''}</div>
+  ouvrir('Réglages', `<form data-f="profil"><div style="display:flex;align-items:center;gap:14px"><span style="--t:0">${av(m).replace('class="av"', 'class="av" id="monav"')}</span><label class="b petit clair">Changer ma photo<input type="file" accept="image/*" data-photo="" hidden></label>${P.membres?.[m.id] ? '<button type="button" class="lien" data-a="photo-oter">Enlever</button>' : ''}</div>${grilleVisages('')}
   <label class="l" for="s-nom">Prénom</label><input class="champ" id="s-nom" maxlength="24" required value="${esc(m.nom)}"><label class="l" for="s-tel">Téléphone</label><input class="champ" id="s-tel" type="tel" maxlength="20" autocomplete="tel" value="${esc(m.tel || '')}"><p class="note" style="margin-top:6px">Visible par la famille, et sur l'écran de ${esc(E.nom)}.</p>
   <fieldset><legend>Couleur</legend><div class="choix">${COUL.map((c, i) => `<label class="teinte"><input type="radio" name="coul" value="${i}" ${i === m.coul ? 'checked' : ''} aria-label="${NOMC[i]}"><span class="o" style="--c:${c}"></span></label>`).join('')}</div></fieldset>
   <div class="actions"><button class="b">Enregistrer</button></div></form>
   <section><h2>Notifications</h2>${notifOk() ? `<label class="bascule">Me prévenir sur ce téléphone<input type="checkbox" id="s-push" ${abonne ? 'checked' : ''}></label><label class="bascule">Aussi les nouvelles et les places libres<input type="checkbox" id="s-tout" ${E.notif_tout ? 'checked' : ''}></label>` : `<p>${iOS && !installee ? "Sur iPhone, installe d'abord l'application sur l'écran d'accueil." : 'Ce navigateur ne les propose pas.'}</p>`}</section>
   <section><h2>Ce téléphone</h2><div class="actions" style="margin-top:10px">${installee ? '' : '<button class="b clair" data-a="installer">Installer l\'application</button>'}<button class="b clair" data-a="autre-tel">Ajouter un autre appareil</button><button class="b clair" data-a="secours">Obtenir mon code de secours</button></div></section>
   <section><h2>La famille</h2><div class="actions" style="margin-top:10px"><button class="b clair" data-a="proche">Nom et photo de ${esc(E.nom)}</button><button class="b clair" data-a="code">Ajouter une autre famille</button>${m.orga ? '<button class="b clair" data-a="liens-neufs">Changer les liens</button>' : ''}<button class="lien" data-a="quitter">Quitter la famille</button>${m.orga ? '<button class="lien" data-a="effacer">Tout effacer</button>' : ''}</div></section>
+  <section ${'annonce_id' in infos || navigator.share ? '' : 'hidden'}><h2>L'application</h2><div class="actions" style="margin-top:10px">${'annonce_id' in infos ? '<button class="b clair" data-a="avis">Donner ton avis</button>' : ''}${navigator.share ? '<button class="b clair" data-a="recommander">Recommander à une autre famille</button>' : ''}</div></section>
   <p class="pied"><a href="confidentialite.html">Vie privée et mentions</a></p>`);
 }
 async function voletInstaller() {
@@ -284,6 +293,8 @@ async function push(on) {
 /* ---- actions ---- */
 const trouver = id => E.passages.find(p => p.id === id);
 const A = {
+  avis: voletAvis, 'annonce-vue'() { ecrire('annonce', infos.annonce_id); rendre(); }, recommander() { partager('Qui passe ?', "Pour s'organiser en famille autour d'un proche :", BASE); },
+  async visage(d) { try { const i = await visageJpeg(+d.i), du = d.c === 'proche'; if (await agir('photo', { image: i, du_proche: du }, 'Visage choisi')) du ? A.proche() : voletReglages(); } catch (e) { direErreur(e); } },
   fermer, creer() { fermer(); vueCreer(); }, retour() { app.innerHTML = ''; rendre(); }, code: voletCode, recharger: () => location.reload(), resync: () => sync(true),
   'invite-non'() { invite = null; app.innerHTML = ''; const n = !comptes.length; rendre(); if (n) voletCode(); }, 'invite-fin'() { invite = null; app.innerHTML = ''; rendre(); },
   onglet(d) { onglet = d.k; if (d.k === 'accueil') jourVu = auj(); sem = 0; rendre(); scrollTo(0, 0); },
@@ -305,8 +316,8 @@ const A = {
   inviter() { ouvrir('Inviter la famille', `<p>Envoie ce lien à tes proches, par exemple dans le groupe WhatsApp de la famille.</p>${blocLien(BASE + '#i=' + E.code, 'Qui passe ?', `On s'organise autour de ${E.nom} ici :`)}`); },
   ecran: voletEcran, partager() { partager(...aPartager); }, copier() { copier(aPartager[2]); }, membre(d) { voletMembre(membre(d.id)); }, reglages: voletReglages, installer: voletInstaller,
   comptes() { ouvrir('Mes familles', `<div>${comptes.map((c, i) => `<button class="ligne" data-a="compte" data-i="${i}"><span><b>Chez ${esc(c.nom || '…')}</b></span>${i === actif ? ic.coche : ''}</button>`).join('')}</div><div class="actions"><button class="b clair" data-a="proche">Nom et photo de ${esc(E.nom)}</button></div>`); },
-  compte(d) { actif = +d.i; ecrire('actif', actif); charger(); fermer(); rendre(); sync(true); },
-  proche() { ouvrir(esc(E.nom), `<div style="display:flex;align-items:center;gap:14px"><span>${avProche()}</span><label class="b petit clair">Choisir une photo<input type="file" accept="image/*" data-photo="proche" hidden></label></div>${moi().orga ? `<form data-f="renommer"><label class="l" for="x-nom">Nom</label><input class="champ" id="x-nom" maxlength="30" required value="${esc(E.nom)}"><div class="actions"><button class="b">Enregistrer</button></div></form>` : ''}`); },
+  compte(d) { infos = {}; dernierBonjour = 0; actif = +d.i; ecrire('actif', actif); charger(); fermer(); rendre(); sync(true); bonjour(true); },
+  proche() { ouvrir(esc(E.nom), `<div style="display:flex;align-items:center;gap:14px"><span>${avProche()}</span><label class="b petit clair">Choisir une photo<input type="file" accept="image/*" data-photo="proche" hidden></label></div>${grilleVisages('proche')}${moi().orga ? `<form data-f="renommer"><label class="l" for="x-nom">Nom</label><input class="champ" id="x-nom" maxlength="30" required value="${esc(E.nom)}"><div class="actions"><button class="b">Enregistrer</button></div></form>` : ''}`); },
   async 'photo-oter'() { if (await agir('photo', { image: null, du_proche: false }, 'Photo enlevée')) voletReglages(); },
   contact() { ouvrir('Ajouter un numéro', '<form data-f="contact"><label class="l" for="k-n">Nom</label><input class="champ" id="k-n" maxlength="40" required autocomplete="off"><label class="l" for="k-t">Téléphone</label><input class="champ" id="k-t" type="tel" maxlength="20" required autocomplete="off"><label class="l" for="k-r">Précision (facultatif)</label><input class="champ" id="k-r" maxlength="40" placeholder="A un double des clés" autocomplete="off"><div class="actions"><button class="b">Ajouter</button></div></form>'); },
   'contact-oter'(d) { const c = E.contacts.find(x => x.id === d.id); confirmer(`Supprimer ${esc(c.nom)} ?`, 'Le numéro disparaît pour toute la famille.', 'Supprimer', () => agir('contact_oter', { cid: d.id }, 'Supprimé')); },
@@ -329,9 +340,30 @@ document.addEventListener('click', e => { const b = e.target.closest('[data-a]')
 let x0 = null; app.addEventListener('touchstart', e => { x0 = e.target.closest('#feuille') ? [e.touches[0].clientX, e.touches[0].clientY] : null; }, { passive: true });
 app.addEventListener('touchend', e => { if (!x0) return; const dx = e.changedTouches[0].clientX - x0[0], dy = e.changedTouches[0].clientY - x0[1]; if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy)) tourner(plus(jourVu, dx < 0 ? 1 : -1)); x0 = null; });
 
+/* ---- fréquentation (compteurs sans identité), avis, pannes ---- */
+const source = () => { try { return JSON.parse(localStorage.getItem('qp_de'))?.s || 'direct'; } catch { return 'direct'; } };
+const appareil = () => (/iPhone|iPad/.test(navigator.userAgent) || iOS ? 'iPhone ou iPad' : /Android/.test(navigator.userAgent) ? 'Android' : 'Ordinateur') + (installee ? ', installée' : '');
+const envoyer = (f, a) => LOCAL && !window.__test ? Promise.resolve() : fetch(API + 'qp_' + f, { method: 'POST', headers: { 'content-type': 'application/json', apikey: CLE }, body: JSON.stringify(a) }).catch(() => { });
+function signaler(cle) { try { const k = 'qp_vu_' + cle; if (localStorage.getItem(k) === auj()) return; localStorage.setItem(k, auj()); envoyer('signal', { lacle: cle, lasource: source() }); } catch { } }
+let nbPannes = 0; const panne = (m, o) => { if (nbPannes++ < 3 && !DEMO) envoyer('panne', { lemessage: String(m).slice(0, 200) || 'inconnue', lou: String(o || '').replace(/^.*\//, '').slice(0, 80), lappareil: appareil() }); };
+addEventListener('error', e => { if (e.message) panne(e.message, `${e.filename}:${e.lineno}`); });
+addEventListener('unhandledrejection', e => { if (e.reason?.stack) panne(e.reason.message, (e.reason.stack.match(/[\w-]+\.js:\d+/) || [])[0]); });
+let dernierBonjour = 0;
+async function bonjour(force) {
+  if (!jeton() || (!force && Date.now() - dernierBonjour < 18e5)) return; dernierBonjour = Date.now();
+  const j = jeton(); try { const r = await rpc('bonjour', { jeton: j, posee: installee }); if (j === jeton() && r) { infos = r; if (E) rendre(); } } catch { }
+}
+function voletAvis() {
+  const L = infos.avis || [], nouv = L.some(a => a.r && !a.lu);
+  ouvrir('Donner ton avis', `<form data-f="avis"><fieldset><div class="choix">${radio('genre', 'idee', 'Une idée', true)}${radio('genre', 'souci', 'Un souci', false)}${radio('genre', 'merci', 'Un merci', false)}</div></fieldset><label class="l" for="a-x">Ton message</label><textarea id="a-x" maxlength="1000" required></textarea><div class="actions"><button class="b">Envoyer</button></div></form>${L.length ? `<section><h2>Tes messages</h2>${L.map(a => `<div class="nouvelle"><div><p>${esc(a.x)}</p>${a.r ? `<p class="reponse"><b>Réponse</b><br>${esc(a.r)}</p>` : ''}<div class="q">${ilya(a.d)}${a.e === 'fini' ? ', traité' : ''}</div></div></div>`).join('')}</section>` : ''}`);
+  if (nouv) rpc('avis_lu', { jeton: jeton() }).then(() => { L.forEach(a => a.lu = !!a.r || a.lu); rendre(); }).catch(() => { });
+}
+const grilleVisages = cible => `<details class="visages"><summary>Choisir un visage dessiné</summary><div>${VISAGES.map((v, i) => `<button type="button" data-a="visage" data-i="${i}" data-c="${cible}" aria-label="Visage ${i + 1}"><img src="${visageUrl(i)}" alt=""></button>`).join('')}</div></details>`;
+
 const val = i => $('#' + i)?.value.trim() || '', coche = n => volet.querySelector(`[name=${n}]:checked`)?.value;
 const F = {
-  async creer() { const nom = val('c-proche'); const r = await rpc('creer', { proche: nom, prenom: val('c-nom') }); entrer(r.jeton, nom); app.innerHTML = ''; await sync(true); },
+  async avis() { if (await agir('avis_ecrire', { legenre: coche('genre'), letexte: val('a-x'), lappareil: appareil() }, 'Merci, message envoyé')) { fermer(); bonjour(true); } },
+  async creer() { const nom = val('c-proche'); const r = await rpc('ouvrir', { proche: nom, prenom: val('c-nom'), lasource: source() }).catch(e => { if (e.message !== 'autre') throw e; return rpc('creer', { proche: nom, prenom: val('c-nom') }); }); entrer(r.jeton, nom); app.innerHTML = ''; await sync(true); },
   async rejoindre() { const r = await rpc('rejoindre', { lecode: invite, prenom: val('r-nom') }); invite = null; entrer(r.jeton, ''); app.innerHTML = ''; await sync(true); },
   code: () => voletCle($('#k').value),
   async passage(f) { const q = coche('q') || val('p-q'); if (!q) return $('#p-q').focus(); const j = f.dataset.hb ? auj() : val('p-j'); if (await agir('passage_ecrire', { pid: f.dataset.id || null, qui: coche('qui') || null, lejour: j, lemoment: +coche('mo'), lheure: val('p-h') || null, lequoi: q, lanote: val('p-n'), toutes: !!$('#p-hb')?.checked }, f.dataset.id ? 'Enregistré' : 'Ajouté au planning')) { fermer(); if (!f.dataset.hb && onglet === 'accueil') { jourVu = j; rendre(); } } },
@@ -359,12 +391,12 @@ function suite() { // prochains passages, sans ceux dont le moment est passé
   for (let i = 0; i < 22 && out.length < 3; i++) { const j = plus(auj(), i); duJour(j, S.passages).forEach(p => { const fin = p.h ? +p.h.slice(0, 2) + +p.h.slice(3) / 60 + 1.5 : FIN[p.mo]; if (i || h < fin) out.push([p, j]); }); } return out;
 }
 const quandDit = (p, j) => { const e = ecart(j, auj()), d = dt(j), b = e === 0 ? '' : e === 1 ? 'demain' : JOURS[d.getDay()] + (e > 6 ? ' ' + n1(d.getDate()) : ''); if (p.h) return (b || "aujourd'hui") + ' à ' + heure(p.h); return b ? b + [' matin', ' midi', ' après-midi', ' soir'][p.mo] : ['ce matin', 'ce midi', 'cet après-midi', 'ce soir'][p.mo]; };
-let vuEcran = '';
+let vuEcran = '', jourEcran = '';
 function rendreEcran() {
   const d = new Date(), h = d.getHours(); document.body.className = h >= 22 || h < 6 ? 'nuit' : '';
   if (!S) { app.innerHTML = '<div class="ecran"><p class="vient">Ouverture…</p></div>'; return; }
   const M = id => S.membres.find(m => m.id === id), L = suite(), [a, b] = L, m = a && M(a[0].m), tels = S.membres.filter(x => x.tel).slice(0, 6), panne = Date.now() - dernier > 6e5;
-  const html = `<div class="ecran"><div class="temps"><span>${Maj(JOURS[d.getDay()])} ${n1(d.getDate())} ${MOIS[d.getMonth()]}</span><span class="heure">${h} h ${String(d.getMinutes()).padStart(2, '0')}</span></div>
+  const html = `<div class="ecran">${DEMO ? '<a class="b petit clair retour" href="?exemple">Quitter l\'exemple d\'écran</a>' : ''}<div class="temps"><span>${Maj(JOURS[d.getDay()])} ${n1(d.getDate())} ${MOIS[d.getMonth()]}</span><span class="heure">${h} h ${String(d.getMinutes()).padStart(2, '0')}</span></div>
   ${panne ? `<p class="panne">Pas de connexion internet${dernier ? ` depuis ${heure(new Date(dernier).getHours() + ':' + String(new Date(dernier).getMinutes()).padStart(2, '0'))}` : ''}.</p>` : ''}
   <div class="gauche">${a ? `<div class="vient">${av(m, SP)}<p><strong>${esc(m.nom)} ${verbe(a[0])}</strong>${quandDit(...a)}${['Visite', 'Coup de fil'].includes(a[0].q) ? '' : `<br>${esc(a[0].q)}`}</p></div>` : `<div class="vient"><p><strong>Bonjour ${esc(S.nom)}</strong>Pas de visite notée pour l'instant.</p></div>`}
   ${b ? `<p class="apres">Ensuite, ${esc(M(b[0].m).nom)} ${verbe(b[0])} ${quandDit(...b)}.</p>` : ''}
@@ -375,7 +407,7 @@ function rendreEcran() {
 }
 async function syncEcran() {
   try {
-    const e = await rpc('ecran', { cle: ecranCle, vu: S?.v || 0 }); dernier = Date.now();
+    const e = await rpc('ecran', { cle: ecranCle, vu: S?.v || 0 }); dernier = Date.now(); if (jourEcran !== auj()) { jourEcran = auj(); rpc('ecran_la', { cle: ecranCle }).catch(() => { jourEcran = ''; }); }
     if (e) { S = e; ecrire('ecran_etat', e); document.title = 'Chez ' + e.nom; if (SP.pvs !== e.pvs || SP.cle !== ecranCle) { SP = { ...await rpc('ecran_photos', { cle: ecranCle }), pvs: e.pvs, cle: ecranCle }; ecrire('ecran_ph', SP); } }
   } catch (x) { if (x.message === 'acces') { ecrire('ecran', null); app.innerHTML = "<div class='ecran'><div class='vient'><p><strong>Ce lien a changé</strong>La famille doit envoyer le nouveau lien de l'écran.</p></div></div>"; clearInterval(hz); clearInterval(hz2); return; } }
   rendreEcran();
@@ -393,18 +425,25 @@ function demarrerEcran(k) {
 /* ---- départ ---- */
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; });
 async function depart() {
+  const q = new URLSearchParams(location.search);
+  if (DEMO) { signaler('exemple'); comptes = [{ jeton: 'exemple', nom: '' }]; }
+  else if (q.has('de')) { try { localStorage.setItem('qp_de', JSON.stringify({ s: q.get('de').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 20) })); } catch { } }
   const h = location.hash.match(/^#(i|moi|ecran)=([\w-]+)/);
   if (h?.[1] === 'ecran' || (!h && !comptes.length && lire('ecran'))) return demarrerEcran(h ? h[2] : lire('ecran'));
   if (iOS) $('#manifeste').href = 'manifest-ios.json';
   charger();
+  if (location.search && !DEMO) history.replaceState(null, '', BASE + location.hash);
+  if (!DEMO && !comptes.length && !h) signaler('visite');
   if (h?.[1] === 'i') { invite = h[2]; history.replaceState(null, '', BASE); if (comptes.length && lire(cache())?.code === invite) invite = null; }
   if (h?.[1] === 'moi') {
     history.replaceState(null, '', BASE);
     if (!(installee && comptes.length)) { try { const r = await rpc('revenir', { cle: h[2] }); entrer(r.jeton, ''); } catch (e) { rendre(); direErreur(e); } }
   }
-  rendre(); sync(true);
+  if (q.has('creer') && !h) vueCreer(); else rendre();
+  sync(true); bonjour();
+  if (DEMO) Exemple.animer(m => sync().then(() => toast(m)));
   setInterval(() => { if (!document.hidden) sync(); }, 20000);
-  let jAuj = auj(); document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (jAuj !== auj()) { jAuj = auj(); jourVu = jAuj; rendre(); } sync(); } });
+  let jAuj = auj(); document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (jAuj !== auj()) { jAuj = auj(); jourVu = jAuj; rendre(); } sync(); bonjour(); } });
   addEventListener('online', () => sync());
 }
 addEventListener('hashchange', () => { if (/^#(i|moi|ecran)=/.test(location.hash) && !(iOS && volet.open)) location.reload(); });
