@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.57</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.58</span></div>
   </div>
 </div>
 
@@ -4378,7 +4378,7 @@ async function caJingle(){if(!SND)return;try{AC=AC||new(window.AudioContext||win
   if(!caJbuf){const r=await fetch('musique/crach-phrase.opus');caJbuf=await AC.decodeAudioData(await r.arrayBuffer())}
   const src=AC.createBufferSource(),g=AC.createGain();g.gain.value=.9;src.buffer=caJbuf;src.connect(g);g.connect(AC.destination);
   const mv=MUSIC.volume;if(!MUSIC.paused)MUSIC.volume=Math.min(mv,.08);src.onended=()=>{if(musOn)MUSIC.volume=MUS_VOL};src.start()}catch(e){}}
-function openCarte(){if(!tab)return;caJingle();const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab;if(!ps.includes(caP))caP=ps[0];caSel=null;go('carte');caZoom(caZ);renderCarte(true)}
+function openCarte(){if(!tab)return;const ps=SPEC||VISIT?['Léa','Yaël','Anaïs']:tab;if(!ps.includes(caP))caP=ps[0];caSel=null;go('carte');caZoom(caZ);renderCarte(true)}
 const caDmOn=()=>SPEC&&!!LS.get('caDmOn',false),caDmGet=p=>LS.get('caDmN',0);
 const caDmSetP=(p,v)=>{LS.set('caDmN',v)},caDmStart=()=>{LS.set('caDmOn',true)},caDmStop=()=>{LS.set('caDmOn',false);LS.set('caDmN',0)};
 function caDemoOrd(){return caOrdN(VILLES.length-1)}
