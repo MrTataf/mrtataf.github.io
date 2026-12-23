@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.67</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.68</span></div>
   </div>
 </div>
 
@@ -4559,8 +4559,18 @@ async function cpBackCanvas(k){const W=1572,H=1001,c=document.createElement('can
   try{await Promise.all([document.fonts.load('40px '+CPHAND),document.fonts.load('40px "Special Elite"'),document.fonts.load('40px Lobster')])}catch(e){}
   const DX=1100; /* la ligne imprimée du carton (cartes/dos.webp), à 70 % */
   try{x.drawImage(await cpLoad('cartes/dos.webp?2'),0,0,W,H)}catch(e){x.fillStyle='#e8cf9c';x.fillRect(0,0,W,H);x.strokeStyle='#6b4a22';x.lineWidth=2.5;x.beginPath();x.moveTo(DX,160);x.lineTo(DX,H-70);x.stroke()}
-  x.textAlign='left';x.fillStyle='#22336b';const SAL=['Mes bien chers,','Bien chers tous,','Mes chers petits,','Chers tous trois,','Mes chers enfants,'],FIN=['Je vous embrasse bien affectueusement.','Mille affectueuses pensées.','Je vous embrasse de tout cœur.','Bien des choses à vous trois.','Affectueusement vôtre.'];const TXT=(k===0?'':SAL[k%SAL.length]+'\n')+(CPDOS[k]||('Bons baisers de '+nm+' !'))+'\n'+FIN[k%FIN.length];let fs=46,L2,lh;for(;fs>26;fs-=2){x.font=`${fs}px ${CPHAND}`;L2=cpWrap(x,TXT,DX-140);lh=Math.round(fs*1.8);if(L2.length*lh<=600)break}
-  let y=262;x.save();x.rotate(-.012);for(const l of L2){x.fillText(l,78,y);y+=lh}x.font=`34px ${CPHAND}`;x.textAlign='right';x.fillText('Votre vieux voyageur',DX-60,Math.min(y+24,H-100));x.textAlign='left';x.restore();x.font=`28px ${CPHAND}`;x.fillStyle='#22336b';x.textAlign='right';x.fillText(nm+', le '+dl.slice(1).join(' '),DX-50,196);x.textAlign='left';
+  x.textAlign='left';x.fillStyle='#22336b';const SAL=['Mes bien chers,','Bien chers tous,','Mes chers petits,','Chers tous trois,','Mes chers enfants,'],FIN=['Je vous embrasse bien affectueusement.','Mille affectueuses pensées.','Je vous embrasse de tout cœur.','Bien des choses à vous trois.','Affectueusement vôtre.'];let TXT=(k===0?'':SAL[k%SAL.length]+'\n')+(CPDOS[k]||('Bons baisers de '+nm+' !'))+'\n'+FIN[k%FIN.length];
+  /* de temps en temps, le vieux voyageur se trompe en écrivant : un mot raturé, récrit juste après (jamais sur Crac'h ni Locoal-Mendon) */
+  let RAT=null;if(k!==0&&k!==11&&CPDOS[k]){const R=rng('rature|'+k);if(R()<.35){const ws=CPDOS[k].split(/\s+/).slice(3).map(w=>w.replace(/[.,;:!?…»«]+$/,'')).filter(w=>/^[a-zàâéèêëîïôöùûç]{6,11}$/.test(w));
+    if(ws.length){const w=ws[Math.floor(R()*ws.length)],p=2+Math.floor(R()*(w.length-4)),m=/(ll|tt|nn|rr|ss|mm|pp|ff)/.exec(w),o=R();let b;
+      if(m&&o<.45)b=w.replace(m[1],m[1][0]);else if(o<.75&&w[p]!==w[p+1])b=w.slice(0,p)+w[p+1]+w[p]+w.slice(p+2);else b=w.slice(0,p)+w.slice(p+1);
+      const re=new RegExp(' '+w+'(?![a-zàâéèêëîïôöùûç])');if(b!==w&&!TXT.includes(b)&&re.test(TXT)){TXT=TXT.replace(re,' '+b+' '+w);RAT=b}}}}
+  let fs=46,L2,lh;for(;fs>26;fs-=2){x.font=`${fs}px ${CPHAND}`;L2=cpWrap(x,TXT,DX-140);lh=Math.round(fs*1.8);if(L2.length*lh<=600)break}
+  let y=262;x.save();x.rotate(-.012);for(const l of L2){x.fillText(l,78,y);
+    if(RAT){const i=l.indexOf(RAT);if(i>=0){const x0=78+x.measureText(l.slice(0,i)).width,w=x.measureText(RAT).width,R=rng('trait|'+k);x.save();x.strokeStyle='#22336b';x.lineCap='round';
+      for(let q=0;q<2;q++){x.lineWidth=fs*(.07-.015*q);x.globalAlpha=.9-.15*q;x.beginPath();const yy=y-fs*(.3+.1*q)+(R()-.5)*fs*.1;x.moveTo(x0-fs*.12,yy+(R()-.5)*fs*.12);for(let t=1;t<=6;t++)x.lineTo(x0-fs*.12+(w+fs*.24)*t/6,yy+(R()-.5)*fs*.16-(q?0:t*fs*.012));x.stroke()}
+      x.restore();RAT=null}}
+    y+=lh}x.font=`34px ${CPHAND}`;x.textAlign='right';x.fillText('Votre vieux voyageur',DX-60,Math.min(y+24,H-100));x.textAlign='left';x.restore();x.font=`28px ${CPHAND}`;x.fillStyle='#22336b';x.textAlign='right';x.fillText(nm+', le '+dl.slice(1).join(' '),DX-50,196);x.textAlign='left';
   const st=await cpLoad('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(CPSTAMP.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ')));
   x.save();x.translate(1421,196);x.rotate(.03);x.shadowColor='rgba(0,0,0,.3)';x.shadowBlur=8;x.shadowOffsetY=3;x.fillStyle='#fdf8ec';x.fillRect(-82,-100,164,200);x.shadowColor='#0000';x.filter='sepia(.35)';x.drawImage(st,-72,-90,144,180);x.filter='none';
   x.fillStyle='#e6cd9b';for(let t=-82;t<=82;t+=10){for(const yy of[-100,100]){x.beginPath();x.arc(t,yy,4,0,6.3);x.fill()}}for(let t=-100;t<=100;t+=10){for(const xx of[-82,82]){x.beginPath();x.arc(xx,t,4,0,6.3);x.fill()}}x.restore();
