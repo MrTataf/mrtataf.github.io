@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.79</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.80</span></div>
   </div>
 </div>
 
@@ -5036,7 +5036,8 @@ function openVoy(){if(document.querySelector('.vvov'))return;setTimeout(berceuse
   document.body.appendChild(o);const log=o.querySelector('.vvlst'),inp=o.querySelector('input'),btn=o.querySelector('.vvin button');let busy=false;
   let H=[],hk='voyChat';const debut=w=>{who=w;seul=who.length<2;hk=who0.length>1&&seul?'voyChat:'+who[0]:'voyChat';H=LS.get(hk,[]);if(!Array.isArray(H)||!H.length)H=[{role:'assistant',content:`Tiens, ${list(who)||'bonjour'} ! Quelle bonne surprise. ${seul?'De quoi veux-tu parler ?':'De quoi voulez-vous parler ?'}`}];
     log.innerHTML='';H.forEach(m=>add(m.role,m.content));o.querySelector('.vvin').style.visibility=''};
-  const add=(role,text)=>{const d=document.createElement('div');d.className='vvm '+(role==='user'?'me':'him');d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
+  const sansEmo=t=>String(t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu,'').replace(/[ \t]+([\n.,!?])/g,'$1').replace(/[ \t]{2,}/g,' ').trim();
+  const add=(role,text)=>{const d=document.createElement('div');d.className='vvm '+(role==='user'?'me':'him');d.textContent=role==='user'||text==='…'?text:sansEmo(text);log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
   const ecrire=(d,text)=>new Promise(res=>{d.textContent='';d.classList.add('pen');let i=0;const pas=()=>{if(!d.isConnected){res();return}i=Math.min(text.length,i+1);d.textContent=text.slice(0,i);log.scrollTop=log.scrollHeight;
       if(i>=text.length){d.classList.remove('pen');res();return}const c=text[i-1];setTimeout(pas,/[.!?…]/.test(c)?260:c===','?140:c===' '?45:22+Math.random()*26)};pas()});
   if(who0.length>1){o.querySelector('.vvin').style.visibility='hidden';const ch=who0.map(p=>[p,[p]]).concat([[who0.length===2?'Tous les deux':'Tous ensemble',who0]]);
@@ -5046,7 +5047,7 @@ function openVoy(){if(document.querySelector('.vvov'))return;setTimeout(berceuse
   o.querySelector('.cpx').onclick=()=>{o.classList.add('out');setTimeout(()=>o.remove(),250)};
   o.querySelector('.vvin').addEventListener('submit',async e=>{e.preventDefault();const t=inp.value.trim();if(!t||busy)return;busy=true;btn.disabled=true;inp.value='';
     H.push({role:'user',content:t});add('user',t);const w=add('assistant','…');w.classList.add('wait');
-    try{const j=await voyCall({mode:'chat',device:devId(),who,context:voyCtx(),messages:H.slice(-12)});if(!j||!j.ok||!j.texte)throw 0;
+    try{const j=await voyCall({mode:'chat',device:devId(),who,context:voyCtx(),messages:H.slice(-12)});if(!j||!j.ok||!j.texte)throw 0;j.texte=sansEmo(j.texte)||'Hmm…';
       w.classList.remove('wait');H.push({role:'assistant',content:j.texte});LS.set(hk,H.slice(-40));await ecrire(w,j.texte)}
     catch(err){w.classList.remove('wait');w.textContent="Le facteur n'est pas passé… Réessaie dans un instant.";H.pop()}
     log.scrollTop=log.scrollHeight;busy=false;btn.disabled=false})}
