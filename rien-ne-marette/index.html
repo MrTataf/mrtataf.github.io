@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.70</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.71</span></div>
   </div>
 </div>
 
@@ -4479,15 +4479,18 @@ async function cpSave(k,share){try{const b=CPFULL[k]?await (await fetch(CPFULL[k
 function cpMenu(k,el){document.querySelectorAll('.cpmenu').forEach(m=>m.remove());const m=document.createElement('div');m.className='cpmenu';m.innerHTML=`<div class="cpmt"><button data-a="v">✉️ Voir le dos</button></div><div class="cpmb"><button data-a="s">💾 Enregistrer</button><button data-a="p">📤 Partager</button></div>`;el.appendChild(m);setTimeout(()=>{if(m.isConnected){m.style.transition='opacity .3s';m.style.opacity=0;setTimeout(()=>m.remove(),300)}},3000);
   m.onclick=e=>{e.stopPropagation();const a=e.target.closest('[data-a]');if(!a)return;m.remove();if(a.dataset.a==='v'){cpVerso(k);return}cpSave(k,a.dataset.a==='p')}}
 /* à côté : l'étape, le jour, le défi et les scores */
+/* les cartes postales de toute la semaine s'ouvrent dès son premier jour : pas besoin de venir chaque jour pour les voir */
+function cpWeekLim(){if(caDmOn())return caDmGet();if(SPEC)return VILLES.length-1;if(!caStarted())return -1;const t=caToday(),w=BKW.find(x=>t>=x[0]&&t<=x[1]);return w?w[1]:t}
 function cpInfo(k){const d=caDmOn()||k>caToday()||!caStarted()?null:caDayOf(k),g=caGameAt(k),G=GAMES[g],P3=['Léa','Yaël','Anaïs'];
   const rs=d?P3.map(p=>(gHide(d)?null:rows.find(r=>r.player===p&&r.day===d))):[null,null,null],ok=rs.filter(r=>r&&!isForfeit(r)).map(r=>r.strokes),bst=ok.length?(G.better==='high'?Math.max(...ok):Math.min(...ok)):null;
+  if(!caDmOn()&&!SPEC&&caStarted()&&k>caToday())return `<div class="cpinfo"><small>Étape ${k} · ${esc(dayLabel(caDayOf(k)))}</small><b>${esc(VILLES[k][0])}</b></div>`;
   return `<div class="cpinfo"><small>Étape ${k} · ${esc(dayLabel(caDayOf(k)))}</small><b>${GICON[g]||'🎲'} ${esc(G.name)}</b>
     <div class="cpsc">${P3.map((p,i)=>{const r=rs[i],w=r&&!isForfeit(r)&&r.strokes===bst&&ok.length>1;return `<div class="${w?'w':''}">${av(p,40)}<b>${r?esc(showScore(r,G)):'—'}</b></div>`}).join('')}</div></div>`}
 function caPostcard(k){const o=document.createElement('div');o.className='cpov';
   o.innerHTML=`<div class="cpone">${cpFront(k)}${cpInfo(k)}<button class="capc" id="cpAll">📮 Toutes les cartes postales</button></div><button class="cpx" aria-label="Fermer">×</button>`;
   document.body.appendChild(o);const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),300)};o.onclick=e=>{const cd=e.target.closest('.cpcard');if(cd&&!e.target.closest('.cpmenu')){cpMenu(+cd.dataset.cp,cd);return}if(e.target===o||e.target.closest('.cpx'))close();else if(e.target.closest('#cpAll')){o.remove();caAlbum()}};beep(520,.05,'triangle')}
 /* l'album : toutes les cartes reçues, avec les scores à côté */
-function caAlbum(){const n=SPEC?VILLES.length-1:caToday(),n0=SPEC||caStarted()?n+1:0,o=document.createElement('div');o.className='cpov cpalb';
+function caAlbum(){const n=cpWeekLim(),n0=SPEC||caStarted()?n+1:0,o=document.createElement('div');o.className='cpov cpalb';
   o.innerHTML=`<div class="cpalw"><h2>📮 Les cartes postales <small>${n0}/${VILLES.length}</small></h2>${n0?Array.from({length:n0},(_,i)=>n-i).map(k=>`<div class="cprow" data-k="${k}">${cpFront(k)}${cpInfo(k)}</div>`).join(''):'<p class="cpnone">La première arrive le 25 décembre, depuis Crac\'h !</p>'}</div><button class="cpx" aria-label="Fermer">×</button>`;
   document.body.appendChild(o);o.onclick=e=>{const cd=e.target.closest('.cpcard');if(cd&&!e.target.closest('.cpmenu')){cpMenu(+cd.dataset.cp,cd);return}if(e.target.closest('.cpx')){o.classList.add('out');setTimeout(()=>o.remove(),300)}}}
 
@@ -4607,7 +4610,7 @@ const caDemoN_ON=()=>caDmOn();
 function caInfo(ord,n,fresh){const el=$('caInfo'),k=caSel??n,[nm]=VILLES[k],last=VILLES.length-1;
   $('caPins').querySelectorAll('.capin').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));
   if(k===0&&!(caStarted()||caDmOn())){el.innerHTML=`<small>Départ</small><b>Crac'h 🏠</b><span>Départ le ${esc(dayLabel(CA0))} !</span>`;return}
-  if(k>n){el.innerHTML=`<small>Étape ${k}</small><b>${esc(VILLES[k][0])}</b><span>🔒 ${caDmOn()?'Dans '+(k-n)+' jour'+(k-n>1?'s':''):esc(dayLabel(caDayOf(k)))}</span>`;return}
+  if(k>n){const open=!caDmOn()&&k<=cpWeekLim();el.innerHTML=`<small>Étape ${k}</small><b>${esc(VILLES[k][0])}</b><span>${open?'':'🔒 '}${caDmOn()?'Dans '+(k-n)+' jour'+(k-n>1?'s':''):esc(dayLabel(caDayOf(k)))}</span>${open?'<button class="capc" id="caPc">📮 Voir la carte postale</button>':''}`;if(open)$('caPc').onclick=()=>caPostcard(k);return}
   const g=caGameAt(k),G=GAMES[g],P3=['Léa','Yaël','Anaïs'],d=caDemoN_ON()?null:caDayOf(k);
   let sc='';if(d){const rs=P3.map(p=>(gHide(d)?null:rows.find(r=>r.player===p&&r.day===d))),ok=rs.filter(r=>r&&!isForfeit(r)).map(r=>r.strokes),bst=ok.length?(G.better==='high'?Math.max(...ok):Math.min(...ok)):null;
     sc=`<div class="casc"><i>${esc(dayLabel(d))}</i>${P3.map((p,i)=>{const r=rs[i];return `<div class="${r&&!isForfeit(r)&&r.strokes===bst&&ok.length>1?'win':''}">${av(p,34)}<b>${r?esc(showScore(r,G)):'—'}</b></div>`}).join('')}</div>`}
@@ -4709,7 +4712,7 @@ let booted=false;const skip=async()=>{if(booted)return;booted=true;
 $('splash').addEventListener('click',skip);
 /* =================== LE CLIP DU TOUR : la chanson, les 3 à vélo, et les cartes qui se dévoilent au fil des jours =================== */
 const CLB0=.186,CLBD=.51084,CLT0=13,CLT1=193,CLCHO=[[51,88.5],[116.5,137],[170,192]];
-function clipLim(){const q=new URLSearchParams(location.search).get('clip');if(q!==null&&q!==''&&!isNaN(+q))return Math.max(-1,Math.min(VILLES.length-1,+q));return caDmOn()?caDmGet():SPEC?VILLES.length-1:caStarted()?caToday():-1}
+function clipLim(){const q=new URLSearchParams(location.search).get('clip');if(q!==null&&q!==''&&!isNaN(+q))return Math.max(-1,Math.min(VILLES.length-1,+q));return cpWeekLim()}
 async function clipMystery(k){const W=640,P=20,IW=W-2*P,IH=Math.round(IW*9/16),H=P+IH+52,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d'),nm=VILLES[k][0];
   try{await Promise.all([document.fonts.load('200px Lobster'),document.fonts.load('20px "Special Elite"')])}catch(e){}
   x.fillStyle='#ede1c6';x.fillRect(0,0,W,H);const g=x.createLinearGradient(0,P,0,P+IH);g.addColorStop(0,'#5d7390');g.addColorStop(1,'#2c3d55');x.fillStyle=g;x.fillRect(P,P,IW,IH);
