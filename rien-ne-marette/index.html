@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.58</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.59</span></div>
   </div>
 </div>
 
@@ -4423,15 +4423,18 @@ function renderCarte(first){cancelAnimationFrame(caRaf);
 let caZ=2.2,caDrag=0;
 function caZoom(z,cx,cy){const m=$('caMap'),c=$('caIn');z=Math.max(Math.max(1,m.clientHeight*CW/(m.clientWidth*CH||1)),Math.min(12,z));if(cx==null){cx=m.clientWidth/2;cy=m.clientHeight/2}
   const fx=(m.scrollLeft+cx)/m.scrollWidth,fy=(m.scrollTop+cy)/m.scrollHeight;caZ=z;c.classList.toggle('zmax',z>=11.5);c.style.width=(z*100)+'%';c.style.setProperty('--pz',Math.max(.35,Math.min(.85,z/3.2)));m.scrollLeft=fx*m.scrollWidth-cx;m.scrollTop=fy*m.scrollHeight-cy}
-(()=>{const m=$('caMap'),pts=new Map();let z0=0,d0=0,moved=0,sx=0,sy=0;
+(()=>{const m=$('caMap'),pts=new Map();let z0=0,d0=0,moved=0,sx=0,sy=0,t0=0,mode=null,vy=0,lt=0,raf=0;const pg=$('carte'); /* mode : un coup de doigt rapide vers le haut ou le bas fait défiler la page, un geste posé déplace la carte */
   $('caZp').onclick=()=>caZoom(caZ*1.4);$('caZm').onclick=()=>caZoom(caZ/1.4);$('caZf').onclick=()=>{caZoom(1);m.scrollLeft=(m.scrollWidth-m.clientWidth)/2;m.scrollTop=(m.scrollHeight-m.clientHeight)/2};
   m.addEventListener('wheel',e=>{e.preventDefault();const r=m.getBoundingClientRect();caZoom(caZ*(e.deltaY<0?1.15:1/1.15),e.clientX-r.left,e.clientY-r.top)},{passive:false});
-  m.addEventListener('pointerdown',e=>{caDrag=1;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;sx=e.clientX;sy=e.clientY;if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=caZ}});
+  m.addEventListener('pointerdown',e=>{cancelAnimationFrame(raf);caDrag=1;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;sx=e.clientX;sy=e.clientY;t0=lt=performance.now();mode=pts.size===1?null:'map';vy=0;if(pts.size===2){const[a,b]=[...pts.values()];d0=Math.hypot(a.x-b.x,a.y-b.y);z0=caZ}});
   m.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
     if(Math.hypot(e.clientX-sx,e.clientY-sy)>8)moved=1;
-    if(pts.size===1){m.scrollLeft-=dx;m.scrollTop-=dy}
+    if(pts.size===1){const now=performance.now(),ax=Math.abs(e.clientX-sx),ay=Math.abs(e.clientY-sy);
+      if(mode===null){if(Math.max(ax,ay)<24&&now-t0<160)return;mode=(ay>ax*1.6&&ay/Math.max(1,now-t0)>.7)?'page':'map';if(mode==='map'){m.scrollLeft-=e.clientX-sx;m.scrollTop-=e.clientY-sy;return}pg.scrollTop-=e.clientY-sy;lt=now;return}
+      if(mode==='page'){pg.scrollTop-=dy;const dt=Math.max(1,now-lt);vy=.7*vy+.3*(dy/dt);lt=now;return}
+      m.scrollLeft-=dx;m.scrollTop-=dy}
     else if(pts.size===2&&d0){const[a,b]=[...pts.values()],r=m.getBoundingClientRect();caZoom(z0*Math.hypot(a.x-b.x,a.y-b.y)/d0,(a.x+b.x)/2-r.left,(a.y+b.y)/2-r.top)}});
-  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)d0=0;if(!pts.size)caDrag=0};m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);
+  const up=e=>{pts.delete(e.pointerId);if(pts.size<2)d0=0;if(!pts.size){caDrag=0;if(mode==='page'&&performance.now()-lt<80){let v=vy*16,f=()=>{pg.scrollTop-=v;v*=.95;if(Math.abs(v)>.4)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)}mode=null}};m.addEventListener('pointerup',up);m.addEventListener('pointercancel',up);
   m.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault()}},true)})();
 
 /* =================== CARTES POSTALES : une par ville, avec les résultats du jour =================== */
