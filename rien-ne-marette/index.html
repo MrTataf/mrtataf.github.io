@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.50</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.51</span></div>
   </div>
 </div>
 
@@ -950,7 +950,7 @@ const hdr={apikey:SB_KEY,'Content-Type':'application/json'};
 let guestRows=LS.get('guestRows',[]);
 const gOf=(d,p)=>guestRows.find(r=>r.day===d&&r.player===p&&r.game===gameOf(d));
 const gMine=d=>GUEST?gOf(d,GUEST):null;
-const gHide=d=>!!GUEST&&d===dayKey()&&!gMine(d); /* un invité ne voit les scores du jour qu'après avoir joué */
+const gHide=d=>false; /* plus rien n'est caché : les scores du jour se voient tout de suite */ /* un invité ne voit les scores du jour qu'après avoir joué */
 function gAdd(rec){if(!guestRows.some(r=>r.day===rec.day&&r.player===rec.player)){guestRows.unshift(rec);LS.set('guestRows',guestRows)}}
 async function gFlush(){const q=LS.get('gpend',[]);if(!q.length)return;const left=[],limit=dayKey(new Date(Date.now()-2*864e5));for(const rec of q){let ok=false;try{const r=await fetch(`${SB_URL}/rest/v1/duel_guest`,{method:'POST',headers:{...hdr,Prefer:'return=minimal'},body:JSON.stringify(rec)});ok=r.ok||r.status===409}catch(e){}if(!ok&&rec.day>=limit)left.push(rec)}LS.set('gpend',left)}
 async function gPull(){try{const r=await fetch(`${SB_URL}/rest/v1/duel_guest?select=day,player,game,strokes,ms&order=day.desc&limit=3000`,{headers:hdr});if(r.ok)guestRows=await r.json()}catch(e){}
@@ -1027,8 +1027,7 @@ function renderHome(){
   const going=p=>{const r=LS.get(runKey(p),null);return r&&r.day===today&&r.game===g?r:null};
   let h=`<span class="kind">${esc(G.kind)}</span><h2>${esc(G.name)}</h2><p class="rule">${esc(G.win)}</p><p class="date">Défi du ${esc(dayLabel(today))}</p>`;
   if(!reveal){
-    h+=`<div class="st">`+PLAYERS.map(p=>{let s;if(tab.includes(p)&&!VISIT)s=t[p]?'✓ Fait':going(p)?'En cours':'À jouer';else s=t[p]?'✓ Fait':'Pas encore';return `<div>${av(p,34)}<b${s==='✓ Fait'?' class="okb"':''}>${s}</b>${esc(p)}</div>`}).join('')+`</div>`;
-    if(!GUEST&&PLAYERS.some(p=>t[p]))h+=`<p style="font-size:14px;color:#5b6b7f">Les scores restent cachés jusqu'à ce que ${esc(list(todo))} ${todo.length>1?'aient':'ait'} joué.</p>`;
+    h+=`<div class="st">`+PLAYERS.map(p=>{let s;if(t[p])s=showScore(t[p],G);else if(tab.includes(p)&&!VISIT)s=going(p)?'En cours':'À jouer';else s='Pas encore';return `<div>${av(p,34)}<b>${esc(s)}</b>${esc(p)}</div>`}).join('')+`</div>`;
     h+=`<div class="plays">`+todo.map(p=>{const gg=going(p);const lbl=tab.length===1?(gg?'Reprendre':'Jouer le défi du jour'):(gg?`Reprendre : ${p}`:`Jouer : ${p}`);return `<button class="btn pbtn" data-play="${esc(p)}">${tab.length>1?av(p,36):''}<span>${esc(lbl)}</span></button>`}).join('')+`</div>`;
   }else{
     h+=`<div class="st">`+PLAYERS.map(p=>`<div>${av(p,34)}<b>${t[p]?esc(showScore(t[p],G)):'…'}</b>${esc(p)}</div>`).join('')+`</div>`;
@@ -4168,7 +4167,7 @@ function tourSlides(){
       return {h:`<h2>Le tirage du jour</h2><div class="trw"><div class="rs">${strip.map(e=>`<span>${e}</span>`).join('')}</div></div><div class="tgname" id="tirN"></div><p>Chaque matin, la roulette tire le jeu du jour. Le même pour toute la famille.</p>`,
       go:()=>{const rs=document.querySelector('.trw .rs');tourLater(()=>{if(rs)rs.style.transform=`translateY(${-(N-1)*120}px)`},300);let k=0;tourT.push(setInterval(()=>{if(k++<14)beep(900+(k%3)*80,.02,'square',.02)},180));
         tourLater(()=>{const n=$('tirN');if(n){n.textContent=GAMES[g].name;n.classList.add('tpop')}beep(784,.12,'triangle');beep(1046,.2,'triangle')},3500)}}},
-    ()=>({h:`<h2>Le même défi pour vous trois</h2><div class="trow3">${PLAYERS.map((p,i)=>`<div>${av(p,54)}<span>${esc(p)}</span><b class="tst" data-i="${i}">À jouer</b></div>`).join('')}</div><p>Chacun joue quand il veut, où il veut. Les scores restent cachés jusqu'à ce que tout le monde ait joué.</p>`,
+    ()=>({h:`<h2>Le même défi pour vous trois</h2><div class="trow3">${PLAYERS.map((p,i)=>`<div>${av(p,54)}<span>${esc(p)}</span><b class="tst" data-i="${i}">À jouer</b></div>`).join('')}</div><p>Chacun joue quand il veut, où il veut.</p>`,
       go:()=>{[0,2,1].forEach((i,n)=>tourLater(()=>{const b=document.querySelector(`.tst[data-i="${i}"]`);if(b){b.textContent='✓ Fait';b.classList.add('ok','tpop');beep(700+n*120,.08)}},700+n*700))}}),
     ()=>{const sc={'Léa':solo?4:6,'Yaël':7,'Anaïs':solo?5:4};
       return {h:`<h2>Le meilleur gagne la journée</h2><div class="trow3">${PLAYERS.map(p=>`<div><span class="avw">${p===winner?`<span class="tcr">${CROWN}</span>`:''}${av(p,54)}</span><span>${esc(p)}</span><b class="tbig" data-s="${sc[p]}">0</b><small>coups</small></div>`).join('')}</div>
