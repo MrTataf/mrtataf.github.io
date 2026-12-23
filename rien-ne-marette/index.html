@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.73</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.74</span></div>
   </div>
 </div>
 
@@ -589,10 +589,9 @@ body:not(.deco-full) :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tourc,
 .vvlog{flex:1;min-height:0;padding:20% 12.5% 20% 16%;background:url(decor/page.webp) center/100% 100% no-repeat}.vvlst{height:100%;overflow-y:auto;display:flex;flex-direction:column;gap:14px;scrollbar-width:none}.vvlst::-webkit-scrollbar{display:none}
 /* pas de bulles : tout s'écrit à même la page, à l'encre */
 .vvm{max-width:92%;white-space:pre-wrap;overflow-wrap:anywhere}
-.vvm.him{align-self:flex-start;color:#3a2414;font:15px/1.95 "Homemade Apple",cursive}
-.vvm.me{align-self:flex-end;text-align:right;color:#1d3f7a;font:600 23px/1.2 "Caveat",cursive}
+.vvm.him{align-self:flex-start;color:#2e1a0c;font:600 25px/1.22 "Caveat",cursive}
+.vvm.me{align-self:flex-end;text-align:right;color:#1d3f7a;font:14px/1.9 "Homemade Apple",cursive}
 .vvm.wait{opacity:.55;animation:vvPen 1s ease-in-out infinite}@keyframes vvPen{50%{opacity:.2}}
-.vvm.pen::after{content:'✒️';font-size:15px;margin-left:3px;display:inline-block;transform:translateY(-3px) rotate(-12deg)}
 .vvin{display:flex;gap:8px;padding-top:10px}.vvin input{flex:1;min-width:0;border:0;border-radius:14px;padding:14px 14px;font:inherit;font-size:16px;background:#fff6df;color:#3a2414}.vvin button{flex:none;width:54px;border:0;border-radius:14px;background:var(--yel);color:#1a2336;font-size:20px;font-weight:900}
 .vvin button:disabled{opacity:.5}
 .tbsep{display:block;text-align:left;color:var(--mut);font-weight:800;font-size:12px;margin:-4px 0 6px}
@@ -5021,7 +5020,7 @@ function openVoy(){if(document.querySelector('.vvov'))return;const who=SELF?[SEL
   H.forEach(m=>add(m.role,m.content));
   o.querySelector('.cpx').onclick=()=>{o.classList.add('out');setTimeout(()=>o.remove(),250)};
   o.querySelector('.vvin').addEventListener('submit',async e=>{e.preventDefault();const t=inp.value.trim();if(!t||busy)return;busy=true;btn.disabled=true;inp.value='';
-    H.push({role:'user',content:t});add('user',t);const w=add('assistant','✒️');w.classList.add('wait');
+    H.push({role:'user',content:t});add('user',t);const w=add('assistant','…');w.classList.add('wait');
     try{const j=await voyCall({mode:'chat',device:devId(),who,context:voyCtx(),messages:H.slice(-12)});if(!j||!j.ok||!j.texte)throw 0;
       w.classList.remove('wait');H.push({role:'assistant',content:j.texte});LS.set('voyChat',H.slice(-40));await ecrire(w,j.texte)}
     catch(err){w.classList.remove('wait');w.textContent="Le facteur n'est pas passé… Réessaie dans un instant.";H.pop()}
