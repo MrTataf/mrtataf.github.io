@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.77</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.78</span></div>
   </div>
 </div>
 
@@ -3435,6 +3435,9 @@ function renderAdmin(d){
     ${row('Inviter quelqu\'un',`<button class="ghost" id="aInv">Inviter</button>`,'Crée un lien à envoyer à quelqu\'un de la famille (Vincent, Stéphanie, Pépé, Manou…). Avec ce lien, son téléphone ouvre l\'appli comme invité : il joue le même défi du jour (un essai), ce qui débloque le jeu à l\'entraînement, où ses records s\'affichent sous ceux de Léa, Yaël et Anaïs. Il découvre la carte et les cartes postales au fil des jours. Rien de lui n\'apparaît sur l\'accueil des trois.')}
   </div>
 
+  <div class="asec">✉️ Le vieux voyageur</div>
+  <div class="abox" id="aVoy"><div class="aline"><div class="al">…</div></div></div>
+
   <div class="asec red">🎄 Avant Noël <small>(définitif)</small></div>
   <div class="abox dz">
     ${row('Effacer les défis du jour',`<button id="aR2">Effacer</button>`,'Supprime tous les défis du jour joués (ceux des trois et ceux des invités) et les statistiques d\'ouverture. Tout le monde repart à zéro victoire. Les records d\'entraînement sont gardés.')}
@@ -3442,6 +3445,9 @@ function renderAdmin(d){
     ${row('Remettre les tablettes à neuf',`<button id="aR3">Remettre</button>`,'À leur prochaine ouverture, les deux tablettes oublient tout ce qu\'elles ont en mémoire et redemandent « À qui est cette tablette ? », puis la visite de découverte et les notifications. Les tablettes doivent avoir la dernière version pour recevoir l\'ordre.')}
     <div class="aerr" id="aRE"></div>
   </div>`;
+  rpc('duel_admin_voy',{p_code:adminCode}).then(r=>{const el=$('aVoy');if(!el||!r||!r.ok)return;const m={};(r.rows||[]).forEach(x=>{const o=m[x.who]=m[x.who]||{n:0,d:0,last:''};o.n+=x.n;o.d++;if(x.day>o.last)o.last=x.day});
+    const L=Object.entries(m).sort((x,y)=>y[1].n-x[1].n),fd=d=>{const t=new Date(d+'T12:00:00');return isNaN(t)?d:t.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
+    el.innerHTML=L.length?L.map(([w,o])=>`<div class="aline"><div class="al"><b>${esc(w)}</b><br><small style="opacity:.7">${o.d} jour${o.d>1?'s':''} · dernier message le ${fd(o.last)}</small></div><b>${o.n} message${o.n>1?'s':''}</b></div>`).join(''):'<div class="aline"><div class="al">Personne ne lui a encore écrit.</div></div>'}).catch(()=>{});
   B.querySelectorAll('.ainfo').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const t=$(b.dataset.i);t.classList.toggle('hide');b.classList.toggle('on')});
   const confirm2=(b,label,fn)=>{b.onclick=async()=>{if(b.dataset.s!=='1'){b.dataset.s='1';const old=b.textContent;b.textContent=label;b.classList.add('sure');setTimeout(()=>{if(b.isConnected){b.dataset.s='';b.textContent=old;b.classList.remove('sure')}},4000);return}b.disabled=true;const r=await fn();if(!r.ok){b.disabled=false;$('aRE').textContent=r.error||'Erreur.';return}b.textContent='C\'est fait ✓';const nd=await rpc('duel_admin_data',{p_code:adminCode});if(nd.ok)setTimeout(()=>renderAdmin(nd),900)}};
   B.querySelectorAll('[data-del]').forEach(b=>confirm2(b,'Sûr ?',()=>rpc('duel_admin_delete',{p_code:adminCode,p_id:+b.dataset.del})));
