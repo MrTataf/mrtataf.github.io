@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.74</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.75</span></div>
   </div>
 </div>
 
@@ -4938,7 +4938,16 @@ function bkDist(S,live){const D=[],[A]=S.order,P3=S.order,mx=k=>P3.slice().sort(
   if(!live&&S.last&&S.last!==S.first)D.push(['🏁','Le finisseur',`${S.last}, dernier mot de la semaine`]);
   if(S.ties)D.push(['🤝','Les inséparables',`${S.ties} égalité${S.ties>1?'s':''} parfaite${S.ties>1?'s':''}`]);
   return D.slice(0,3)}
+/* la berceuse du vieux voyageur : joue doucement tant que son carnet ou sa lettre est ouvert */
+let BRC=null,brcT=0;
+function berceuse(){if(brcT||!SND||!MUS)return;try{BRC=BRC||new Audio('musique/berceuse.mp3');BRC.loop=true;BRC.volume=0;
+  clipOn=true;clearInterval(musFade);MUSIC.pause();musLvl=-1;BRC.play().catch(()=>{});
+  brcT=setInterval(()=>{const open=document.querySelector('.bkov:not(.out),.vvov:not(.out)')&&!document.querySelector('.clipov:not(.out)')&&SND&&MUS,
+      cible=!open?0:cpVox?.06:.4,v=BRC.volume;BRC.volume=Math.max(0,Math.min(1,v+Math.max(-.04,Math.min(.02,cible-v))));
+    if(open){if(document.hidden){if(!BRC.paused)BRC.pause()}else if(BRC.paused)BRC.play().catch(()=>{})}
+    else if(BRC.volume<=.001){clearInterval(brcT);brcT=0;BRC.pause();if(!document.querySelector('.clipov:not(.out)')){clipOn=false;musLvl=-1;ambi(!$('home').classList.contains('hide')||!$('player').classList.contains('hide'))}}},60)}catch(e){}}
 function openCarnet(){
+  setTimeout(berceuse,0);
   const lim=bkLim(),o=document.createElement('div');o.className='bkov';const last=VILLES.length-1;
   const ph=n=>`<img src="${AV[n]||''}" alt="">`,pl=n=>n>1?'s':'';
   const P=[`<img class="bkcimg" src="decor/carnet.webp" alt="Le Carnet du vieux voyageur" draggable="false">`,
@@ -5010,7 +5019,7 @@ function voyCtx(){try{const P3=['Léa','Yaël','Anaïs'],d=dayKey(),L=['Date : '
       L.push(`Défi du jour : ${G.name}. `+P3.map(p=>p+' : '+(t[p]?showScore(t[p],G):'pas encore joué')).join(', ')+'.');
       L.push('Victoires depuis le départ : '+P3.map(p=>p+' '+(S.w[p]||0)).join(', ')+'.')}
     return L.join(' ').slice(0,690)}catch(e){return ''}}
-function openVoy(){if(document.querySelector('.vvov'))return;const who=SELF?[SELF]:(tab||[]).slice(),seul=who.length<2,o=document.createElement('div');o.className='vvov';
+function openVoy(){if(document.querySelector('.vvov'))return;setTimeout(berceuse,0);const who=SELF?[SELF]:(tab||[]).slice(),seul=who.length<2,o=document.createElement('div');o.className='vvov';
   o.innerHTML=`<div class="vvbox"><div class="vvhd"><b>Le vieux voyageur</b><button class="cpx" aria-label="Fermer">×</button></div><div class="vvlog"><div class="vvlst"></div></div><form class="vvin"><input maxlength="300" placeholder="Écris-lui…" enterkeyhint="send" autocomplete="off" aria-label="Ton message"><button aria-label="Envoyer">➤</button></form></div>`;
   document.body.appendChild(o);const log=o.querySelector('.vvlst'),inp=o.querySelector('input'),btn=o.querySelector('.vvin button');let busy=false;
   let H=LS.get('voyChat',[]);if(!Array.isArray(H)||!H.length)H=[{role:'assistant',content:`Tiens, ${list(who)||'bonjour'} ! Quelle bonne surprise. ${seul?'De quoi veux-tu parler ?':'De quoi voulez-vous parler ?'}`}];
