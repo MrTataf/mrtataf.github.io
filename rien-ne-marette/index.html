@@ -5036,7 +5036,7 @@ function openVoy(){if(document.querySelector('.vvov'))return;setTimeout(berceuse
   document.body.appendChild(o);const log=o.querySelector('.vvlst'),inp=o.querySelector('input'),btn=o.querySelector('.vvin button');let busy=false;
   let H=[],hk='voyChat';const debut=w=>{who=w;seul=who.length<2;hk=who0.length>1&&seul?'voyChat:'+who[0]:'voyChat';H=LS.get(hk,[]);if(!Array.isArray(H)||!H.length)H=[{role:'assistant',content:`Tiens, ${list(who)||'bonjour'} ! Quelle bonne surprise. ${seul?'De quoi veux-tu parler ?':'De quoi voulez-vous parler ?'}`}];
     log.innerHTML='';H.forEach(m=>add(m.role,m.content));o.querySelector('.vvin').style.visibility=''};
-  const sansEmo=t=>String(t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu,'').replace(/[ \t]+([\n.,!?])/g,'$1').replace(/[ \t]{2,}/g,' ').trim();
+  const sansEmo=t=>String(t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu,'').replace(/[ \t]+([\n.,])/g,'$1').replace(/[ \t]{2,}/g,' ').trim();
   const add=(role,text)=>{const d=document.createElement('div');d.className='vvm '+(role==='user'?'me':'him');d.textContent=role==='user'||text==='…'?text:sansEmo(text);log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
   const ecrire=(d,text)=>new Promise(res=>{d.textContent='';d.classList.add('pen');let i=0;const pas=()=>{if(!d.isConnected){res();return}i=Math.min(text.length,i+1);d.textContent=text.slice(0,i);log.scrollTop=log.scrollHeight;
       if(i>=text.length){d.classList.remove('pen');res();return}const c=text[i-1];setTimeout(pas,/[.!?…]/.test(c)?260:c===','?140:c===' '?45:22+Math.random()*26)};pas()});
