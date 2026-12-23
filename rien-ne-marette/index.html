@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.60</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.61</span></div>
   </div>
 </div>
 
@@ -479,10 +479,10 @@ body:not(.deco-full) :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tourc,
 .cpflip{perspective:1600px;cursor:pointer}.cpfin{position:relative;transition:transform .9s cubic-bezier(.4,.1,.2,1);transform-style:preserve-3d}.cpflip.on .cpfin{transform:rotateY(180deg)}
 .cpface{backface-visibility:hidden;-webkit-backface-visibility:hidden;animation:none!important;transform:none!important}.cpback{position:absolute;inset:0;transform:rotateY(180deg)!important;display:flex;align-items:center;justify-content:center;background:#ede1c6;border-radius:6px;box-shadow:0 14px 40px #000a;overflow:hidden}.cpback img{width:100%;height:100%;object-fit:cover;display:block}.cpwait{font-size:40px;opacity:.4}
 .clipov{position:fixed;inset:0;z-index:9400;background:#0b1622;animation:cpIn .25s ease both}.clipov.out{opacity:0;transition:opacity .3s}.clipov canvas{display:block;touch-action:none}.clipov .cpx{z-index:2}.clipld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#faf0d7;font:24px 'Lilita One',sans-serif}.clipplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:96px;border-radius:50%;border:0;background:#ffd666;color:#14203a;font-size:40px;box-shadow:0 8px 30px #000a}.clipplay.hide{display:none}.casec{display:none;position:absolute;z-index:6;transform:translate(-50%,-50%);width:calc(8px*var(--pz,1) + 6px);height:calc(8px*var(--pz,1) + 6px);border-radius:50%;background:#ffd666;color:#14203a;font:900 9px/1 Nunito,sans-serif;font-style:normal;align-items:center;justify-content:center;pointer-events:none}.zmax .casec{display:flex}.pldots button.sec{background:#ffd666;color:#14203a;font:900 8px/9px Nunito,sans-serif;text-align:center;overflow:hidden}.bkov{position:fixed;inset:0;z-index:9300;background:radial-gradient(circle at 50% 40%,#3a2a1c,#120c07);display:flex;align-items:center;justify-content:center;animation:cpIn .25s ease both;touch-action:none;user-select:none}.bkov.out{opacity:0;transition:opacity .3s}
-.bkbook{position:relative;width:min(92vw,calc((100vh - 110px)*.66));aspect-ratio:.66;perspective:1800px}
+.bkbook{position:relative;width:min(92vw,calc((100vh - 110px)*.715));aspect-ratio:.715;perspective:1800px}
 .bkpg{position:absolute;inset:0;border-radius:4px 12px 12px 4px;background:#efe3c8 linear-gradient(90deg,#0003,#0000 7%,#0000 96%,#0002);box-shadow:0 10px 40px #000a;color:#3b2f22;overflow:hidden;transform-origin:left center;backface-visibility:hidden;font:15px/1.55 'Special Elite',Georgia,serif;padding:26px 22px 22px 30px}
 .bkpg.top{z-index:2;transition:transform .55s cubic-bezier(.45,.05,.35,1),box-shadow .55s}.bkpg.top.turn{transform:rotateY(-165deg);box-shadow:-30px 10px 40px #0006}.bkpg.top.turned{transform:rotateY(-165deg);transition:none}.bkpg.top.back{transform:rotateY(0)}
-.bkpg.cov{background:#5a2e22 linear-gradient(90deg,#0006,#0000 9%,#0000 94%,#0004);color:#f1dfa8}
+.bkpg.cov{background:none;box-shadow:none;padding:0;overflow:visible}.bkcimg{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 12px 26px #000b);-webkit-user-drag:none}
 .bkcover{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:2px solid #d9b65a88;border-radius:8px;padding:16px}.bkcover i{font-style:normal;font-size:54px}.bkcover h1{font:400 clamp(30px,8.5vw,42px)/1.15 Lobster,serif;color:#f3d77e;margin:14px 0 18px;text-shadow:0 2px 0 #0006}.bkcover p{font-size:19px;letter-spacing:.08em;margin:0 0 6px;text-transform:uppercase}.bkcover small{font-size:12.5px;opacity:.85}.bkcover em{position:absolute;bottom:30px;left:0;right:0;font-size:11.5px;font-style:normal;opacity:.6}
 .bkded{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-size:17px;gap:10px}.bkded p{margin:0}.bkded .bkh{font-size:14px;opacity:.8}.bksig{font:19px 'Homemade Apple',cursive;color:#22336b;margin-top:26px;transform:rotate(-3deg)}.bkfin{font:400 54px Lobster,serif;color:#8a3a2a}
 .bktx small{display:block;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#8a6a3a}.bktx h2{font:400 clamp(25px,7vw,32px)/1.1 Lobster,serif;color:#8a3a2a;margin:2px 0 10px}.bktx p{margin:0 0 9px;font-size:clamp(12.5px,3.5vw,15px);line-height:1.5;text-align:left}
@@ -4901,7 +4901,7 @@ function bkDist(S,live){const D=[],[A]=S.order,P3=S.order,mx=k=>P3.slice().sort(
 function openCarnet(){
   const lim=bkLim(),o=document.createElement('div');o.className='bkov';const last=VILLES.length-1;
   const ph=n=>`<img src="${AV[n]||''}" alt="">`,pl=n=>n>1?'s':'';
-  const P=[`<div class="bkcover"><i>🧳</i><h1>Le Carnet<br>du vieux voyageur</h1><p>Tour du Morbihan</p><small>25 décembre 2026 – 19 février 2027</small><em>Touche le bord droit pour tourner la page</em></div>`,
+  const P=[`<img class="bkcimg" src="decor/carnet.webp" alt="Le Carnet du vieux voyageur" draggable="false">`,
     `<div class="bkded"><p>Pour Léa, Yaël et Anaïs.</p><p class="bkh">Chaque semaine, j'écris ici<br>ce qui s'est passé :<br>qui a gagné, qui a boudé,<br>et qui mène le Tour.</p><div class="bksig">Votre vieux voyageur</div></div>`];
   if(lim<0)P.push(`<div class="bkded"><p style="font-size:34px">✍️</p><p>Le voyage commence<br>le 25 décembre, à Crac'h.</p><p class="bkh">Les pages s'écriront toutes seules,<br>semaine après semaine.</p></div>`);
   else{let prev=null;
@@ -4924,8 +4924,8 @@ function openCarnet(){
       x.lineCap='round';x.lineJoin='round';for(const[col,lw]of[['#fff',7],['#c8323a',3.5]]){x.strokeStyle=col;x.lineWidth=lw;x.beginPath();for(let k=Math.max(0,a-1);k<b;k++){(ROUTES[k]||[]).forEach((q,j)=>j?x.lineTo(q[0]*s+ox,q[1]*s+oy):x.moveTo(q[0]*s+ox,q[1]*s+oy))}x.stroke()}
       for(let k=a;k<=b;k++){const v=VILLES[k],px=v[1]*s+ox,py=v[2]*s+oy;x.beginPath();x.arc(px,py,6,0,7);x.fillStyle='#fff';x.fill();x.beginPath();x.arc(px,py,3.6,0,7);x.fillStyle=k<=lim?'#c8323a':'#8a8f98';x.fill()}};
     if(img.complete&&img.naturalWidth)d();else img.addEventListener('load',d,{once:true})});
-  const show=()=>{top.innerHTML=P[i];top.className='bkpg top'+(i===0?' cov':'');maps(top);num.textContent=i?`${i} / ${P.length-1}`:''};
-  const go2=d=>{const n=i+d;if(busy||n<0||n>=P.length)return;busy=true;
+  const show=()=>{top.innerHTML=P[i];top.className='bkpg top'+(i===0?' cov':'');maps(top);num.textContent=i?`${i} / ${P.length-1}`:'';und.style.visibility=i===0?'hidden':'visible'};
+  const go2=d=>{const n=i+d;if(busy||n<0||n>=P.length)return;busy=true;und.style.visibility='visible';
     if(d>0){und.innerHTML=P[n];und.className='bkpg under'+(n===0?' cov':'');maps(und);top.classList.add('turn');setTimeout(()=>{i=n;top.classList.remove('turn');show();busy=false},560)}
     else{und.innerHTML=P[i];und.className='bkpg under'+(i===0?' cov':'');maps(und);top.innerHTML=P[n];top.className='bkpg top turned'+(n===0?' cov':'');maps(top);void top.offsetWidth;top.classList.add('back');top.classList.remove('turned');setTimeout(()=>{i=n;top.classList.remove('back');show();busy=false},560)}};
   show();let sx=null;
