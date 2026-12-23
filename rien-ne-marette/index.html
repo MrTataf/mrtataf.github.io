@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.71</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.72</span></div>
   </div>
 </div>
 
@@ -583,6 +583,16 @@ body:not(.deco-full) :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tourc,
 .tmult{background:#0b1c2c;color:#fff;border:3px solid transparent;border-radius:16px;min-height:74px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 .tmult.on{border-color:var(--yel);background:#14304a}.tmult b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:18px}.tmult small{color:var(--yel);font-weight:800;font-size:12px;white-space:nowrap}
 .tsheet .btn{width:100%}
+.vvov{position:fixed;inset:0;z-index:60;background:#120d09f2;display:flex;justify-content:center;animation:cpIn .25s both}.vvov.out{opacity:0;transition:opacity .25s}
+.vvbox{width:min(100%,560px);height:100%;height:100dvh;display:flex;flex-direction:column;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.vvhd{display:flex;align-items:center;gap:10px;padding:6px 4px 10px;color:#f1dfa8}.vvhd b{flex:1;font:400 26px 'Lobster',cursive}.vvhd .cpx{position:static;flex:none}
+.vvlog{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px 12px;border-radius:16px;background:#e3c994 url(decor/page.webp) center/cover;box-shadow:inset 0 0 40px #5a3a1a66}
+.vvm{max-width:84%;padding:10px 13px;border-radius:16px;font-size:16px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.vvm.him{align-self:flex-start;background:#fff6dfe6;color:#3a2414;font-family:"Special Elite",monospace;border-bottom-left-radius:4px;box-shadow:0 2px 6px #0003}
+.vvm.me{align-self:flex-end;background:#1d3557;color:#fff;font-weight:700;border-bottom-right-radius:4px}
+.vvm.wait{opacity:.6;letter-spacing:3px}
+.vvin{display:flex;gap:8px;padding-top:10px}.vvin input{flex:1;min-width:0;border:0;border-radius:14px;padding:14px 14px;font:inherit;font-size:16px;background:#fff6df;color:#3a2414}.vvin button{flex:none;width:54px;border:0;border-radius:14px;background:var(--yel);color:#1a2336;font-size:20px;font-weight:900}
+.vvin button:disabled{opacity:.5}
 .tbsep{display:block;text-align:left;color:var(--mut);font-weight:800;font-size:12px;margin:-4px 0 6px}
 .tboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .tbd{position:relative;background:#0b1c2c;border:2px solid transparent;border-radius:16px;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -666,7 +676,7 @@ details.abox summary{list-style:none;cursor:pointer;display:flex;align-items:cen
   <div class="ahead"><button class="ghost" id="caBack" aria-label="Retour" style="min-width:52px;padding:0">‹</button><h2 style="flex:1;text-align:center;font-size:clamp(22px,6vw,30px);margin:0">Le Tour du Morbihan</h2><span class="tcount" id="caCount"></span></div>
   <div class="pvrow" id="caWho" style="margin-bottom:10px"></div><div class="castats" id="caStats"></div>
   <div class="camw"><div class="camap" id="caMap"><div class="cain" id="caIn"><img src="decor/morbihan.webp" alt="" draggable="false"><svg id="caSvg" viewBox="0 0 1680 1420" preserveAspectRatio="none"></svg><div id="caPins"></div></div></div><div class="cazm"><button id="caZp" aria-label="Zoomer">+</button><button id="caZm" aria-label="Dézoomer">−</button><button id="caZf" aria-label="Toute la carte" style="font-size:24px">⤢</button></div></div>
-  <div class="cainfo" id="caInfo"></div><button class="capc" id="caBook" style="margin-top:12px">📖 Le carnet du vieux voyageur</button><div id="caDemo"></div></div>
+  <div class="cainfo" id="caInfo"></div><button class="capc" id="caBook" style="margin-top:12px">📖 Le carnet du vieux voyageur</button><button class="capc" id="caTalk" style="margin-top:10px">✉️ Écrire au vieux voyageur</button><div id="caDemo"></div></div>
 </div>
 <div id="tsheet" class="hide"><div class="tsheet" id="tsBody"></div></div>
 <div id="profile" class="screen hide"><div class="wrap ov"><div id="pfBody"></div><button class="btn" id="pfOk">Fermer</button></div></div>
@@ -962,6 +972,11 @@ let rows=LS.get('rows',[]),online=null,archRec=LS.get('archRec',{}),trainRec=LS.
 const hdr={apikey:SB_KEY,'Content-Type':'application/json'};
 /* invités : même défi du jour, un essai, score rangé à part (table duel_guest) */
 let guestRows=LS.get('guestRows',[]);
+/* le vieux voyageur (IA côté serveur) : il écrit le récit de chaque semaine finie du carnet, et on peut lui écrire */
+let carnetTxt=LS.get('carnetTxt',{});const carnetBusy={};
+const devId=()=>{let d=LS.get('devId',null);if(!d){d='d'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);LS.set('devId',d)}return d};
+async function voyCall(body){const r=await fetch(`${SB_URL}/functions/v1/duel-voyageur`,{method:'POST',headers:hdr,body:JSON.stringify(body)});return r.json()}
+async function carnetAsk(week,facts){if(carnetBusy[week])return;carnetBusy[week]=1;try{const j=await voyCall({mode:'carnet',week,facts});if(j&&j.ok&&j.texte){carnetTxt[week]=j.texte;LS.set('carnetTxt',carnetTxt)}}catch(e){}setTimeout(()=>{carnetBusy[week]=0},60000)}
 const gOf=(d,p)=>guestRows.find(r=>r.day===d&&r.player===p&&r.game===gameOf(d));
 const gMine=d=>GUEST?gOf(d,GUEST):null;
 const gHide=d=>false; /* plus rien n'est caché : les scores du jour se voient tout de suite */ /* un invité ne voit les scores du jour qu'après avoir joué */
@@ -979,6 +994,7 @@ async function pull(){
     if(mine.length){const since=new Date(Date.now()-90*864e5).toISOString(),r2=await fetch(`${SB_URL}/rest/v1/duel_train_log?select=player,game,mult,score,at&at=gt.${since}&player=in.(${mine.map(encodeURIComponent).join(',')})&order=at.asc&limit=3000`,{headers:hdr});
     if(r2.ok&&(GUEST||!isAdminDevice())){const L={};for(const x of await r2.json())((L[x.player]=L[x.player]||{})[x.game+'|'+x.mult]=L[x.player][x.game+'|'+x.mult]||[]).push([x.score,Date.parse(x.at)]);trainLog=L;LS.set('trainLog',trainLog)}}}catch(e){}}
   await gFlush();await gPull();
+  try{const r=await fetch(`${SB_URL}/rest/v1/duel_carnet?select=week,texte`,{headers:hdr});if(r.ok){const o={};for(const x of await r.json())o[x.week]=x.texte;carnetTxt=o;LS.set('carnetTxt',o)}}catch(e){}
   for(const rec of LS.get('pending',[]))addLocal(rec); /* seuls les scores pas encore envoyés restent en local : une remise à zéro se voit partout */
   LS.set('rows',rows);
 }
@@ -4650,7 +4666,7 @@ $('trBack').addEventListener('click',()=>home());$('caBack').addEventListener('c
 /* actualiser : seulement chez François, pour charger tout de suite la dernière version */
 {const rb=$('reloadBtn');rb.classList.toggle('hide',!SPEC);rb.onclick=async()=>{rb.querySelector('svg').style.animation='spin .8s linear infinite';
   try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
-  location.replace(location.pathname+'?v='+Date.now())}}$('caBook').addEventListener('click',()=>openCarnet());
+  location.replace(location.pathname+'?v='+Date.now())}}$('caBook').addEventListener('click',()=>openCarnet());$('caTalk').addEventListener('click',()=>openVoy());
 function startTraining(p,g,m){trainCtx={p,g,mult:m};openGame(p,g)}
 /* un record d'entraînement : gardé sur l'appareil, envoyé si c'est bien le joueur de cet appareil (un invité envoie sous son prénom) */
 const trainCanSend=p=>GUEST?p===GUEST:(!VISIT&&!isAdminDevice());
@@ -4928,7 +4944,9 @@ function openCarnet(){
     `<div class="bkded"><p>Pour Léa, Yaël et Anaïs.</p><p class="bkh">Chaque semaine, j'écris ici<br>ce qui s'est passé :<br>qui a gagné, qui a boudé,<br>et qui mène le Tour.</p><div class="bksig">Votre vieux voyageur</div></div>`];
   if(lim<0)P.push(`<div class="bkded"><p style="font-size:34px">✍️</p><p>Le voyage commence<br>le 25 décembre, à Crac'h.</p><p class="bkh">Les pages s'écriront toutes seules,<br>semaine après semaine.</p></div>`);
   else{let prev=null;
-    for(let c=0;c<BKW.length;c++){const[a,b,da]=BKW[c];if(lim<a)break;const live=lim<=b&&!(lim>=last&&b===last&&dayKey()>caDayOf(last)),e=live?lim:b,S=bkStats(a,e),G=bkStats(0,e),rank=p=>G.order.indexOf(p),tx=bkText(S,G,live),D=bkDist(S,live);
+    const P3n=['Léa','Yaël','Anaïs'],qClip=new URLSearchParams(location.search).get('clip');
+    for(let c=0;c<BKW.length;c++){const[a,b,da]=BKW[c];if(lim<a)break;const live=lim<=b&&!(lim>=last&&b===last&&dayKey()>caDayOf(last)),e=live?lim:b,S=bkStats(a,e),G=bkStats(0,e),rank=p=>G.order.indexOf(p),tx0=bkText(S,G,live),D=bkDist(S,live),ai=!live&&!caDmOn()?carnetTxt[c]:null,tx=ai?String(ai).split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean):tx0;
+      if(!live&&!ai&&!caDmOn()&&!OFF&&!qClip)carnetAsk(c,`Semaine ${c+1}, ${da}. Villes : de ${VILLES[a][0]} à ${VILLES[b][0]} (${S.days} jours). Victoires de la semaine : ${P3n.map(p=>p+' '+S.w[p]).join(', ')}. Jours joués : ${P3n.map(p=>p+' '+(S.pl[p]||0)+' sur '+S.days).join(', ')}. Distinctions : ${D.map(d=>d[1]+' ('+d[2]+')').join(' ; ')||'aucune'}. Classement général du Tour après cette semaine : ${G.order.map(p=>p+' '+G.w[p]+' victoire(s)').join(', ')}. Résumé automatique : ${tx0.join(' ')}`);
       P.push(`<div class="bktx"><small>Semaine ${c+1} · ${da}</small><h2>De ${esc(VILLES[a][0])} à ${esc(VILLES[b][0])}</h2>${tx.map(p=>`<p>${esc(p)}</p>`).join('')}<canvas class="bkmap" data-a="${a}" data-b="${b}" width="560" height="250"></canvas>${live?'<div class="bkex">EN COURS</div>':''}</div>`);
       const full=S.full===S.days;
       P.push(`<div class="bkst"><h3>${live?'La semaine en cours':'Le podium de la semaine'}</h3><div class="bkpod">${S.order.map((nm,r)=>`<div class="r${r}"><span>${['🥇','🥈','🥉'][r]}</span>${ph(nm)}<b>${nm}</b><i>${S.w[nm]} défi${pl(S.w[nm])}</i></div>`).join('')}</div>
@@ -4969,7 +4987,7 @@ function openCarnet(){
 (()=>{let pushed=0,skip=0,tm=0;
   const vis=id=>{const e=$(id);return !!e&&!e.classList.contains('hide')};
   const OV=['tsheet','provoc','profile','inbox','trophy','podium'],SC=['game','end','player','train','carte','admin','tour'];
-  const dyn=()=>document.querySelectorAll('.cpland,.clipov:not(.out),.bkov:not(.out),.cpov:not(.out)');
+  const dyn=()=>document.querySelectorAll('.cpland,.clipov:not(.out),.bkov:not(.out),.cpov:not(.out),.vvov:not(.out)');
   const depth=()=>dyn().length+OV.filter(vis).length+(SC.some(vis)?1:0);
   const hit=id=>{const b=$(id);if(b){b.click();return true}return false};
   function closeTop(){const L=dyn();if(L.length){const o=L[L.length-1],x=o.querySelector('.cplx,.cpx');if(x){x.click();return}}
@@ -4982,6 +5000,28 @@ function openCarnet(){
   addEventListener('popstate',()=>{if(skip){skip--;return}if(pushed>0)pushed--;try{closeTop()}catch(e){}later(500)});
 })();
 
+
+/* =================== ÉCRIRE AU VIEUX VOYAGEUR =================== */
+function voyCtx(){try{const P3=['Léa','Yaël','Anaïs'],d=dayKey(),L=['Date : '+dayLabel(d)+'.'];
+    if(!caStarted()){L.push("Le Tour n'a pas encore commencé : départ de Crac'h le 25 décembre.")}
+    else{const k=caToday(),g=gameOf(d),G=GAMES[g],t=byDay()[d]||{},S=bkStats(0,k);
+      L.push(`Étape du jour : ${VILLES[k][0]} (étape ${k} sur 56).`+(k<56?` Demain : ${VILLES[k+1][0]}.`:''));
+      L.push(`Défi du jour : ${G.name}. `+P3.map(p=>p+' : '+(t[p]?showScore(t[p],G):'pas encore joué')).join(', ')+'.');
+      L.push('Victoires depuis le départ : '+P3.map(p=>p+' '+(S.w[p]||0)).join(', ')+'.')}
+    return L.join(' ').slice(0,690)}catch(e){return ''}}
+function openVoy(){if(document.querySelector('.vvov'))return;const who=SELF?[SELF]:(tab||[]).slice(),seul=who.length<2,o=document.createElement('div');o.className='vvov';
+  o.innerHTML=`<div class="vvbox"><div class="vvhd"><b>Le vieux voyageur</b><button class="cpx" aria-label="Fermer">×</button></div><div class="vvlog"></div><form class="vvin"><input maxlength="300" placeholder="Écris-lui…" enterkeyhint="send" autocomplete="off" aria-label="Ton message"><button aria-label="Envoyer">➤</button></form></div>`;
+  document.body.appendChild(o);const log=o.querySelector('.vvlog'),inp=o.querySelector('input'),btn=o.querySelector('.vvin button');let busy=false;
+  let H=LS.get('voyChat',[]);if(!Array.isArray(H)||!H.length)H=[{role:'assistant',content:`Tiens, ${list(who)||'bonjour'} ! Quelle bonne surprise. ${seul?'De quoi veux-tu parler ?':'De quoi voulez-vous parler ?'}`}];
+  const add=(role,text)=>{const d=document.createElement('div');d.className='vvm '+(role==='user'?'me':'him');d.textContent=text;log.appendChild(d);log.scrollTop=log.scrollHeight;return d};
+  H.forEach(m=>add(m.role,m.content));
+  o.querySelector('.cpx').onclick=()=>{o.classList.add('out');setTimeout(()=>o.remove(),250)};
+  o.querySelector('.vvin').addEventListener('submit',async e=>{e.preventDefault();const t=inp.value.trim();if(!t||busy)return;busy=true;btn.disabled=true;inp.value='';
+    H.push({role:'user',content:t});add('user',t);const w=add('assistant','…');w.classList.add('wait');
+    try{const j=await voyCall({mode:'chat',device:devId(),who,context:voyCtx(),messages:H.slice(-12)});if(!j||!j.ok||!j.texte)throw 0;
+      w.classList.remove('wait');w.textContent=j.texte;H.push({role:'assistant',content:j.texte});LS.set('voyChat',H.slice(-40))}
+    catch(err){w.classList.remove('wait');w.textContent="Le facteur n'est pas passé… Réessaie dans un instant.";H.pop()}
+    log.scrollTop=log.scrollHeight;busy=false;btn.disabled=false})}
 }
 
 
