@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.66</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.67</span></div>
   </div>
 </div>
 
@@ -4426,7 +4426,7 @@ function renderCarte(first){cancelAnimationFrame(caRaf);
     let t0=0;const step=t=>{if(!t0)t0=t+500;const f=Math.max(0,Math.min(1,(t-t0)/(DUR*1000)));a.style.strokeDashoffset=L*(1-f);const q=a.getPointAtLength(L*f);
       me.style.left=q.x/CW*100+'%';me.style.top=q.y/CH*100+'%';
       if(f>0&&!caDrag){const W=m.scrollWidth,H=m.scrollHeight,tx=q.x/CW*W-m.clientWidth/2,ty=q.y/CH*H-m.clientHeight/2;m.scrollLeft+=(tx-m.scrollLeft)*.12;m.scrollTop+=(ty-m.scrollTop)*.12}
-      if(f<1)caRaf=requestAnimationFrame(step);else{me.classList.add('arr');if(realNew||demo){stampSnd();if(n===last)confetti(220)}}};
+      if(f<1)caRaf=requestAnimationFrame(step);else{me.classList.add('arr');if(realNew||demo){beep(880,.08,'triangle');setTimeout(()=>beep(1175,.12,'triangle'),110);if(n===last)confetti(220)}}};
     caRaf=requestAnimationFrame(step);
     if(realNew){const s=LS.get('caSeen',{});s[caP]=n;LS.set('caSeen',s)}caSel=n}
   caInfo(ord,n,realNew||demo);renderTrainBtn();
