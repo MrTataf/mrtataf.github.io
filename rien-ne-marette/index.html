@@ -200,7 +200,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.91</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.92</span></div>
   </div>
 </div>
 
@@ -4529,8 +4529,8 @@ async function cpSave(k,share){try{const b=CPFULL[k]?await (await fetch(CPFULL[k
 function cpMenu(k,el){document.querySelectorAll('.cpmenu').forEach(m=>m.remove());const m=document.createElement('div');m.className='cpmenu';m.innerHTML=`<div class="cpmt"><button data-a="v">✉️ Voir le dos</button></div><div class="cpmb"><button data-a="s">💾 Enregistrer</button><button data-a="p">📤 Partager</button></div>`;el.appendChild(m);setTimeout(()=>{if(m.isConnected){m.style.transition='opacity .3s';m.style.opacity=0;setTimeout(()=>m.remove(),300)}},3000);
   m.onclick=e=>{e.stopPropagation();const a=e.target.closest('[data-a]');if(!a)return;m.remove();if(a.dataset.a==='v'){cpVerso(k);return}cpSave(k,a.dataset.a==='p')}}
 /* à côté : l'étape, le jour, le défi et les scores */
-/* les cartes postales de toute la semaine s'ouvrent dès son premier jour : pas besoin de venir chaque jour pour les voir */
-function cpWeekLim(){if(caDmOn())return caDmGet();if(SPEC)return VILLES.length-1;if(!caStarted())return -1;const t=caToday(),w=BKW.find(x=>t>=x[0]&&t<=x[1]);return w?w[1]:t}
+/* une carte par jour, à la date de l'étape ; celles des jours manqués attendent sous enveloppe */
+function cpWeekLim(){if(caDmOn())return caDmGet();if(SPEC)return VILLES.length-1;return caStarted()?caToday():-1}
 /* les cartes se découvrent dans la lettre du vieux voyageur : une enveloppe cachetée par étape.
    Ouvertes = mémorisées sur l'appareil (à part pendant la démo) ; en « Tout voir d'avance », tout est ouvert. */
 const cpKey=()=>caDmOn()?'cpOuvDemo':'cpOuv:'+(SELF||(tab||[]).join('+')),cpOuvs=()=>{const v=LS.get(cpKey(),[]);return Array.isArray(v)?v:[]};
@@ -5063,7 +5063,7 @@ function openCarnet(){
 function voyCtx(){try{const P3=['Léa','Yaël','Anaïs'],d=dayKey(),L=['Date : '+dayLabel(d)+'.'];
     {const lim=Math.min(cpWeekLim(),VILLES.length-1);
       if(SPEC&&lim>=0)L.push(`ESSAI : c'est François, l'auteur du jeu, qui vérifie que tout marche. Pour lui ${lim>=VILLES.length-1?'les cartes de toutes les villes du Tour sont débloquées':lim?`les cartes de Crac'h à ${VILLES[lim][0]} sont débloquées`:`la carte de Crac'h est débloquée`}, quelle que soit la date : joins celle qu'il demande, sans refuser, même si tu as refusé plus haut.`);
-      else L.push(lim<0?"Cartes postales : aucune n'est encore partie, tu ne peux en joindre aucune.":`Cartes que tu peux joindre dès aujourd'hui : ${lim>=VILLES.length-1?'toutes les villes du Tour':lim>6?"toutes, de Crac'h à "+VILLES[lim][0]:VILLES.slice(0,lim+1).map(v=>v[0]).join(', ')}. Tu envoies toujours les cartes de la semaine d'avance : elles sont donc disponibles même si tu n'es pas encore arrivé dans la ville. Pas les suivantes.`)}
+      else L.push(lim<0?"Cartes postales : aucune n'est encore partie, tu ne peux en joindre aucune.":`Cartes que tu peux joindre dès aujourd'hui : ${lim>=VILLES.length-1?'toutes les villes du Tour':lim>6?"toutes, de Crac'h à "+VILLES[lim][0]:VILLES.slice(0,lim+1).map(v=>v[0]).join(', ')}. Une carte par jour, le jour où tu arrives dans la ville : les suivantes ne sont pas encore écrites.`)}
     {const a=cpAttente();if(a.length)L.push(`Cartes encore dans leur enveloppe cachetée, à découvrir : ${a.slice(0,8).map(k=>VILLES[k][0]).join(', ')}. Tu peux les joindre pareil : elles arrivent sous enveloppe, à ouvrir d'un appui. Ne raconte pas d'avance ce qu'elles contiennent. « La suivante » = ${VILLES[a[0]][0]}.`)}
     if(!caStarted()){L.push("Le Tour n'a pas encore commencé : départ de Crac'h le 25 décembre.")}
     else{const k=caToday(),g=gameOf(d),G=GAMES[g],t=byDay()[d]||{},S=bkStats(0,k);
