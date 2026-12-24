@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.82</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.83</span></div>
   </div>
 </div>
 
@@ -980,7 +980,9 @@ let guestRows=LS.get('guestRows',[]);
 /* le vieux voyageur (IA côté serveur) : il écrit le récit de chaque semaine finie du carnet, et on peut lui écrire */
 let carnetTxt=LS.get('carnetTxt',{});const carnetBusy={};
 const devId=()=>{let d=LS.get('devId',null);if(!d){d='d'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);LS.set('devId',d)}return d};
-async function voyCall(body){const r=await fetch(`${SB_URL}/functions/v1/duel-voyageur`,{method:'POST',headers:hdr,body:JSON.stringify(body)});return r.json()}
+async function voyCall(body){for(let n=0;;n++){const ac=new AbortController(),t=setTimeout(()=>ac.abort(),40000);
+  try{const r=await fetch(`${SB_URL}/functions/v1/duel-voyageur`,{method:'POST',headers:hdr,body:JSON.stringify(body),signal:ac.signal});const j=await r.json();if(r.status>=500&&n<1)throw 0;return j}
+  catch(e){if(n>=1||body.mode!=='chat')throw e}finally{clearTimeout(t)}await new Promise(k=>setTimeout(k,900))}}
 async function carnetAsk(week,facts){if(carnetBusy[week])return;carnetBusy[week]=1;try{const j=await voyCall({mode:'carnet',week,facts});if(j&&j.ok&&j.texte){carnetTxt[week]=j.texte;LS.set('carnetTxt',carnetTxt)}}catch(e){}setTimeout(()=>{carnetBusy[week]=0},60000)}
 const gOf=(d,p)=>guestRows.find(r=>r.day===d&&r.player===p&&r.game===gameOf(d));
 const gMine=d=>GUEST?gOf(d,GUEST):null;
@@ -5046,7 +5048,7 @@ function openVoy(){if(document.querySelector('.vvov'))return;setTimeout(berceuse
   /* le voyageur peut glisser une de ses cartes déjà parties : [carte: Ville] à la fin de sa réponse */
   const cartes=t=>{const ks=[];String(t).replace(TAG,(m,v)=>{const n=nrm(v);let k=VILLES.findIndex(x=>nrm(x[0])===n);if(k<0)k=VILLES.findIndex(x=>nrm(x[0]).startsWith(n)||n.startsWith(nrm(x[0])));if(k>=0&&k<=cpWeekLim()&&!ks.includes(k))ks.push(k);return ''});return ks.slice(0,1)};
   const sansTag=t=>String(t).replace(TAG,'').replace(/\s+$/,'');
-  const joindre=(d,text)=>cartes(text).forEach(k=>{const c=document.createElement('button');c.type='button';c.className='vvcp';c.innerHTML=cpFront(k);c.onclick=()=>caPostcard(k);d.after(c);const bas=()=>{log.scrollTop=log.scrollHeight};c.querySelectorAll('img').forEach(i=>{i.loading='eager';i.addEventListener('load',bas,{once:true})});bas()});
+  const joindre=(d,text)=>cartes(text).forEach(k=>{const c=document.createElement('button');c.type='button';c.className='vvcp';c.innerHTML=cpFront(k);c.onclick=()=>caPostcard(k);d.after(c);const bas=()=>{log.scrollTop=log.scrollHeight};c.querySelectorAll('img').forEach(i=>{i.loading='eager';i.addEventListener('load',bas,{once:true})});bas();[80,300,700,1500].forEach(m=>setTimeout(bas,m))});
   const add=(role,text)=>{const d=document.createElement('div');d.className='vvm '+(role==='user'?'me':'him');d.textContent=role==='user'||text==='…'?text:sansEmo(sansTag(text));log.appendChild(d);if(role!=='user')joindre(d,text);log.scrollTop=log.scrollHeight;return d};
   const ecrire=(d,text)=>new Promise(res=>{d.textContent='';d.classList.add('pen');let i=0;const pas=()=>{if(!d.isConnected){res();return}i=Math.min(text.length,i+1);d.textContent=text.slice(0,i);log.scrollTop=log.scrollHeight;
       if(i>=text.length){d.classList.remove('pen');res();return}const c=text[i-1];setTimeout(pas,/[.!?…]/.test(c)?260:c===','?140:c===' '?45:22+Math.random()*26)};pas()});
