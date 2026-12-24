@@ -200,7 +200,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v4.2</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v4.3</span></div>
   </div>
 </div>
 
@@ -995,9 +995,12 @@ let tab=LS.get('tab',null);if(VISIT)tab=['Léa','Yaël','Anaïs'];if(tab)tab=tab
 let me=SPEC?'François':tab?tab[0]:null;
 let specRun=false; /* François joue le défi du jour pour lui seul : rien n'est envoyé */
 
+/* les autres applis de mrtataf.github.io (Eureden, Aster, Bulles…) partagent la mémoire de ce navigateur : une remise à zéro du jeu ne doit jamais les effacer */
+const AUTRES=/^(sb-|eu_|qp_|dj_|aster_|cb_|bm_|gp_|mi_|bong_|actusCache$|aideHeuresVue$|ligneCopie$|meteo$|nuitFerieDemande$|ordreMenu|tuilesAccueil$|videosVues$|vueClassique$|alertesVuesLe_|annoncesVuesLe$|relaisBrouillon|impBrouillon_|jeuRecord$|jeuSon$|presseRecord$|presseSon$)/;
+function viderJeu(garder=[]){try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(k=>{if(!AUTRES.test(k)&&!garder.includes(k))localStorage.removeItem(k)})}catch(e){}}
 /* remise à zéro à distance : quand l'admin le demande, chaque tablette oublie tout à sa prochaine ouverture et redemande à qui elle est */
 (async()=>{try{if(VISIT||LS.get('adminDevice',false))return;const r=await fetch(`${SB_URL}/rest/v1/duel_wipe?select=id&order=id.desc&limit=1`,{headers:{apikey:SB_KEY}});if(!r.ok)return;const j=await r.json(),id=j.length?+j[0].id:0;
-  if(id>(+LS.get('wipeSeen',0)||0)){try{localStorage.clear()}catch(e){}LS.set('wipeSeen',id);location.reload()}}catch(e){}})();
+  if(id>(+LS.get('wipeSeen',0)||0)){viderJeu();LS.set('wipeSeen',id);location.reload()}}catch(e){}})();
 const others=()=>PLAYERS.filter(p=>p!==me);
 const runKey=p=>'run:'+p;
 
@@ -3488,7 +3491,7 @@ function renderAdmin(d){
   confirm2($('aR2'),'Sûr ? Appuie encore',()=>rpc('duel_admin_reset',{p_code:adminCode,p_what:'tout'}));
   confirm2($('aR4'),'Sûr ? Appuie encore',async()=>{const r=await rpc('duel_admin_reset',{p_code:adminCode,p_what:'tout_train'});if(r.ok){trainRec={};trainLog={};trainOth={};LS.set('trainRec',{});LS.set('trainLog',{});LS.set('trainOth',{})}return r});
   confirm2($('aR3'),'Sûr ? Appuie encore',()=>rpc('duel_admin_wipe',{p_code:adminCode}));
-  confirm2($('aZero'),'Sûr ? Appuie encore',()=>{const keep={};['tab','adminCode','adminDevice','guest','specDay','trainRec','specAll'].forEach(k=>{const v=localStorage.getItem(k);if(v!==null)keep[k]=v});localStorage.clear();Object.keys(keep).forEach(k=>localStorage.setItem(k,keep[k]));location.replace(location.pathname+'?v='+Date.now())});
+  confirm2($('aZero'),'Sûr ? Appuie encore',()=>{viderJeu(['tab','adminCode','adminDevice','guest','specDay','trainRec','specAll']);location.replace(location.pathname+'?v='+Date.now())});
   $('aInv').onclick=async()=>{const n=(prompt('Prénom de l\'invité ?','Vincent')||'').trim();if(!n)return;const url=location.origin+location.pathname+'#invite='+encodeURIComponent(n);try{if(navigator.share){await navigator.share({title:'Rien ne Marette !',text:'Ton accès spectateur à Rien ne Marette !',url});return}}catch(e){}try{await navigator.clipboard.writeText(url);toast('Lien copié !')}catch(e){prompt('Lien à envoyer :',url)}};
   if($('aAll'))$('aAll').onclick=()=>{if(SPEC)LS.del('specAll');else LS.set('specAll',1);location.reload()};
   $('aOut').onclick=()=>{adminCode=null;LS.del('adminCode');LS.del('adminDevice');home()};
