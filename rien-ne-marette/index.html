@@ -185,6 +185,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <p class="mot" id="mot"></p>
     <div id="demoNote" class="hide"><b>Bienvenue !</b>Chaque défi du jour joué débloque le jeu à l'entraînement, avec les records de tout le monde.</div>
     <div id="banner"></div>
+    <div id="voyLet"></div>
     <div class="today" id="today"></div>
     <div id="nask"></div>
     <div class="board" id="board"></div>
@@ -199,7 +200,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.83</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.90</span></div>
   </div>
 </div>
 
@@ -594,9 +595,29 @@ body:not(.deco-full) :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tourc,
 .vvm.wait{opacity:.55;animation:vvPen 1s ease-in-out infinite}@keyframes vvPen{50%{opacity:.2}}
 .vvin{display:flex;gap:8px;padding-top:10px}
 .vvcp{align-self:flex-start;width:86%;background:none;border:0;box-shadow:none;padding:0;min-height:0;transform:rotate(-2deg);margin:4px 0 10px 8px;filter:drop-shadow(0 4px 8px #0007);animation:cpIn .5s both;flex:none}.vvcp .cpcard{width:100%;pointer-events:none}
-.vvq{font:600 30px/1.2 "Caveat",cursive;color:#2e1a0c;text-align:center;margin:8px 0 4px}
-.vvwho{display:flex;flex-wrap:wrap;justify-content:center;gap:18px 22px}.vvwho button{background:none;border:0;box-shadow:none;padding:4px;min-height:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 24px/1 "Caveat",cursive;color:#2e1a0c}
-.vvwho .av{box-shadow:0 0 0 3px #f1dfa8,0 3px 8px #0006}.vvduo{display:flex;height:64px;align-items:center}.vvduo .av+.av{margin-left:-12px}.vvin input{flex:1;min-width:0;border:0;border-radius:14px;padding:14px 14px;font:inherit;font-size:16px;background:#fff6df;color:#3a2414}.vvin button{flex:none;width:54px;border:0;border-radius:14px;background:var(--yel);color:#1a2336;font-size:20px;font-weight:900}
+.vvdos{align-self:flex-start;margin:-10px 0 4px 14px;color:#2e1a0c;opacity:.75;font:600 21px/1.1 "Caveat",cursive;animation:cpIn .6s .5s both}.vvdos::before{content:'↻ '}
+.vvsuite{align-self:flex-end;background:none;border:0;box-shadow:none;min-height:0;padding:8px 2px;color:#1d3f7a;font:14px/1.6 "Homemade Apple",cursive;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;flex:none;animation:cpIn .6s .9s both}
+/* l'enveloppe cachetée */
+.vvenv,.evmini{position:relative;display:block;aspect-ratio:1.55;background:none;border:0;box-shadow:none;padding:0;min-height:0;flex:none}
+.vvenv{align-self:center;width:84%;margin:8px 0 14px;filter:drop-shadow(0 6px 10px #0008);perspective:900px;animation:evIn .7s cubic-bezier(.2,.9,.3,1.2) both}
+.cpferm{width:100%;margin:0;transform:rotate(-1deg);animation:none}
+@keyframes evIn{from{opacity:0;transform:translateY(-60px) rotate(-9deg)}to{opacity:1;transform:rotate(-1.5deg)}}
+.evb,.evf,.evt{position:absolute;inset:0;display:block}
+.evb{background:#b99a68;border-radius:6px}
+.evf{background:linear-gradient(#0000 40%,#7a5a2c2e),linear-gradient(135deg,#ead7ad,#dcc391);border-radius:6px;clip-path:polygon(0 0,50% 58%,100% 0,100% 100%,0 100%)}
+.evf::after{content:'';position:absolute;inset:0;background:linear-gradient(#fff3d8,#e2cc9c);clip-path:polygon(0 100%,46% 50%,54% 50%,100% 100%);opacity:.75}
+.evt{background:linear-gradient(#e0c998,#f1e2bd);clip-path:polygon(0 0,100% 0,52% 62%,50% 63%,48% 62%);transform-origin:50% 0;border-radius:6px 6px 0 0}
+.evs{position:absolute;left:50%;top:60%;width:19%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 2px #0007);display:block}.evs svg{display:block;width:100%}
+.evc{position:absolute;left:5%;right:5%;top:5%;display:block;opacity:0}.evc .cpcard{width:100%;animation:none;pointer-events:none}
+.vvenv:not(.cpferm):not(.open) .evs{animation:evPulse 2.2s ease-in-out infinite}@keyframes evPulse{50%{transform:translate(-50%,-50%) scale(1.09)}}
+.vvenv.open .evs{transition:opacity .3s,transform .3s;opacity:0;transform:translate(-50%,-30%) scale(1.3) rotate(14deg)}
+.vvenv.open .evt{animation:evFlap .55s .25s ease-in forwards}@keyframes evFlap{60%{filter:brightness(.8)}to{transform:rotateX(178deg);filter:brightness(.72);z-index:-1}}
+.vvenv.open .evc{animation:evSort 1.05s .8s cubic-bezier(.3,.7,.3,1) forwards}@keyframes evSort{0%{opacity:1;transform:none;z-index:0}55%{opacity:1;transform:translateY(-62%);z-index:0}56%{z-index:5}100%{opacity:1;transform:translateY(-4%) scale(1.02);z-index:5}}
+/* sur l'accueil */
+.voylet{position:relative;width:100%;display:flex;align-items:center;gap:14px;text-align:left;margin:0 0 14px;padding:12px 16px;border:0;border-radius:18px;background:#e6cf9c url(decor/page.webp) center/170% auto;color:#2e1a0c;font:600 25px/1.05 "Caveat",cursive;box-shadow:0 8px 20px #0006;animation:evHome .6s both}@keyframes evHome{from{opacity:0;transform:translateY(-14px)}}
+.voylet .evmini{width:74px;transform:rotate(-5deg);filter:drop-shadow(0 3px 4px #0007)}.voylet .evmini .evs{width:26%}.voylet>span:nth-child(2){flex:1}
+.voylet i{font:400 17px/28px "Lilita One",sans-serif;min-width:28px;text-align:center;border-radius:14px;background:#a62a2c;color:#fff}
+.vvin input{flex:1;min-width:0;border:0;border-radius:14px;padding:14px 14px;font:inherit;font-size:16px;background:#fff6df;color:#3a2414}.vvin button{flex:none;width:54px;border:0;border-radius:14px;background:var(--yel);color:#1a2336;font-size:20px;font-weight:900}
 .vvin button:disabled{opacity:.5}
 .tbsep{display:block;text-align:left;color:var(--mut);font-weight:800;font-size:12px;margin:-4px 0 6px}
 .tboard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
@@ -1046,7 +1067,7 @@ function bigWin(day,g){const rs=ranked(day,g);if(rs.length<2||isForfeit(rs[0])||
   return GAMES[g].better==='high'?(a>=b*1.3&&a-b>=2):(b>=a*1.3&&b>a)}
 const closed=(d,m,today)=>d<today||(PLAYERS.every(p=>m[d][p])&&!gHide(d));
 
-function renderHome(){
+function renderHome(){renderLettre();
   const m=byDay(),today=dayKey(),g=gameOf(today),G=GAMES[g],w=Object.fromEntries(PLAYERS.map(p=>[p,0]));
   for(const d in m){if(!closed(d,m,today))continue;const x=winnerOf(m[d],gameOf(d));if(x in w)w[x]++}
   $('banner').innerHTML=GUEST&&GUEST!=='François'?'':SELF?`<div class="banner"><img src="decor/francois.webp" alt="François" style="object-position:center 24%;transform:scaleX(-1)"><span>François<small>Le best !</small></span></div>`:tab.includes('Yaël')?`<div class="banner"><img src="${COUPLE}" alt="Yaël et Anaïs"><span>Yaël &amp; Anaïs<small>La team de choc</small></span></div>`:`<div class="banner"><img src="${LEA_BAN}" alt="Léa"><span>Léa<small>La reine du défi</small></span></div>`;
@@ -4460,7 +4481,7 @@ function renderCarte(first){cancelAnimationFrame(caRaf);
     if(realNew){const s=LS.get('caSeen',{});s[caP]=n;LS.set('caSeen',s)}caSel=n}
   caInfo(ord,n,realNew||demo);renderTrainBtn();
   const dm=$('caDemo');dm.innerHTML=SPEC?`<div class="cadm">${demo?`<button class="ghost" id="caDmStop">Fin de la démo</button>`:''}<button class="btn" id="caDmGo" style="min-height:54px;margin:0;flex:1">${demo?(n>=last?'↺ Recommencer':'▶ Étape suivante'):'▶ Voir la démo du voyage'}</button></div>`:'';
-  if(SPEC){$('caDmGo').onclick=()=>{caDmStart();caDmSetP(caP,!demo||n>=last?1:n+1);caSel=null;renderCarte(true)};const st=$('caDmStop');if(st)st.onclick=()=>{caDmStop();caSel=null;renderCarte(true)}}
+  if(SPEC){$('caDmGo').onclick=()=>{if(!demo||n>=last)cpDemoRaz();caDmStart();caDmSetP(caP,!demo||n>=last?1:n+1);caSel=null;renderCarte(true)};const st=$('caDmStop');if(st)st.onclick=()=>{caDmStop();cpDemoRaz();caSel=null;renderCarte(true)}}
   if(first){const k=Math.max(0,fresh?old:(caSel??n)),m=$('caMap');requestAnimationFrame(()=>{const W=m.scrollWidth,H=m.scrollHeight;m.scrollLeft=VILLES[k][1]/CW*W-m.clientWidth/2;m.scrollTop=VILLES[k][2]/CH*H-m.clientHeight/2})}}
 
 let caZ=2.2,caDrag=0;
@@ -4510,6 +4531,18 @@ function cpMenu(k,el){document.querySelectorAll('.cpmenu').forEach(m=>m.remove()
 /* à côté : l'étape, le jour, le défi et les scores */
 /* les cartes postales de toute la semaine s'ouvrent dès son premier jour : pas besoin de venir chaque jour pour les voir */
 function cpWeekLim(){if(caDmOn())return caDmGet();if(SPEC)return VILLES.length-1;if(!caStarted())return -1;const t=caToday(),w=BKW.find(x=>t>=x[0]&&t<=x[1]);return w?w[1]:t}
+/* les cartes se découvrent dans la lettre du vieux voyageur : une enveloppe cachetée par étape.
+   Ouvertes = mémorisées sur l'appareil (à part pendant la démo) ; en « Tout voir d'avance », tout est ouvert. */
+const cpKey=()=>caDmOn()?'cpOuvDemo':'cpOuv:'+(SELF||(tab||[]).join('+')),cpOuvs=()=>{const v=LS.get(cpKey(),[]);return Array.isArray(v)?v:[]};
+const cpOuv=k=>SPEC&&!caDmOn()||cpOuvs().includes(k),cpOuvrir=k=>{const v=cpOuvs();if(!v.includes(k)){v.push(k);LS.set(cpKey(),v)}};
+const cpAttente=()=>{const n=cpWeekLim(),o=[];for(let k=0;k<=n;k++)if(!cpOuv(k))o.push(k);return o};
+const cpDemoRaz=()=>{LS.del('cpOuvDemo');LS.del('voyChatDemo')};
+const CPSEAL='<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M30 3c5 0 7 4 12 5s8 3 9 8 5 7 5 13-3 7-4 12-4 9-10 10-7 6-13 6-8-4-13-5-8-5-9-10-4-7-4-13 4-8 5-13 5-7 10-8 7-5 12-5z" fill="#8e1f22"/><circle cx="30" cy="30" r="18" fill="#a62a2c" stroke="#74161a" stroke-width="2"/><path d="M20 21l10 20 10-20" fill="none" stroke="#e8b0a0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/></svg>';
+const cpEnv=k=>`<span class="evb"></span><span class="evc">${cpFront(k)}</span><span class="evf"></span><span class="evt"></span><span class="evs">${CPSEAL}</span>`;
+const cpEnvMini='<span class="evmini"><span class="evb"></span><span class="evf"></span><span class="evt"></span><span class="evs">'+CPSEAL+'</span></span>';
+const CPMOT=["C'est ici que tout commence. La toute première carte, je tenais à la remettre en mains propres.", "Des îles à perte de vue, et un menhir si grand qu'il n'a pas tenu debout. En route pour Locmariaquer !", "Des mâts, des voiles, et encore des mâts. Voici ce que j'ai vu depuis le pont.", "Des pierres dressées par milliers, et personne pour m'expliquer pourquoi. J'ai glissé tout ça là-dedans.", "Le vent a failli emporter ma plume ! Mais l'enveloppe est arrivée entière.", "Celle-ci a pris le bateau avec moi. Si elle sent un peu le sel, c'est normal.", "La mer à gauche, la mer à droite, et moi au milieu avec mon enveloppe.", "Une nouvelle année, une nouvelle carte. Celle-ci porte un vœu.", "Du sable plein les chaussures, et sans doute un peu dans l'enveloppe aussi.", "On m'avait prévenu : ici, il faut savoir passer la barre. La carte, elle, est passée.", "J'ai écrit celle-ci à une terrasse, face à la ria. L'adresse, on me l'avait soufflée.", "Ah, celle-là ! J'avais frappé à une porte bleue, et l'on ne m'a pas laissé repartir de sitôt.", "Une citadelle, la rade, et des rêves d'épices et de pays lointains. Tout est dans l'enveloppe.", "Encore une île ! Et une plage comme je n'en avais presque jamais vu.", "Je me suis assis face à la rade pour compter les bateaux. Entre deux, j'ai écrit ceci.", "Ici, les vagues sont pour les courageux. Moi, j'ai préféré écrire.", "D'un côté de l'eau le Morbihan, de l'autre le Finistère. J'ai choisi mon camp, bien sûr.", "Une petite halte au vert avant la grande ville. J'en ai profité pour prendre la plume.", "La ville aux cinq ports ! J'ai encore un air de cornemuse dans la tête.", "Une ville plus jeune que bien des grand-mères. Cela m'a fait sourire, alors j'ai écrit.", "Une étape bien paisible. Les cartes tranquilles sont parfois les plus jolies.", "Des artisans à chaque coin de rue. J'ai écrit cette carte en regardant travailler leurs mains.", "Des remparts, une grosse tour et de beaux chevaux. Voilà pour cette fois.", "Au fil du Blavet, on entendrait presque encore les forges. Je raconte tout là-dedans.", "Ici, tout le monde pédale ! J'ai dû me ranger pour laisser passer cette enveloppe.", "J'ai eu le vertige, mais je n'ai pas lâché la carte.", "Me voilà dans les Montagnes Noires. Celle-ci parle de départs, et surtout de retours.", "Des bois, des rivières, et une abbaye cachée dans la verdure. Chut… l'enveloppe est là.", "Pas un bruit, sauf les oiseaux et ma plume qui gratte.", "Cette fois, j'ai écrit après avoir bien mangé. Cela se devine peut-être.", "Des collines, des landes, des chemins creux. Mes jambes s'en souviennent !", "J'arrive dans la ville d'un empereur. J'ai soigné mon écriture.", "Une grande famille, une fière devise. J'en ai profité pour chercher la mienne.", "Ici, on prend son temps. Moi aussi, comme on le voit à mon écriture.", "Des tours pointues qui se regardent dans l'eau. On se croirait dans un conte.", "Une petite cité ancienne et du granit partout. Je n'ai pas résisté à l'envoi d'un mot.", "La forêt de Merlin est juste à côté. Si l'enveloppe s'ouvre toute seule, je n'y suis pour rien.", "Une horloge d'ici m'a rappelé que le temps file. Vite, la carte !", "Garde à vous ! Enveloppe pour le défi suivant… repos.", "C'est le bout du voyage, le point le plus loin de la maison. Maintenant, je rentre doucement.", "J'ai ri tout seul devant une façade. L'explication est à l'intérieur.", "Des fleurs, du granit et des lumières. Celle-ci, je l'ai choisie avec soin.", "Un marché, de vieilles halles… et des crêpes. Je m'explique au dos.", "Perché sur le rocher, au-dessus de la Vilaine, j'ai rêvé de grands vaisseaux.", "On fabrique encore ici du papier à l'ancienne. De quoi me mettre en appétit d'écrire.", "Un château face à la mer, et trois places à prendre. Tout est expliqué là-dedans.", "D'ici, je revois une ville que je connais bien, juste en face. Le tour du golfe se referme.", "Des marais, des oiseaux et de vieilles voiles rouges dans les mémoires.", "La grande ville ! Et deux drôles de voisins en pierre qui m'ont chargé d'une commission.", "Entre ville et campagne, j'ai trouvé une jolie chapelle, et un coin pour écrire.", "Deux tours perdues dans la forêt. Les marches, je les laisse aux plus jeunes.", "Le bocage à perte de vue. Je marche moins vite, mais j'écris toujours.", "Le lieu des moines, dit-on. J'ai donc écrit celle-ci très sagement.", "J'ai croisé une dame de pierre bien mystérieuse. Je n'en dis pas plus.", "Je sens déjà la maison qui approche. Encore une carte ou deux dans mon sac.", "Un vieux port, des maisons à colombages, et l'avant-dernière enveloppe de mon sac.", "La boucle est bouclée. C'est la dernière enveloppe, et ma main tremble un peu."];
+/* sur l'accueil : l'enveloppe arrivée */
+function renderLettre(){const el=$('voyLet');if(!el)return;const n=tab?cpAttente().length:0;el.innerHTML=n?`<button class="voylet">${cpEnvMini}<span>Le vieux voyageur ${SELF||tab.length<2?"t'a":'vous a'} écrit</span>${n>1?`<i>${n}</i>`:''}</button>`:'';const b=el.querySelector('button');if(b)b.onclick=()=>openVoy()}
 function cpInfo(k){const d=caDmOn()||k>caToday()||!caStarted()?null:caDayOf(k),g=caGameAt(k),G=GAMES[g],P3=['Léa','Yaël','Anaïs'];
   const rs=d?P3.map(p=>(gHide(d)?null:rows.find(r=>r.player===p&&r.day===d))):[null,null,null],ok=rs.filter(r=>r&&!isForfeit(r)).map(r=>r.strokes),bst=ok.length?(G.better==='high'?Math.max(...ok):Math.min(...ok)):null;
   if(!caDmOn()&&!SPEC&&caStarted()&&k>caToday())return `<div class="cpinfo"><small>Étape ${k} · ${esc(dayLabel(caDayOf(k)))}</small><b>${esc(VILLES[k][0])}</b></div>`;
@@ -4520,8 +4553,8 @@ function caPostcard(k){const o=document.createElement('div');o.className='cpov';
   document.body.appendChild(o);const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),300)};o.onclick=e=>{const cd=e.target.closest('.cpcard');if(cd&&!e.target.closest('.cpmenu')){cpMenu(+cd.dataset.cp,cd);return}if(e.target===o||e.target.closest('.cpx'))close();else if(e.target.closest('#cpAll')){o.remove();caAlbum()}};beep(520,.05,'triangle')}
 /* l'album : toutes les cartes reçues, avec les scores à côté */
 function caAlbum(){const n=cpWeekLim(),n0=SPEC||caStarted()?n+1:0,o=document.createElement('div');o.className='cpov cpalb';
-  o.innerHTML=`<div class="cpalw"><h2>📮 Les cartes postales <small>${n0}/${VILLES.length}</small></h2>${n0?Array.from({length:n0},(_,i)=>n-i).map(k=>`<div class="cprow" data-k="${k}">${cpFront(k)}${cpInfo(k)}</div>`).join(''):'<p class="cpnone">La première arrive le 25 décembre, depuis Crac\'h !</p>'}</div><button class="cpx" aria-label="Fermer">×</button>`;
-  document.body.appendChild(o);o.onclick=e=>{const cd=e.target.closest('.cpcard');if(cd&&!e.target.closest('.cpmenu')){cpMenu(+cd.dataset.cp,cd);return}if(e.target.closest('.cpx')){o.classList.add('out');setTimeout(()=>o.remove(),300)}}}
+  o.innerHTML=`<div class="cpalw"><h2>📮 Les cartes postales <small>${n0-cpAttente().length}/${VILLES.length}</small></h2>${n0?Array.from({length:n0},(_,i)=>n-i).map(k=>`<div class="cprow" data-k="${k}">${cpOuv(k)?cpFront(k):`<button class="vvenv cpferm" data-env="${k}" aria-label="Ouvrir l'enveloppe">${cpEnv(k).replace(/<span class="evc">[\s\S]*?<\/span><span class="evf">/,'<span class="evf">')}</button>`}${cpInfo(k)}</div>`).join(''):'<p class="cpnone">La première arrive le 25 décembre, depuis Crac\'h !</p>'}</div><button class="cpx" aria-label="Fermer">×</button>`;
+  document.body.appendChild(o);o.onclick=e=>{const ev=e.target.closest('[data-env]');if(ev){o.remove();openVoy(+ev.dataset.env);return}const cd=e.target.closest('.cpcard');if(cd&&!e.target.closest('.cpmenu')){cpMenu(+cd.dataset.cp,cd);return}if(e.target.closest('.cpx')){o.classList.add('out');setTimeout(()=>o.remove(),300)}}}
 
 /* =================== LE DOS DES CARTES POSTALES : un petit mot écrit à la main, comme en 1950 =================== */
 const CPPS=["Léa, garde bien cette carte, elle ira dans ta collection !", "Yaël, j'ai pensé à toi en voyant ça : tu aurais adoré.", "Anaïs, je compte sur toi pour surveiller les deux autres !", "Léa, Yaël, Anaïs : j'ai vu vos scores d'hier… pas mal du tout !", "Yaël, je t'ai gardé une place dans ma valise pour la prochaine fois.", "Anaïs, tu aurais sûrement trouvé le plus beau coin pour une photo.", "Léa, si tu passes un jour par ici, pense à moi.", "Yaël et Anaïs, partagez bien la tablette, hein !", "Léa, on m'a demandé de tes nouvelles. J'ai dit que tu étais en tête… pour l'instant !", "Anaïs, j'ai acheté une crêpe et j'ai pensé à toi.", "Yaël, le vent soufflait si fort que j'ai failli perdre mon chapeau !", "Léa, je te garde un caillou de la plage. Promis.", "Tous les trois : ne trichez pas pendant que je ne regarde pas !", "Anaïs, il paraît que tu es redoutable aux jeux… on verra bien !", "Yaël, j'ai croisé un chien qui te ressemblait. Je plaisante !", "Léa, Yaël, Anaïs : je vous imagine penchés sur la tablette, et ça me fait sourire.", "Anaïs et Léa, je compte sur vous pour battre Yaël aujourd'hui.", "Yaël, n'oublie pas de jouer ta partie du jour !", "Je vous embrasse fort tous les trois, Léa, Yaël et Anaïs."];
@@ -4639,12 +4672,12 @@ const caDemoN_ON=()=>caDmOn();
 function caInfo(ord,n,fresh){const el=$('caInfo'),k=caSel??n,[nm]=VILLES[k],last=VILLES.length-1;
   $('caPins').querySelectorAll('.capin').forEach(b=>b.classList.toggle('sel',+b.dataset.k===k));
   if(k===0&&!(caStarted()||caDmOn())){el.innerHTML=`<small>Départ</small><b>Crac'h 🏠</b><span>Départ le ${esc(dayLabel(CA0))} !</span>`;return}
-  if(k>n){const open=!caDmOn()&&k<=cpWeekLim();el.innerHTML=`<small>Étape ${k}</small><b>${esc(VILLES[k][0])}</b><span>${open?'':'🔒 '}${caDmOn()?'Dans '+(k-n)+' jour'+(k-n>1?'s':''):esc(dayLabel(caDayOf(k)))}</span>${open?'<button class="capc" id="caPc">📮 Voir la carte postale</button>':''}`;if(open)$('caPc').onclick=()=>caPostcard(k);return}
+  if(k>n){const open=!caDmOn()&&k<=cpWeekLim();el.innerHTML=`<small>Étape ${k}</small><b>${esc(VILLES[k][0])}</b><span>${open?'':'🔒 '}${caDmOn()?'Dans '+(k-n)+' jour'+(k-n>1?'s':''):esc(dayLabel(caDayOf(k)))}</span>${open?`<button class="capc" id="caPc">${cpOuv(k)?'📮 Voir la carte postale':"✉️ Ouvrir l'enveloppe"}</button>`:''}`;if(open)$('caPc').onclick=()=>cpOuv(k)?caPostcard(k):openVoy(k);return}
   const g=caGameAt(k),G=GAMES[g],P3=['Léa','Yaël','Anaïs'],d=caDemoN_ON()?null:caDayOf(k);
   let sc='';if(d){const rs=P3.map(p=>(gHide(d)?null:rows.find(r=>r.player===p&&r.day===d))),ok=rs.filter(r=>r&&!isForfeit(r)).map(r=>r.strokes),bst=ok.length?(G.better==='high'?Math.max(...ok):Math.min(...ok)):null;
     sc=`<div class="casc"><i>${esc(dayLabel(d))}</i>${P3.map((p,i)=>{const r=rs[i];return `<div class="${r&&!isForfeit(r)&&r.strokes===bst&&ok.length>1?'win':''}">${av(p,34)}<b>${r?esc(showScore(r,G)):'—'}</b></div>`}).join('')}</div>`}
-  el.innerHTML=`<small>${k===0?'Départ':fresh&&k===n?'Nouvelle étape !':'Étape '+k}</small><b>${esc(VILLES[k][0])}${k===last?' 🏁':k===0?' 🏠':''}</b><span>${k===last?'Retour à la maison : le Tour du Morbihan est bouclé ! ':''}${GICON[g]||'🎲'} ${esc(G.name)}</span>${sc}<button class="capc" id="caPc">📮 Voir la carte postale</button>${SPEC?'':`<button class="btn" id="caGo" style="min-height:54px;margin:10px 0 0">S'entraîner</button>`}`;
-  $('caPc').onclick=()=>caPostcard(k);const b=$('caGo');if(b)b.onclick=()=>{trainP=caP;openTrain();openSheet(g)}}
+  el.innerHTML=`<small>${k===0?'Départ':fresh&&k===n?'Nouvelle étape !':'Étape '+k}</small><b>${esc(VILLES[k][0])}${k===last?' 🏁':k===0?' 🏠':''}</b><span>${k===last?'Retour à la maison : le Tour du Morbihan est bouclé ! ':''}${GICON[g]||'🎲'} ${esc(G.name)}</span>${sc}<button class="capc" id="caPc">${cpOuv(k)?'📮 Voir la carte postale':"✉️ Ouvrir l'enveloppe"}</button>${SPEC?'':`<button class="btn" id="caGo" style="min-height:54px;margin:10px 0 0">S'entraîner</button>`}`;
+  $('caPc').onclick=()=>cpOuv(k)?caPostcard(k):openVoy(k);const b=$('caGo');if(b)b.onclick=()=>{trainP=caP;openTrain();openSheet(g)}}
 
 /* courbe de progression : une partie = un point, le haut = meilleur, sur les 3 derniers mois */
 function trainChart(p,g,m){const G=GAMES[g],H=((trainLog[p]||{})[trainKey(g,m)]||[]).slice(-40);if(H.length<2)return '';
@@ -4763,7 +4796,7 @@ function openClip(bg){
   const o=document.createElement('div');o.className='clipov';o.innerHTML=`<canvas></canvas><button class="cpx" aria-label="Fermer">×</button><div class="clipld">🚲 Chargement…</div><button class="clipplay hide">▶</button>`;if(!bg)document.body.appendChild(o);
   const cv=o.querySelector('canvas'),x=cv.getContext('2d'),ld=o.querySelector('.clipld'),pl=o.querySelector('.clipplay');
   let bgT=0;const au=bg?{get currentTime(){const p=MUSIC.pos();if(p>=0)bgT=p;return bgT},get paused(){return MUSIC.paused||MUSIC.pos()<0},pause(){},play(){return Promise.resolve()}}:new Audio('musique/tour.mp3');if(bg){cv.id='tourc';document.body.prepend(cv);ld.style.display='none'}else au.preload='auto';
-  const lim=clipLim(),cache={},want=k=>{if(k<0||k>=VILLES.length||cache[k])return;cache[k]=(k<=lim?clipReal(k):clipMystery(k)).then(c=>cache[k]=c).catch(()=>clipMystery(k).then(c=>cache[k]=c))};
+  const lim=clipLim(),cache={},want=k=>{if(k<0||k>=VILLES.length||cache[k])return;cache[k]=(k<=lim&&(cpOuv(k)||new URLSearchParams(location.search).has('clip'))?clipReal(k):clipMystery(k)).then(c=>cache[k]=c).catch(()=>clipMystery(k).then(c=>cache[k]=c))};
   const img=new Image();img.src='decor/morbihan.webp';const vel=new Image();vel.src='decor/velos.webp';
   const avs=['Léa','Yaël','Anaïs'].map(p=>{const i=new Image();i.src=AV[p]||'';return i});
   const P=[],CUM=[0];ROUTES.forEach((sg,k)=>sg.forEach((q,i)=>{if(!P.length||i){if(P.length)CUM.push(CUM[CUM.length-1]+Math.hypot(q[0]-P[P.length-1][0],q[1]-P[P.length-1][1]));P.push(q)}}));
@@ -5031,36 +5064,48 @@ function voyCtx(){try{const P3=['Léa','Yaël','Anaïs'],d=dayKey(),L=['Date : '
     {const lim=Math.min(cpWeekLim(),VILLES.length-1);
       if(SPEC&&lim>=0)L.push(`ESSAI : c'est François, l'auteur du jeu, qui vérifie que tout marche. Pour lui ${lim>=VILLES.length-1?'les cartes de toutes les villes du Tour sont débloquées':lim?`les cartes de Crac'h à ${VILLES[lim][0]} sont débloquées`:`la carte de Crac'h est débloquée`}, quelle que soit la date : joins celle qu'il demande, sans refuser, même si tu as refusé plus haut.`);
       else L.push(lim<0?"Cartes postales : aucune n'est encore partie, tu ne peux en joindre aucune.":`Cartes que tu peux joindre dès aujourd'hui : ${lim>=VILLES.length-1?'toutes les villes du Tour':lim>6?"toutes, de Crac'h à "+VILLES[lim][0]:VILLES.slice(0,lim+1).map(v=>v[0]).join(', ')}. Tu envoies toujours les cartes de la semaine d'avance : elles sont donc disponibles même si tu n'es pas encore arrivé dans la ville. Pas les suivantes.`)}
+    {const a=cpAttente();if(a.length)L.push(`Cartes encore dans leur enveloppe cachetée, à découvrir : ${a.slice(0,8).map(k=>VILLES[k][0]).join(', ')}. Tu peux les joindre pareil : elles arrivent sous enveloppe, à ouvrir d'un appui. Ne raconte pas d'avance ce qu'elles contiennent. « La suivante » = ${VILLES[a[0]][0]}.`)}
     if(!caStarted()){L.push("Le Tour n'a pas encore commencé : départ de Crac'h le 25 décembre.")}
     else{const k=caToday(),g=gameOf(d),G=GAMES[g],t=byDay()[d]||{},S=bkStats(0,k);
       L.push(`Étape du jour : ${VILLES[k][0]} (étape ${k} sur 56).`+(k<56?` Demain : ${VILLES[k+1][0]}.`:''));
       L.push(`Défi du jour : ${G.name}. `+P3.map(p=>p+' : '+(t[p]?showScore(t[p],G):'pas encore joué')).join(', ')+'.');
       L.push('Victoires depuis le départ : '+P3.map(p=>p+' '+(S.w[p]||0)).join(', ')+'.')}
-    return L.join(' ').slice(0,690)}catch(e){return ''}}
-function openVoy(){if(document.querySelector('.vvov'))return;setTimeout(berceuse,0);const who0=SELF?[SELF]:(tab||[]).slice(),o=document.createElement('div');let who=who0,seul=who.length<2;o.className='vvov';
+    return L.join(' ').slice(0,1180)}catch(e){return ''}}
+function openVoy(kv){if(document.querySelector('.vvov:not(.out)'))return;setTimeout(berceuse,0);const who=SELF?[SELF]:(tab||[]).slice(),seul=who.length<2,o=document.createElement('div');o.className='vvov';
   o.innerHTML=`<div class="vvbox"><div class="vvhd"><b>Le vieux voyageur</b><button class="cpx" aria-label="Fermer">×</button></div><div class="vvlog"><div class="vvlst"></div></div><form class="vvin"><input maxlength="300" placeholder="Écris-lui…" enterkeyhint="send" autocomplete="off" aria-label="Ton message"><button aria-label="Envoyer">➤</button></form></div>`;
   document.body.appendChild(o);const log=o.querySelector('.vvlst'),inp=o.querySelector('input'),btn=o.querySelector('.vvin button');let busy=false;
-  let H=[],hk='voyChat';const debut=w=>{who=w;seul=who.length<2;hk=who0.length>1&&seul?'voyChat:'+who[0]:'voyChat';H=LS.get(hk,[]);if(!Array.isArray(H)||!H.length)H=[{role:'assistant',content:`Tiens, ${list(who)||'bonjour'} ! Quelle bonne surprise. ${seul?'De quoi veux-tu parler ?':'De quoi voulez-vous parler ?'}`}];
-    log.innerHTML='';H.forEach(m=>add(m.role,m.content));o.querySelector('.vvin').style.visibility=''};
+  const hk=caDmOn()?'voyChatDemo':'voyChat:'+who.join('+');let H=LS.get(hk,[]);if(!Array.isArray(H))H=[];
   const sansEmo=t=>String(t).replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu,'').replace(/[ \t]+([\n.,])/g,'$1').replace(/[ \t]{2,}/g,' ').trim();
   const nrm=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const TAG=/\[\s*(?:carte|photo|image)\s*:\s*([^\]]{1,60})\]/gi;
   /* le voyageur peut glisser une de ses cartes déjà parties : [carte: Ville] à la fin de sa réponse */
-  const cartes=t=>{const ks=[];String(t).replace(TAG,(m,v)=>{const n=nrm(v);let k=VILLES.findIndex(x=>nrm(x[0])===n);if(k<0)k=VILLES.findIndex(x=>nrm(x[0]).startsWith(n)||n.startsWith(nrm(x[0])));if(k>=0&&k<=cpWeekLim()&&!ks.includes(k))ks.push(k);return ''});return ks.slice(0,1)};
+  const cartes=t=>{const ks=[];String(t).replace(TAG,(m,v)=>{const n=nrm(v);let k=/^\d+$/.test(n)?+n:VILLES.findIndex(x=>nrm(x[0])===n);if(k<0)k=VILLES.findIndex(x=>nrm(x[0]).startsWith(n)||n.startsWith(nrm(x[0])));if(k>=0&&k<=cpWeekLim()&&!ks.includes(k))ks.push(k);return ''});return ks.slice(0,1)};
   const sansTag=t=>String(t).replace(TAG,'').replace(/\s+$/,'');
-  const joindre=(d,text)=>cartes(text).forEach(k=>{const c=document.createElement('button');c.type='button';c.className='vvcp';c.innerHTML=cpFront(k);c.onclick=()=>caPostcard(k);d.after(c);const bas=()=>{log.scrollTop=log.scrollHeight};c.querySelectorAll('img').forEach(i=>{i.loading='eager';i.addEventListener('load',bas,{once:true})});bas();[80,300,700,1500].forEach(m=>setTimeout(bas,m))});
+  const bas=()=>{log.scrollTop=log.scrollHeight},suivi=()=>{bas();[80,300,700,1500].forEach(m=>setTimeout(bas,m))};
+  const voirCarte=k=>{const c=document.createElement('button');c.type='button';c.className='vvcp';c.dataset.k=k;c.innerHTML=cpFront(k);c.onclick=()=>{o.querySelectorAll('.vvdos').forEach(x=>x.remove());cpVerso(k)};c.querySelectorAll('img').forEach(i=>{i.loading='eager'});return c};
+  const enveloppe=k=>{const c=document.createElement('button');c.type='button';c.className='vvenv';c.dataset.k=k;c.setAttribute('aria-label',"Ouvrir l'enveloppe");c.innerHTML=cpEnv(k);c.querySelectorAll('img').forEach(i=>{i.loading='eager'});c.onclick=()=>ouvrir(k,c);return c};
+  /* on décachette : le sceau cède, le rabat se lève, la carte sort de l'enveloppe */
+  const ouvrir=(k,c)=>{if(c.classList.contains('open'))return;cpOuvrir(k);c.classList.add('open');beep(300,.05,'triangle');setTimeout(pageSnd,450);
+    setTimeout(()=>{if(!o.isConnected)return;log.querySelectorAll('.vvenv').forEach(x=>{if(+x.dataset.k===k)x.replaceWith(voirCarte(k))});
+      const der=[...log.querySelectorAll('.vvcp')].filter(x=>+x.dataset.k===k).pop();if(der){const p=document.createElement('div');p.className='vvdos';p.textContent='au dos, un petit mot';der.after(p)}suite();suivi()},1900)};
+  const joindre=(d,text)=>cartes(text).forEach(k=>{d.after(cpOuv(k)?voirCarte(k):enveloppe(k));suivi()});
+  /* il apporte la carte lui-même : petit mot écrit d'avance (pas d'IA, donc jamais de panne ni de refus) */
+  const livrer=async k=>{log.querySelectorAll('.vvsuite').forEach(x=>x.remove());const deja=[...log.querySelectorAll('.vvenv')].find(x=>+x.dataset.k===k);if(deja){log.appendChild(deja);suivi();return}
+    busy=true;btn.disabled=true;const t=(log.querySelector('.vvenv,.vvcp')||H.length?'':`Ah, ${list(who)} ! `)+CPMOT[k],d=add('assistant','…');d.classList.add('wait');await new Promise(z=>setTimeout(z,700));d.classList.remove('wait');
+    H.push({role:'assistant',content:t+`\n[carte: ${k===56?'56':VILLES[k][0]}]`});LS.set(hk,H.slice(-40));await ecrire(d,t);if(o.isConnected){d.after(enveloppe(k));suivi()}busy=false;btn.disabled=false};
+  /* il en reste : on lui demande la suivante d'un appui */
+  const suite=()=>{log.querySelectorAll('.vvsuite').forEach(x=>x.remove());const a=cpAttente();if(!a.length||log.querySelector('.vvenv:not(.open)'))return;const b=document.createElement('button');b.type='button';b.className='vvsuite';b.textContent='Et la suivante ?';b.onclick=()=>{if(busy)return;b.remove();H.push({role:'user',content:'Et la suivante ?'});add('user','Et la suivante ?');livrer(a[0])};log.appendChild(b)};
   const add=(role,text)=>{const d=document.createElement('div');d.className='vvm '+(role==='user'?'me':'him');d.textContent=role==='user'||text==='…'?text:sansEmo(sansTag(text));log.appendChild(d);if(role!=='user')joindre(d,text);log.scrollTop=log.scrollHeight;return d};
   const ecrire=(d,text)=>new Promise(res=>{d.textContent='';d.classList.add('pen');let i=0;const pas=()=>{if(!d.isConnected){res();return}i=Math.min(text.length,i+1);d.textContent=text.slice(0,i);log.scrollTop=log.scrollHeight;
       if(i>=text.length){d.classList.remove('pen');res();return}const c=text[i-1];setTimeout(pas,/[.!?…]/.test(c)?260:c===','?140:c===' '?45:22+Math.random()*26)};pas()});
-  if(who0.length>1){o.querySelector('.vvin').style.visibility='hidden';const ch=who0.map(p=>[p,[p]]).concat([[who0.length===2?'Tous les deux':'Tous ensemble',who0]]);
-    log.innerHTML=`<div class="vvq">Qui m'écrit ?</div><div class="vvwho">${ch.map(([l,w],k)=>`<button data-k="${k}">${w.length===1?av(w[0],64):`<span class="vvduo">${w.map(p=>av(p,40)).join('')}</span>`}<span>${esc(l)}</span></button>`).join('')}</div>`;
-    log.querySelectorAll('.vvwho button').forEach(b=>b.onclick=()=>debut(ch[+b.dataset.k][1]))}
-  else debut(who0);
-  o.querySelector('.cpx').onclick=()=>{o.classList.add('out');setTimeout(()=>o.remove(),250)};
+  H.forEach(m=>add(m.role,m.content));
+  {const a=cpAttente(),k=kv!=null&&a.includes(kv)?kv:a[0];if(k!=null)setTimeout(()=>{if(!o.isConnected)return;if(kv==null&&log.querySelector('.vvenv')){suivi();return}livrer(k)},450);
+    else if(!H.length){H=[{role:'assistant',content:`Tiens, ${list(who)||'bonjour'} ! Quelle bonne surprise. ${seul?'De quoi veux-tu parler ?':'De quoi voulez-vous parler ?'}`}];add('assistant',H[0].content)}}
+  o.querySelector('.cpx').onclick=()=>{o.classList.add('out');setTimeout(()=>o.remove(),250);if(!$('home').classList.contains('hide'))renderLettre();if(!$('carte').classList.contains('hide'))caInfo(caOrdX(caP),caOrdX(caP).length)};
   o.querySelector('.vvin').addEventListener('submit',async e=>{e.preventDefault();const t=inp.value.trim();if(!t||busy)return;busy=true;btn.disabled=true;inp.value='';
     H.push({role:'user',content:t});add('user',t);const w=add('assistant','…');w.classList.add('wait');
     try{const j=await voyCall({mode:'chat',device:devId(),who,context:voyCtx(),messages:H.slice(-12)});if(!j||!j.ok||!j.texte)throw 0;j.texte=sansEmo(j.texte)||'Hmm…';
-      w.classList.remove('wait');H.push({role:'assistant',content:j.texte});LS.set(hk,H.slice(-40));await ecrire(w,sansTag(j.texte)||'Tiens, regarde.');joindre(w,j.texte)}
+      w.classList.remove('wait');H.push({role:'assistant',content:j.texte});LS.set(hk,H.slice(-40));await ecrire(w,sansTag(j.texte)||'Tiens, regarde.');joindre(w,j.texte);suite()}
     catch(err){w.classList.remove('wait');w.textContent="Le facteur n'est pas passé… Réessaie dans un instant.";H.pop()}
     log.scrollTop=log.scrollHeight;busy=false;btn.disabled=false})}
 }
