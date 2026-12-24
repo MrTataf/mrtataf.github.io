@@ -200,7 +200,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.94</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.95</span></div>
   </div>
 </div>
 
@@ -596,6 +596,9 @@ body:not(.deco-full) :is(#snow,#breizh,#crach,#ccar,#tps,#trio,#rnm,#cal,#tourc,
 .vvin{display:flex;gap:8px;padding-top:10px}
 .vvcp{align-self:flex-start;width:86%;background:none;border:0;box-shadow:none;padding:0;min-height:0;transform:rotate(-2deg);margin:4px 0 10px 8px;filter:drop-shadow(0 3px 5px #3a200a73);animation:cpIn .5s both;flex:none}.vvcp .cpcard,.vvcp .cpcard.cpfull,.evc .cpcard,.evc .cpcard.cpfull{box-shadow:none!important}.vvcp .cpcard{width:100%;pointer-events:none}
 .tslide h2,.tslide p{text-wrap:balance}
+.cpalb .cpalw h2{padding-right:52px;text-align:left}
+.cpalb>.cpx{background:#0b1622d9;box-shadow:0 0 0 2px #ffffff40;z-index:5}
+.cprech{position:sticky;top:-4px;z-index:4;margin:0 60px 18px 0}.cprech input{color-scheme:light;width:100%;height:48px;border:0;border-radius:24px;padding:0 20px;font:700 16px Nunito,sans-serif;background:#fbf6ea;color:#1f3a5a;box-shadow:0 4px 14px #0007;outline-offset:2px}
 .vvdos{align-self:flex-start;margin:-10px 0 4px 14px;color:#2e1a0c;opacity:.75;font:600 21px/1.1 "Caveat",cursive;animation:cpIn .6s .5s both}.vvdos::before{content:'↻ '}
 .vvsuite{align-self:flex-end;background:none;border:0;box-shadow:none;min-height:0;padding:8px 2px;color:#1d3f7a;font:14px/1.6 "Homemade Apple",cursive;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:6px;flex:none;animation:cpIn .6s .9s both}
 /* l'enveloppe cachetée */
@@ -4556,8 +4559,14 @@ function caPostcard(k){const o=document.createElement('div');o.className='cpov';
   document.body.appendChild(o);const close=()=>{o.classList.add('out');setTimeout(()=>o.remove(),300)};o.onclick=e=>{const cd=e.target.closest('.cpcard');if(cd&&!e.target.closest('.cpmenu')){cpMenu(+cd.dataset.cp,cd);return}if(e.target===o||e.target.closest('.cpx'))close();else if(e.target.closest('#cpAll')){o.remove();caAlbum()}};beep(520,.05,'triangle')}
 /* l'album : toutes les cartes reçues, avec les scores à côté */
 function caAlbum(){const n=cpWeekLim(),n0=SPEC||caStarted()?n+1:0,o=document.createElement('div');o.className='cpov cpalb';
-  o.innerHTML=`<div class="cpalw"><h2>📮 Les cartes postales <small>${n0-cpAttente().length}/${VILLES.length}</small></h2>${n0?Array.from({length:n0},(_,i)=>n-i).map(k=>`<div class="cprow" data-k="${k}">${cpOuv(k)?cpFront(k):`<button class="vvenv cpferm" data-env="${k}" aria-label="Ouvrir l'enveloppe">${cpEnv(k).replace(/<span class="evc">[\s\S]*?<\/span><span class="evf">/,'<span class="evf">')}</button>`}${cpInfo(k)}</div>`).join(''):'<p class="cpnone">La première arrive le 25 décembre, depuis Crac\'h !</p>'}</div><button class="cpx" aria-label="Fermer">×</button>`;
-  document.body.appendChild(o);o.onclick=e=>{const ev=e.target.closest('[data-env]');if(ev){o.remove();openVoy(+ev.dataset.env);return}const cd=e.target.closest('.cpcard');if(cd&&!e.target.closest('.cpmenu')){cpMenu(+cd.dataset.cp,cd);return}if(e.target.closest('.cpx')){o.classList.add('out');setTimeout(()=>o.remove(),300)}}}
+  o.innerHTML=`<div class="cpalw"><h2>📮 Les cartes postales <small>${n0-cpAttente().length}/${VILLES.length}</small></h2>${n0>5?'<div class="cprech"><input type="search" placeholder="Chercher une ville…" aria-label="Chercher une carte" autocomplete="off" enterkeyhint="search"></div>':''}${n0?Array.from({length:n0},(_,i)=>n-i).map(k=>`<div class="cprow" data-k="${k}">${cpOuv(k)?cpFront(k):`<button class="vvenv cpferm" data-env="${k}" aria-label="Ouvrir l'enveloppe">${cpEnv(k).replace(/<span class="evc">[\s\S]*?<\/span><span class="evf">/,'<span class="evf">')}</button>`}${cpInfo(k)}</div>`).join(''):'<p class="cpnone">La première arrive le 25 décembre, depuis Crac\'h !</p>'}</div><button class="cpx" aria-label="Fermer">×</button>`;
+  document.body.appendChild(o);
+  /* recherche : ville ou date, sans se soucier des accents ni des tirets */
+  {const q=o.querySelector('.cprech input'),nz=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/œ/g,'oe').replace(/['’]/g,'').replace(/\bst\b/g,'saint').replace(/[^a-z0-9]+/g,' ').trim();
+    if(q){const L=[...o.querySelectorAll('.cprow')].map(x=>{const k=+x.dataset.k;return[x,' '+nz(VILLES[k][0]),' '+nz(dayLabel(caDayOf(k)))]}),vide=document.createElement('p');vide.className='cpnone';vide.textContent='Aucune carte';vide.style.display='none';o.querySelector('.cpalw').appendChild(vide);
+      q.addEventListener('input',()=>{const v=nz(q.value),w=v.split(' ').filter(Boolean),ville=L.some(l=>l[1].includes(' '+v));let n=0;L.forEach(([x,t,d])=>{const ok=!v||(ville?t.includes(' '+v):w.every(m=>(t+d).includes(' '+m)));x.style.display=ok?'':'none';if(ok)n++});vide.style.display=n?'none':'';o.scrollTop=0});
+      q.addEventListener('keydown',e=>{if(e.key==='Enter')q.blur()})}}
+  o.onclick=e=>{const ev=e.target.closest('[data-env]');if(ev){o.remove();openVoy(+ev.dataset.env);return}const cd=e.target.closest('.cpcard');if(cd&&!e.target.closest('.cpmenu')){cpMenu(+cd.dataset.cp,cd);return}if(e.target.closest('.cpx')){o.classList.add('out');setTimeout(()=>o.remove(),300)}}}
 
 /* =================== LE DOS DES CARTES POSTALES : un petit mot écrit à la main, comme en 1950 =================== */
 const CPPS=["Léa, garde bien cette carte, elle ira dans ta collection !", "Yaël, j'ai pensé à toi en voyant ça : tu aurais adoré.", "Anaïs, je compte sur toi pour surveiller les deux autres !", "Léa, Yaël, Anaïs : j'ai vu vos scores d'hier… pas mal du tout !", "Yaël, je t'ai gardé une place dans ma valise pour la prochaine fois.", "Anaïs, tu aurais sûrement trouvé le plus beau coin pour une photo.", "Léa, si tu passes un jour par ici, pense à moi.", "Yaël et Anaïs, partagez bien la tablette, hein !", "Léa, on m'a demandé de tes nouvelles. J'ai dit que tu étais en tête… pour l'instant !", "Anaïs, j'ai acheté une crêpe et j'ai pensé à toi.", "Yaël, le vent soufflait si fort que j'ai failli perdre mon chapeau !", "Léa, je te garde un caillou de la plage. Promis.", "Tous les trois : ne trichez pas pendant que je ne regarde pas !", "Anaïs, il paraît que tu es redoutable aux jeux… on verra bien !", "Yaël, j'ai croisé un chien qui te ressemblait. Je plaisante !", "Léa, Yaël, Anaïs : je vous imagine penchés sur la tablette, et ça me fait sourire.", "Anaïs et Léa, je compte sur vous pour battre Yaël aujourd'hui.", "Yaël, n'oublie pas de jouer ta partie du jour !", "Je vous embrasse fort tous les trois, Léa, Yaël et Anaïs."];
