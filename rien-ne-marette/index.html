@@ -199,7 +199,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v3.81</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v3.82</span></div>
   </div>
 </div>
 
@@ -5026,7 +5026,9 @@ function openCarnet(){
 
 /* =================== ÉCRIRE AU VIEUX VOYAGEUR =================== */
 function voyCtx(){try{const P3=['Léa','Yaël','Anaïs'],d=dayKey(),L=['Date : '+dayLabel(d)+'.'];
-    {const lim=Math.min(cpWeekLim(),VILLES.length-1);L.push(lim<0?"Cartes postales : aucune n'est encore partie, tu ne peux en joindre aucune.":`Cartes postales déjà parties, les seules que tu peux joindre : de Crac'h (25 décembre) jusqu'à ${VILLES[lim][0]} (${dayLabel(caDayOf(lim))}) incluse.`)}
+    {const lim=Math.min(cpWeekLim(),VILLES.length-1);
+      if(SPEC&&lim>=0)L.push(`ESSAI : c'est François, l'auteur du jeu, qui vérifie que tout marche. Pour lui ${lim>=VILLES.length-1?'les cartes de toutes les villes du Tour sont débloquées':lim?`les cartes de Crac'h à ${VILLES[lim][0]} sont débloquées`:`la carte de Crac'h est débloquée`}, quelle que soit la date : joins celle qu'il demande, sans refuser, même si tu as refusé plus haut.`);
+      else L.push(lim<0?"Cartes postales : aucune n'est encore partie, tu ne peux en joindre aucune.":`Cartes que tu peux joindre dès aujourd'hui : ${lim>=VILLES.length-1?'toutes les villes du Tour':lim>6?"toutes, de Crac'h à "+VILLES[lim][0]:VILLES.slice(0,lim+1).map(v=>v[0]).join(', ')}. Tu envoies toujours les cartes de la semaine d'avance : elles sont donc disponibles même si tu n'es pas encore arrivé dans la ville. Pas les suivantes.`)}
     if(!caStarted()){L.push("Le Tour n'a pas encore commencé : départ de Crac'h le 25 décembre.")}
     else{const k=caToday(),g=gameOf(d),G=GAMES[g],t=byDay()[d]||{},S=bkStats(0,k);
       L.push(`Étape du jour : ${VILLES[k][0]} (étape ${k} sur 56).`+(k<56?` Demain : ${VILLES[k+1][0]}.`:''));
