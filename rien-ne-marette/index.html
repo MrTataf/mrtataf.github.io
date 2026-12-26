@@ -200,7 +200,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v4.7</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v4.8</span></div>
   </div>
 </div>
 
@@ -3453,7 +3453,7 @@ function renderAdmin(d){
   <div class="abox"><h3>Journées gagnées</h3><div class="kpis">${PLAYERS.map(p=>`<div><b style="color:${COL[p]}">${w[p]}</b>${esc(p)}</div>`).join('')}</div></div>
   <div class="abox"><h3>Qui joue ?</h3>${PLAYERS.map(p=>`<div class="arow"><span style="display:flex;gap:10px;align-items:center">${av(p,40)}<span><b>${esc(p)}</b><br><small>Dernière activité : ${esc(last(p))}</small></span></span><span style="text-align:right"><b>${plays(p)}</b> défis<br><small>${trains(p)} entraînements · ${sc.filter(r=>r.player===p).reduce((a,r)=>a+Math.max(0,(r.tries||1)-1),0)} jokers</small></span></div>`).join('')}
     <p style="margin-top:10px">Dernière ouverture : tablette Léa ${esc(lastOpen('tab:Léa'))} · tablette Yaël &amp; Anaïs ${esc(lastOpen('tab:Yaël+Anaïs'))}</p></div>
-  <div class="abox"><h3>Les 14 derniers jours</h3><p><span style="color:var(--yel)">■</span> défis joués &nbsp; <span style="color:#4cc3ff">■</span> ouvertures de l'appli</p><div class="bars">${act.map(a=>`<div class="bar"><span>${esc(shortDay(a.k).replace(/\.$/,''))}</span><span><i style="width:${a.p/mx*100}%"></i><i class="o" style="width:${a.o/mx*100}%;margin-top:3px"></i></span><span>${a.p}/${a.o}</span></div>`).join('')}</div></div>
+  <div class="abox"><h3>Les 14 derniers jours</h3><p><span style="color:var(--yel)">■</span> défis joués &nbsp; <span style="color:#4cc3ff">■</span> ouvertures de l'appli</p><div class="bars">${act.map(a=>`<div class="bar"><span>${esc(shortDay(a.k).replace(/\.$/,''))}</span><span><i style="width:${a.p/mx*100}%"></i><i class="o" style="width:${a.o/mx*100}%;margin-top:3px"></i></span><span style="display:flex;flex-direction:column;gap:3px;font-weight:800;line-height:14px;text-align:right"><b style="color:var(--yel)">${a.p}</b><b style="color:#4cc3ff">${a.o}</b></span></div>`).join('')}</div></div>
   <details class="abox"><summary><h3>Records par jeu</h3></summary><div class="scroll"><table class="ptbl"><tr><th>Jeu</th>${PLAYERS.map(p=>`<th>${esc(p)}</th>`).join('')}</tr>${rec.map(([g,v])=>`<tr><td>${esc(GAMES[g].name)}</td>${v.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div></details>
   <details class="abox"><summary><h3>Derniers scores (${sc.length})</h3></summary>${info('Chaque défi joué, du plus récent au plus ancien. « Supprimer » efface un seul score (par exemple une partie ratée par erreur) : il faut appuyer deux fois.')}${sc.length?sc.slice(0,60).map(r=>`<div class="arow"><span><b>${esc(r.player)}</b> · ${esc(GAMES[r.game]?.name||r.game)} · ${esc(GAMES[r.game]?showScore(r,GAMES[r.game]):r.strokes)}<br><small>Défi du ${esc(shortDay(r.day))} · joué ${esc(fdt(r.created_at))}</small></span><button data-del="${+r.id}">Supprimer</button></div>`).join(''):'<p>Aucun score pour l\'instant.</p>'}</details>
 
