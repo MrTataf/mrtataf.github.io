@@ -200,7 +200,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v4.4</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v4.5</span></div>
   </div>
 </div>
 
@@ -1037,7 +1037,15 @@ async function pull(){
   LS.set('rows',rows);
 }
 async function push(rec){if(OFF){const sr=LS.get('simRows',[]);sr.push(rec);LS.set('simRows',sr);return true}try{const r=await fetch(`${SB_URL}/rest/v1/${TABLE}`,{method:'POST',headers:{...hdr,Prefer:'return=minimal'},body:JSON.stringify(rec)});return r.ok||r.status===409}catch(e){return false}}
-async function flush(){await jokerFlush();const q=LS.get('pending',[]);if(!q.length)return;const left=[],limit=dayKey(new Date(Date.now()-2*864e5));for(const rec of q)if(!(await push(rec))&&rec.day>=limit)left.push(rec);LS.set('pending',left)}
+/* envois en attente : l'un après l'autre, et on ne retire de la file que ce qui est bien parti */
+let flC=Promise.resolve(),trC=Promise.resolve();
+async function flushRun(){await jokerFlush();const limit=dayKey(new Date(Date.now()-2*864e5));
+  for(const rec of LS.get('pending',[]))if((await push(rec))||rec.day<limit)LS.set('pending',LS.get('pending',[]).filter(x=>!(x.day===rec.day&&x.player===rec.player)));
+  await trainFlush()}
+function flush(){return flC=flC.then(flushRun).catch(()=>{})}
+/* les records d'entraînement faits sans internet partent tout seuls au retour de la connexion */
+async function trainFlushRun(){for(let n=0;n<200;n++){const q=LS.get('trq',[]);if(!q.length)return;const r=await rpc('duel_train_score',q[0]);if(!r.ok&&r.net&&!/\(4\d\d\)/.test(r.error||''))return;LS.set('trq',LS.get('trq',[]).slice(1))}}
+function trainFlush(){return trC=trC.then(trainFlushRun).catch(()=>{})}
 
 /* =================== abandon =================== */
 /* quitter ou fermer l'appli en pleine partie = perdu : on enregistre le pire score possible, marqué holes:[-1] */
@@ -5009,7 +5017,7 @@ function startTraining(p,g,m){trainCtx={p,g,mult:m};openGame(p,g)}
 const trainCanSend=p=>GUEST?p===GUEST:(!VISIT&&!isAdminDevice());
 function trainSave(p,g,mult,score){const k=trainKey(g,mult),old=trainBest(p,g,mult),hi=GAMES[g].better==='high',better=old==null||(hi?score>old:score<old);
   if(better){(trainRec[p]=trainRec[p]||{})[k]=score;LS.set('trainRec',trainRec)}
-  if(trainCanSend(p))rpc('duel_train_score',{p_player:p,p_game:g,p_mult:mult,p_score:Math.round(score)});
+  if(trainCanSend(p)){const q=LS.get('trq',[]);q.push({p_player:p,p_game:g,p_mult:mult,p_score:Math.round(score)});LS.set('trq',q.slice(-200));trainFlush()}
   {const L=((trainLog[p]=trainLog[p]||{})[k]=trainLog[p][k]||[]);L.push([score,Date.now()]);const lim=Date.now()-90*864e5;trainLog[p][k]=L.filter(e=>e[1]>lim).slice(-200);LS.set('trainLog',trainLog)}
   return {old,better}}
 function trainEnd(score,G){
@@ -5051,7 +5059,7 @@ function roulette(next){const d=dayKey(),g=gameOf(d);LS.set('roulDay',d);const i
 
 async function home(){if(cur&&!cur.finished){try{cur.stop&&cur.stop()}catch(e){}}cur=null;go('home');renderHome();logOpen();await flush();await pull();renderHome();pushRefresh();checkInbox();if($('home').classList.contains('hide')===false&&rouletteDue())roulette(()=>{if(online!==false&&!maybePodium())checkTrophies()});else if(online!==false&&$('home').classList.contains('hide')===false){if(!maybePodium())checkTrophies()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('player').classList.contains('hide'))ambi(false);if(!document.hidden&&!$('home').classList.contains('hide'))home()});
-addEventListener('online',()=>{flush()});
+addEventListener('online',async()=>{await flush();if(!tab||(cur&&!cur.finished))return;await pull();if(!$('home').classList.contains('hide'))renderHome()});
 let homeDay=dayKey();setInterval(()=>{if(document.hidden||$('home').classList.contains('hide')||!tab)return;if(dayKey()!==homeDay){homeDay=dayKey();home()}else renderHome()},60000);
 try{if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js')}catch(e){}
 $('slogo').src=$('logo').src;
