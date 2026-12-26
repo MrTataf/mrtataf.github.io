@@ -200,7 +200,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
       <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt=""><b>Billes Malines</b></a>
       <a class="mapp" href="https://mrtataf.github.io/bong/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong/icon-192.png" alt=""><b>BONG Duel</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v4.6</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v4.7</span></div>
   </div>
 </div>
 
@@ -4994,11 +4994,11 @@ function trainChart(p,g,m){const G=GAMES[g],H=((trainLog[p]||{})[trainKey(g,m)]|
 /* records des trois joueurs pour ce jeu et cette difficulté : visibles seulement si le joueur a fait son défi du jour */
 /* record connu d'un joueur : le meilleur entre ce que cet appareil a en mémoire et ce que dit le serveur */
 function trainAny(q,k,hi){const v=[(trainRec[q]||{})[k],(trainOth[q]||{})[k]].filter(x=>x!=null);return v.length?(hi?Math.max(...v):Math.min(...v)):undefined}
-function trainBoard(p,g,m){const G=GAMES[g],hi=G.better==='high',k=trainKey(g,m),open=GUEST?!!gMine(dayKey()):VISIT||rows.some(r=>r.day===dayKey()&&r.player===p);
+function trainBoard(p,g,m){const G=GAMES[g],hi=G.better==='high',k=trainKey(g,m);
   const rec=q=>trainAny(q,k,hi),inv=[...new Set([...(SELF?[SELF]:[]),...Object.keys(trainOth),...Object.keys(trainRec)])].filter(q=>!PLAYERS.includes(q)&&(q===SELF||rec(q)!=null)).sort((x,y)=>x.localeCompare(y));
   const all=PLAYERS.map(q=>[q,rec(q)]),gs=inv.map(q=>[q,rec(q)]),v=[...all,...gs].filter(e=>e[1]!=null).map(e=>e[1]),top=v.length?(hi?Math.max(...v):Math.min(...v)):null;
-  const cell=([q,b])=>{const lock=!open&&q!==p;return `<div class="tbd${q===p?' me':''}${lock?' lock':''}">${!lock&&b!=null&&b===top&&v.length>1?'<i>👑</i>':''}${av(q,40)}<b>${esc(q)}</b><small>${lock?'🔒':b!=null?esc(G.fmt(b,m)):'–'}</small></div>`};
-  return `<div class="tboard">${all.map(cell).join('')}</div>${gs.length?`<small class="tbsep">Les invités</small><div class="tboard">${gs.map(cell).join('')}</div>`:''}${open?'':'<small class="tbhint">Joue ton défi du jour pour voir leurs records</small>'}`}
+  const cell=([q,b])=>{return `<div class="tbd${q===p?' me':''}">${b!=null&&b===top&&v.length>1?'<i>👑</i>':''}${av(q,40)}<b>${esc(q)}</b><small>${b!=null?esc(G.fmt(b,m)):'–'}</small></div>`};
+  return `<div class="tboard">${all.map(cell).join('')}</div>${gs.length?`<small class="tbsep">Les invités</small><div class="tboard">${gs.map(cell).join('')}</div>`:''}`}
 function openSheet(g){const G=GAMES[g],ms=FIXED.includes(g)?[1]:MULTS;trainSel={g,m:1};
   const draw=()=>{$('tsBody').innerHTML=`<div class="tsi">${GICON[g]||'🎲'}</div><h2>${esc(G.name)}</h2><small class="pk">${esc(G.kind)}</small>
     <div class="tmults" style="grid-template-columns:repeat(${ms.length},minmax(0,1fr))">${ms.map(m=>{const b=trainBest(trainP,g,m);return `<button class="tmult ${m===trainSel.m?'on':''}" data-m="${m}"><b>${m===1?'Normal':'×'+m}</b><small>${b!=null?'★ '+esc(G.fmt(b,m)):'–'}</small></button>`}).join('')}</div>
