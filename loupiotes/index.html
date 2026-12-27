@@ -3,7 +3,7 @@
 <title>Loupiotes</title>
 <meta name="claude:search" content="Loupiotes, un jeu mobile de réflexion en 2D où des petites lumières marchent toutes seules et où l'on donne des métiers (tunnel, pont, puits, bulle, ressort) pour les guider jusqu'à la grande lanterne. 60 niveaux dans 6 mondes, décor à creuser, jeu de sauvetage de foule.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0b1a24"><meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1a24"><meta name="color-scheme" content="dark"><meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="60 niveaux pour guider les petites lumières jusqu'à la lanterne.">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
@@ -12,7 +12,7 @@
 @font-face{font-family:'Titan One';src:url(titre.woff2) format('woff2');font-display:block}
 @font-face{font-family:Nunito;src:url(texte.woff2) format('woff2');font-weight:200 1000;font-display:block}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-:root{--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+:root{color-scheme:dark;--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
 html,body{margin:0;height:100%;overflow:hidden;background:#0b1a24;color:#fff8e4;font:800 16px Nunito,system-ui,sans-serif;overscroll-behavior:none}
 button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
 [hidden]{display:none!important}
@@ -33,7 +33,7 @@ h1,h2,.big{font-family:'Titan One',Nunito,sans-serif;font-weight:400;margin:0;li
 #title h1{font-size:min(17vw,92px);color:#ffe9ab;text-shadow:0 4px 0 #c46a1d,0 0 44px #ffb84d;letter-spacing:.01em}
 #title small{position:absolute;bottom:calc(14px + var(--b));opacity:.55}
 </style>
-<div id="title" class="scr"><h1>Loupiotes</h1><button class="go" id="play">Jouer</button><small>MrTataf · v3.1</small></div>
+<div id="title" class="scr"><h1>Loupiotes</h1><button class="go" id="play">Jouer</button><small>MrTataf · v3.2</small></div>
 
 <style>
 #map{overflow-y:auto;background:#07121b;padding-bottom:calc(30px + var(--b))}
@@ -794,6 +794,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(k=='snd'){SV.snd=SV.snd?0:1;save();if(AC){mus.gain.value=SV.snd?.3:0;sfxG.gain.value=SV.snd?.55:0}sndUI()}ui()});
 const sb=document.createElement('button');sb.className='ib';sb.dataset.a='snd';sb.setAttribute('aria-label','Son');$('#mh').insertBefore(sb,$('#mh .tot'));const sndUI=()=>sb.innerHTML=svg(SV.snd?'snd':'mute');sndUI();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(AC)AC.suspend();if(!G.demo&&G.S&&!G.over){G.pause=true;ui()}}else if(AC)AC.resume()});
+/* certains téléphones oublient au lancement que le décor doit passer sous la caméra : on le redemande */
+const vpm=$('meta[name=viewport]'),VPC=vpm.content;let vpT=0;
+const bande=()=>matchMedia('(display-mode: fullscreen),(display-mode: standalone)').matches&&innerHeight>innerWidth&&screen.height-innerHeight>8&&safeT()<1;
+function plein(){if(vpT||!bande())return;vpm.content=VPC.replace('viewport-fit=cover','viewport-fit=auto');vpT=setTimeout(()=>{vpm.content=VPC;vpT=setTimeout(()=>{vpT=0;size()},120)},90)}
+for(const d of[150,700,1600,3000,5000])setTimeout(plein,d);
+for(const e of['focus','pageshow','orientationchange'])addEventListener(e,()=>setTimeout(plein,250));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(plein,250)});
+document.addEventListener('pointerup',()=>setTimeout(plein,60));
 addEventListener('resize',size);size();load(7,1);requestAnimationFrame(frame);
 
 if('serviceWorker' in navigator&&location.protocol=='https:')navigator.serviceWorker.register('sw.js');
