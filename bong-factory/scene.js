@@ -191,10 +191,10 @@ export function image(dt,s){temps+=dt;const L=s.L,k=1-Math.exp(-dt*4);px+=(tx-px
     if(e.eng)e.eng.rotation.z=a*1.4});
   for(const y of dyn.gy){const v=marche?7:2,a=temps*v*y.s;y.m.color.set('#ff2a08').multiplyScalar(1.6+1.4*Math.max(0,Math.cos(a)));y.f.rotation.y=a;y.f.material.opacity=marche?.75:.4}
   if(dyn.cab)dyn.cab.color.set(s.ouvert?'#2dff6a':'#7f8d99').multiplyScalar(s.ouvert?.95:.6);
-  s.bacs.forEach((t,i)=>{if(t&&t.x!==i)return;if(!t){const v=(marche?7:1.2)*dt;dyn.br[i][0].rotation.z-=v;dyn.br[i][1].rotation.z+=v;return}const d=dyn.bac[i],r=s.etat==='gagne'?0:t.n-t.recu,ok=r<=0&&!t.mal,cl=temps%.36<.18;d.led.color.set(t.mal?'#ff1a08':LUEUR[t.c]).multiplyScalar(t.mal?(cl?2.4:.3):ok?2.2+.6*Math.sin(temps*8):1.15);d.v.material.uniforms.k.value=ok?.1:0;d.but.visible=!ok;d.but.material.opacity=.55+.3*Math.sin(temps*4);ecrire(d.a,s.etat==='gagne'?'ok':t.recu?(t.recu>=t.n?String(t.recu):t.recu+'/'+t.n):String(t.n),t.mal?'#ff5a44':LUEUR[t.c],t.mal)});
+  s.bacs.forEach((t,i)=>{if(t&&t.x!==i)return;if(!t){const v=(marche?7:1.2)*dt;dyn.br[i][0].rotation.z-=v;dyn.br[i][1].rotation.z+=v;return}const d=dyn.bac[i],r=s.etat==='gagne'?0:t.n-t.recu,ok=r<=0&&!t.mal,cl=temps%.36<.18;d.led.color.set(t.mal?'#ff1a08':LUEUR[t.c]).multiplyScalar(t.mal?(cl?2.4:.3):ok?2.2+.6*Math.sin(temps*8):1.15);d.v.material.uniforms.k.value=ok?.1:0;d.but.visible=!ok;d.but.material.opacity=.55+.3*Math.sin(temps*4);ecrire(d.a,s.etat==='gagne'?'ok':t.recu?(t.recu>=t.n?String(t.recu):Math.max(0,t.recu)+'/'+t.n):String(t.n),t.mal?'#ff5a44':LUEUR[t.c],t.mal)});
   // billes
   nb=0;for(const b of s.billes)bille(X(b.x),-b.y,b.z||0,b.c,-(b.x*8+(b.s||0)),b.y*5+(b.s||0));
-  s.lb.forEach(t=>{for(const q of t.b)bille(X(t.m)+q.x,-L.h-q.y,q.z,q.c,q.x*8,q.y*8+q.z*8)});
+  s.lb.forEach(t=>{for(const q of t.b)bille(X(t.m)+q.x,-L.h-q.y,q.z,q.c,q.x*8,q.y*8+q.z*8,q.c!==t.c&&s.etat==='rate'?1.25+.3*Math.sin(temps*8):1)});
   s.trem.forEach(t=>{const n=t.f.length-t.i,v=marche&&n?1:0;for(let j=0;j<Math.min(n,56);j++){const a=AN[j];const low=a[2]<1;bille(X(t.x+.5)+a[0]*(low?.8:1)+(v?Math.sin(temps*50+j)*.006:0),.4+a[2]*.185+(v?Math.sin(temps*61+j*3)*.006:0),a[1]*(low?.8:1),t.f[t.i+j],j,j*2)}});
   for(const q of s.chute)bille(X(q.x),-q.y,q.z||0,q.c,q.x*6,q.y*6,q.r||1);
   billes.count=nb;billes.instanceMatrix.needsUpdate=true;billes.instanceColor.needsUpdate=true;
