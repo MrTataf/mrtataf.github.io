@@ -67,7 +67,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 <script src="moteur.js"></script><script src="niveaux.js"></script>
 <script>
 'use strict';
-const VERSION='2.1', URLJ='https://mrtataf.github.io/bong-factory/';
+const VERSION='2.2', URLJ='https://mrtataf.github.io/bong-factory/';
 const API='https://wnslwzysltikdmxxqmop.supabase.co/rest/v1/rpc/usine_', CLE='sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6';
 const FR=(navigator.language||'').toLowerCase().startsWith('fr');
 const T=FR?{jouer:'JOUER',jour:'DÉFI DU JOUR',niv:'NIVEAUX',niveau:'NIVEAU',suite:'SUIVANT',monde:'ATELIER',part:'PARTAGER',pseudo:'TON PSEUDO',ok:'C’EST PARTI',sans:'Jouer sans classement',pris:'Déjà pris',court:'2 lettres minimum',reseau:'Pas de connexion',vide:'Personne n’a encore fini. À toi !',sur:'sur',proch:'Prochain défi dans',eff:'Supprimer mon pseudo',effok:'Supprimer ton pseudo et tes temps ?',rang:'CLASSEMENT',class:'CLASSEMENT',hors:'Classement indisponible hors connexion'}
@@ -173,7 +173,7 @@ $('ind').onclick=()=>{audio();if(S.etat==='marche'||S.etat==='gagne')return;if(S
 function gagne(){if(ecran!=='jeu')return;if(S.jour){finJour();return}
   const n=Math.max(1,4-S.essais),neuf=!sv.e[S.n];sv.e[S.n]=Math.max(sv.e[S.n]||0,n);if(neuf&&Object.keys(sv.e).length%5===0)sv.h++;garder();
   $('s3').innerHTML=[0,1,2].map(i=>etoile.replace('<svg','<svg class="'+(i<n?'x':'')+'"')).join('');$('suite').textContent=T.suite;$('jeu').hidden=true;$('fin').hidden=false}
-function niveau(n){demo=false;$('fin').hidden=true;S=null;charger(NIVEAUX[n],Math.floor(n/10),{n});if(n===0)S.main=S.st.findIndex((s,i)=>s!==S.sol[i]);$('ti').textContent=T.niveau+' '+(n+1);$('jeu').hidden=false;sv.der=n;garder();boutons();if(ecran!=='jeu')aller('jeu')}
+function niveau(n){demo=false;$('fin').hidden=true;S=null;charger(NIVEAUX[n],Math.floor(n/10),{n});if(n===0||n===30)S.main=S.st.findIndex((s,i)=>s!==S.sol[i]&&(!n||S.L.p[i].k==='S'));$('ti').textContent=T.niveau+' '+(n+1);$('jeu').hidden=false;sv.der=n;garder();boutons();if(ecran!=='jeu')aller('jeu')}
 $('refaire').onclick=()=>niveau(S.n);
 $('suite').onclick=()=>{const n=S.n+1;if(n<300&&ouvert(Math.floor(n/10)))niveau(n);else history.back(),setTimeout(()=>aller('niveaux'),60)};
 function prochain(){for(let i=0;i<300;i++)if(!sv.e[i]&&ouvert(Math.floor(i/10)))return i;for(let i=0;i<300;i++)if((sv.e[i]||0)<3&&ouvert(Math.floor(i/10)))return i;return 0}
