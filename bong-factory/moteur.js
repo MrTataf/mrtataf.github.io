@@ -3,7 +3,7 @@
 // R aiguillage · T trappe · C tapis · F trieur · S emplacement · G roue · X rampe fixe · P peinture · B bouton · D porte · M calcul (v = 2, 3 : multiplie ; -2 : une sur deux ; -10 : les dix premières)
 (function(r){
 const TOUCH='RTCFS', N=6;
-function lire(a){return {w:a[0],h:a[1],src:a[2],tk:a[3],sol:a[5],max:a[6],p:a[4].map(q=>({k:q[0],x:q[1],y:q[2],s:q[3],v:q[4]||0,l:q[5]||1,g:q[6]||0}))}}
+function lire(a){return {w:a[0],h:a[1],src:a[2],tk:a[3],sol:a[5],max:a[6],direct:a[7]||[],plan:a[8],p:a[4].map(q=>({k:q[0],x:q[1],y:q[2],s:q[3],v:q[4]||0,l:q[5]||1,g:q[6]||0}))}}
 function carte(L){const o=new Int16Array(L.w*L.h).fill(-1);L.p.forEach((p,i)=>{for(let j=0;j<p.l;j++)o[p.y*L.w+p.x+j]=i});return o}
 // où part une bille de couleur c : décalage de colonne (null = roue, une sur deux)
 function sortie(p,s,x,c){switch(p.k){
@@ -31,7 +31,7 @@ function sim(L,o,st,vu){const {w,h,p}=L;let ouvert=false,f,bloque;const db=p.fin
   return {bas:f.subarray(h*w*N),bloque}}
 // résultat d'un réglage : 0 = perdu, sinon 1 à 3 étoiles selon les billes sauvées
 function etoiles(L,total){const m=L.tk.reduce((a,t)=>a+t[2],0);return total>=L.max?3:total>=(m+L.max)/2?2:1}
-function note(L,o,st){const r=sim(L,o,st);let t=0;for(const[x,c,n]of L.tk){for(let k=0;k<N;k++)if(k!==c&&r.bas[x*N+k])return{e:0,t:0};const v=r.bas[x*N+c];if(v<n)return{e:0,t:0};t+=v}return{e:etoiles(L,t),t}}
+function note(L,o,st){const r=sim(L,o,st);let t=0;for(const[x,c,n,l=1]of L.tk){let v=0;for(let j=x;j<x+l;j++){for(let k=0;k<N;k++)if(k!==c&&r.bas[j*N+k])return{e:0,t:0};v+=r.bas[j*N+c]}if(v<n)return{e:0,t:0};t+=v}return{e:etoiles(L,t),t}}
 // ce qui bouge quand on touche la pièce i
 function touche(L,st,i){const g=L.p[i].g,r=st.slice();L.p.forEach((q,j)=>{if(j===i||(g&&q.g===g))r[j]=q.k==='S'?(r[j]+1)%3:1-r[j]});return r}
 const M={TOUCH,N,lire,carte,sortie,sim,note,etoiles,touche};
