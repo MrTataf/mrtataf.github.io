@@ -1,9 +1,9 @@
 // Règles du jeu, partagées entre le jeu et le fabricant de niveaux.
 // Pièce : {k,x,y,s,v,l,g}  k=type s=état v=paramètre l=longueur g=engrenage lié
-// R aiguillage · T trappe · C tapis · F trieur · S emplacement · G roue · X rampe fixe · P peinture · B bouton · D porte
+// R aiguillage · T trappe · C tapis · F trieur · S emplacement · G roue · X rampe fixe · P peinture · B bouton · D porte · M calcul (v = 2, 3 : multiplie ; -2 : une sur deux ; -10 : les dix premières)
 (function(r){
 const TOUCH='RTCFS', N=6;
-function lire(a){return {w:a[0],h:a[1],src:a[2],tk:a[3],sol:a[5],p:a[4].map(q=>({k:q[0],x:q[1],y:q[2],s:q[3],v:q[4]||0,l:q[5]||1,g:q[6]||0}))}}
+function lire(a){return {w:a[0],h:a[1],src:a[2],tk:a[3],sol:a[5],max:a[6],p:a[4].map(q=>({k:q[0],x:q[1],y:q[2],s:q[3],v:q[4]||0,l:q[5]||1,g:q[6]||0}))}}
 function carte(L){const o=new Int16Array(L.w*L.h).fill(-1);L.p.forEach((p,i)=>{for(let j=0;j<p.l;j++)o[p.y*L.w+p.x+j]=i});return o}
 // où part une bille de couleur c : décalage de colonne (null = roue, une sur deux)
 function sortie(p,s,x,c){switch(p.k){
@@ -24,13 +24,16 @@ function sim(L,o,st,vu){const {w,h,p}=L;let ouvert=false,f,bloque;const db=p.fin
         if(q.k==='D'&&!ouvert){bloque+=n;continue}
         if(q.k==='B')presse+=n;
         if(q.k==='P'){f[d+q.v]+=n;continue}
+        if(q.k==='M'){f[d+c]+=q.v>0?n*q.v:q.v===-2?(n+1)>>1:Math.max(0,n+q.v);continue}
         const e=sortie(q,st[i],x,c);
         if(e===null){const g=(n+1)>>1;f[d-N+c]+=g;f[d+N+c]+=n-g}else f[d+e*N+c]+=n}}
     if(ouvert||!db||presse<db.v)break;ouvert=true}
   return {bas:f.subarray(h*w*N),bloque}}
-function gagne(L,o,st){const r=sim(L,o,st);if(r.bloque)return false;const b=new Int32Array(L.w*N);for(const[x,c,n]of L.tk)b[x*N+c]=n;for(let i=0;i<b.length;i++)if(b[i]!==r.bas[i])return false;return true}
+// résultat d'un réglage : 0 = perdu, sinon 1 à 3 étoiles selon les billes sauvées
+function etoiles(L,total){const m=L.tk.reduce((a,t)=>a+t[2],0);return total>=L.max?3:total>=(m+L.max)/2?2:1}
+function note(L,o,st){const r=sim(L,o,st);let t=0;for(const[x,c,n]of L.tk){for(let k=0;k<N;k++)if(k!==c&&r.bas[x*N+k])return{e:0,t:0};const v=r.bas[x*N+c];if(v<n)return{e:0,t:0};t+=v}return{e:etoiles(L,t),t}}
 // ce qui bouge quand on touche la pièce i
 function touche(L,st,i){const g=L.p[i].g,r=st.slice();L.p.forEach((q,j)=>{if(j===i||(g&&q.g===g))r[j]=q.k==='S'?(r[j]+1)%3:1-r[j]});return r}
-const M={TOUCH,N,lire,carte,sortie,sim,gagne,touche};
+const M={TOUCH,N,lire,carte,sortie,sim,note,etoiles,touche};
 if(typeof module!=='undefined')module.exports=M;else r.M=M;
 })(this);
