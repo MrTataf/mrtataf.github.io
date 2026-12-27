@@ -1,0 +1,2 @@
+{"name":"Kodi Facile","short_name":"Kodi Facile","description":"Installe et règle Kodi sans galère","lang":"fr","start_url":"./","scope":"./","display":"standalone","background_color":"#eceff3","theme_color":"#eceff3",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
