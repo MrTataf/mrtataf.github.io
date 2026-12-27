@@ -4,7 +4,7 @@ import { MONDES } from './decor.js';
 import { FAMILLES, BUTS, hasard } from './enigmes.js';
 import { PORTES } from './niveaux.js';
 import * as S from './son.js';
-const VERSION = '1.0';
+const VERSION = '1.1';
 // Classement en ligne (Supabase). Mettre '' à la place de l'adresse pour tout couper : le bouton disparaît, le jeu marche pareil.
 const EN_LIGNE = 'https://wnslwzysltikdmxxqmop.supabase.co', CLE = 'sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6';
 const $ = s => document.querySelector(s), attendre = M.attendre, ETOILE = '<svg viewBox="0 0 24 24"><path d="M12 2l3 6.600 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg>';
@@ -84,6 +84,6 @@ let sur = 0; clic('#partir', async () => { const b = $('#partir'); if (Date.now(
 
 /* ---------- départ ---------- */
 $('#ver').textContent = 'MrTataf · ' + VERSION; etatSon();
-await Promise.all([document.fonts.load('400 170px Federo'), document.fonts.load('600 150px Jost')]).catch(() => { }); M.lancer($('#c')); accueil();
+await Promise.all([document.fonts.load('400 170px Federo'), document.fonts.load('600 150px Jost')]).catch(() => { }); let ok3d = true; try { M.lancer($('#c')); accueil(); } catch (e) { ok3d = false; const v = $('#voile'); v.style.cssText = 'background:#140d12;display:grid;place-items:center;padding:30px;text-align:center;font-size:20px'; v.textContent = 'La 3D est désactivée sur ce navigateur'; }
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
-if (location.hash === '#test') window.JEU = { M, porte, sv, get P() { return P; }, get E() { return E; }, get libre() { return libre; }, get n() { return n; }, get etape() { return etape; }, etapes, PORTES };
+if (ok3d && location.hash === '#test') window.JEU = { M, porte, sv, get P() { return P; }, get E() { return E; }, get libre() { return libre; }, get n() { return n; }, get etape() { return etape; }, etapes, PORTES };
