@@ -67,7 +67,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 <script src="moteur.js"></script><script src="niveaux.js"></script>
 <script>
 'use strict';
-const VERSION='2.0', URLJ='https://mrtataf.github.io/bong-factory/';
+const VERSION='2.1', URLJ='https://mrtataf.github.io/bong-factory/';
 const API='https://wnslwzysltikdmxxqmop.supabase.co/rest/v1/rpc/usine_', CLE='sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6';
 const FR=(navigator.language||'').toLowerCase().startsWith('fr');
 const T=FR?{jouer:'JOUER',jour:'DÉFI DU JOUR',niv:'NIVEAUX',niveau:'NIVEAU',suite:'SUIVANT',monde:'ATELIER',part:'PARTAGER',pseudo:'TON PSEUDO',ok:'C’EST PARTI',sans:'Jouer sans classement',pris:'Déjà pris',court:'2 lettres minimum',reseau:'Pas de connexion',vide:'Personne n’a encore fini. À toi !',sur:'sur',proch:'Prochain défi dans',eff:'Supprimer mon pseudo',effok:'Supprimer ton pseudo et tes temps ?',rang:'CLASSEMENT',class:'CLASSEMENT',hors:'Classement indisponible hors connexion'}
@@ -112,7 +112,7 @@ function entrer(b,x,y){const L=S.L,j=(Math.random()-.5)*.16;b.p=[];b.i=0;b.cx=x;
   const q=L.p[i],s=S.st[i],cx=x+.5,choc=()=>{S.choc[i]=1;bille(1)};
   const arc=(x0,y0,d,nx)=>{const x2=nx+.5+j,y2=y+1;for(let k=1;k<=5;k++){const t=k/5,a=(1-t)*(1-t),m=2*t*(1-t),e=t*t;b.p.push({x:a*x0+m*(x2-d*.13)+e*x2,y:a*y0+m*(y0+.03)+e*y2,m:3,f:k===5?suiv(nx):0})}};
   const pente=d=>{b.p.push({x:cx+j,y:y+.55+j*d*PENTE-.155,m:0,f:choc},{x:cx+d*.46,y:y+.55+.46*PENTE-.15,m:1});arc(cx+d*.46,y+.55+.46*PENTE-.15,d,x+d)};
-  if(q.k==='D'){const r=S.billes.filter(z=>z.att===i).length;b.att=i;const k=r%7,l=Math.min(Math.floor(r/7),8);b.zc=k<4?.13:-.13;b.p.push({x:cx+(k<4?(k-1.5)*.225:(k-5)*.24),y:y+.62-l*.2,m:0,f:()=>{b.la=1;bille(.7)}});b.pas=()=>{b.att=-1;b.la=0;b.p=[{x:cx+j*.5,y:y+1,m:0,f:suiv(x)}];b.i=0;b.v=2};return}
+  if(q.k==='D'){const r=S.billes.filter(z=>z.att===i).length;b.att=i;const k=r%7,l=Math.min(Math.floor(r/7),3);b.zc=k<4?.13:-.13;b.p.push({x:cx+(k<4?(k-1.5)*.225:(k-5)*.24),y:y+.62-l*.2,m:0,f:()=>{b.la=1;bille(.7)}});b.pas=()=>{b.att=-1;b.la=0;b.p=[{x:cx+j*.5,y:y+1,m:0,f:suiv(x)}];b.i=0;b.v=2};return}
   if(q.k==='P'){b.p.push({x:cx+j,y:y+.5,m:0,f:()=>{b.c=q.v;S.choc[i]=1;if(Math.random()<.5)R3.eclat(b.x,b.y,q.v,2,1.6);ton(700+Math.random()*300,.05,.03)}},{x:cx+j,y:y+1,m:0,f:suiv(x)});return}
   if(q.k==='B'){b.p.push({x:cx+j,y:y+.5,m:0,f:()=>{S.choc[i]=1;if(++S.presse===q.v){S.ouvert=true;levier();vibre(30);R3.secousse(.8);R3.eclat(cx,y+.5,'#4dff8a',26,4)}else bille(.8)}},{x:cx+j,y:y+1,m:0,f:suiv(x)});return}
   let e=M.sortie(q,s,x,b.c);
