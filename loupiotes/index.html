@@ -36,7 +36,7 @@ h1,h2,.big{font-family:'Titan One',Nunito,sans-serif;font-weight:400;margin:0;li
 #title h1{font-size:min(17vw,92px);color:#ffe9ab;text-shadow:0 4px 0 #c46a1d,0 0 44px #ffb84d;letter-spacing:.01em}
 #title small{position:absolute;bottom:calc(14px + var(--b));opacity:.55}
 </style>
-<div id="title" class="scr"><div class="au"><button class="ib" data-a="mus" aria-label="Musique"></button><button class="ib" data-a="snd" aria-label="Sons"></button></div><h1>Loupiotes</h1><button class="go" id="play">Jouer</button><small>MrTataf · v3.4</small></div>
+<div id="title" class="scr"><div class="au"><button class="ib" data-a="mus" aria-label="Musique"></button><button class="ib" data-a="snd" aria-label="Sons"></button></div><h1>Loupiotes</h1><button class="go" id="play">Jouer</button><small>MrTataf · v3.5</small></div>
 
 <style>
 #map{overflow-y:auto;background:#07121b;padding-bottom:calc(30px + var(--b))}
@@ -446,7 +446,7 @@ const vbase=c=>(isF(c)?355:168)*(1+((c.id*7%9)-4)*.028);
 function speak(dest,c,S,gap,t){for(const s of S){syl(dest,t,isF(c),s,vbase(c));t+=s[4]+gap}}
 let vT={};function voice(c,k){if(!AC||!SV.snd)return;const n=performance.now();if(n-(vT[k]||0)<(k=='talk'?90:260))return;vT[k]=n;speak(sfxG,c,SAY[k][isF(c)?'f':'m'],.03,AC.currentTime+.03)}
 /* marche funèbre (Chopin, 1839) chantée par les loupiotes : [temps, note, durée] */
-const DIRGE=[[0,0,.9],[1,0,.68],[1.750,0,.22],[2,0,.92],[3,3,.7],[3.750,2,.22],[4,2,.7],[4.750,0,.22],[5,0,.7],[5.750,-1,.22],[6,0,1.250]],BEAT=17.100;
+const DIRGE=[[0,0,.9],[1,0,.68],[1.750,0,.22],[2,0,.92],[3,3,.7],[3.750,2,.22],[4,2,.7],[4.750,0,.22],[5,0,.7],[5.750,-1,.22],[6,0,1.250]],BEAT=18.600;
 function dirge(){const S=G.S,k=G.dg||0,n=DIRGE[k];if(!n||S.t-S.nuke<n[0]*BEAT+3)return;G.dg=k+1;G.sing=G.t+n[2]*BEAT/30*.8;const al=S.cs.filter(c=>c.st!='gone');for(const c of al)if(Math.random()<.5)part({x:c.x+rnd(-4,4),y:c.y-24,vx:rnd(-7,7),vy:-20,l:1.100,r:1,c:HUE[c.id%5][0],k:3});
  if(!AC||!SV.snd)return;const ch=[...al.filter(isF).slice(0,2),...al.filter(c=>!isF(c)).slice(0,2)];ch.forEach((c,i)=>syl(sfxG,AC.currentTime+.02+i*.012,isF(c),['e','a',1,k==10?.95:1,n[2]*BEAT/30],hz((isF(c)?58:46)+n[1])*(1+(i%2?.006:-.004))))}
 const duck=v=>{if(AC)mus.gain.setTargetAtTime(SV.mus?v:0,AC.currentTime,.12)};
