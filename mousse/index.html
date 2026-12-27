@@ -37,7 +37,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-
 #fade{position:absolute;inset:0;background:#2b2340;opacity:0;pointer-events:none;transition:opacity .4s;z-index:4}#fade.on{opacity:1;pointer-events:auto}
 #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#flash.on{animation:f .7s}@keyframes f{0%,25%{opacity:.9}12%{opacity:.2}100%{opacity:0}}
 #hand{position:absolute;left:0;top:0;pointer-events:none;width:58px;height:58px;margin:-6px 0 0 -18px;filter:drop-shadow(0 3px 4px #0005)}#hand svg{width:100%;height:100%}#hand[data-m=tap] svg{animation:tp 1.1s infinite}@keyframes tp{0%,60%,100%{transform:none}30%{transform:translate(-3px,-5px) scale(.86)}}
-#load{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:30px;color:#fff;pointer-events:none}
+#load{padding:24px;text-align:center;position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:30px;color:#fff;pointer-events:none}
 @media(orientation:landscape) and (min-width:800px){#home{align-items:flex-start;justify-content:center;text-align:left;padding-left:7vw}#home h1{font-size:clamp(80px,11vw,150px)}#home p{margin-bottom:28px}}
 </style>
 <script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
@@ -403,7 +403,7 @@ const CH = [['Le soir', 'soir'], ['La marée', 'maree'], ['La nuit', 'nuit'], ['
 const PCOL = ['#ef4f3f', '#f9b82b', '#2f8fe0', '#f3f0e8', '#ee7fae', '#7d5fd3'];
 
 /* ---------- Rendu ---------- */
-const renderer = new T.WebGLRenderer({ canvas: $('#c'), antialias: true, alpha: true, powerPreference: 'high-performance' });
+let renderer; try { renderer = new T.WebGLRenderer({ canvas: $('#c'), antialias: true, alpha: true, powerPreference: 'high-performance' }); } catch (e) { $('#load').textContent = 'La 3D est désactivée sur ce navigateur'; throw e; }
 renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap;
 let dpr = Math.min(devicePixelRatio || 1, 2);
