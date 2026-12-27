@@ -1,9 +1,9 @@
 // Règles du jeu, partagées entre le jeu et le fabricant de niveaux.
 // Pièce : {k,x,y,s,v,l,g}  k=type s=état v=paramètre l=longueur g=engrenage lié
-// R aiguillage · T trappe · C tapis · F trieur · S emplacement · G roue · X rampe fixe · P peinture · B bouton · D porte · M calcul (v = 2, 3 : multiplie ; -2 : une sur deux ; -10 : les dix premières)
+// R aiguillage · T trappe · C tapis · F trieur · S emplacement · G roue · X rampe fixe · P peinture · B bouton · D porte · V emplacement libre (construction) · M calcul (v = 2, 3 : multiplie ; -2 : une sur deux ; -10 : les dix premières)
 (function(r){
 const TOUCH='RTCFS', N=6;
-function lire(a){return {w:a[0],h:a[1],src:a[2],tk:a[3],sol:a[5],max:a[6],direct:a[7]||[],plan:a[8],p:a[4].map(q=>({k:q[0],x:q[1],y:q[2],s:q[3],v:q[4]||0,l:q[5]||1,g:q[6]||0}))}}
+function lire(a){return {w:a[0],h:a[1],src:a[2],tk:a[3],sol:a[5],max:a[6],direct:a[7]||[],plan:a[8],tray:a[9],p:a[4].map(q=>({k:q[0],x:q[1],y:q[2],s:q[3],v:q[4]||0,l:q[5]||1,g:q[6]||0}))}}
 function carte(L){const o=new Int16Array(L.w*L.h).fill(-1);L.p.forEach((p,i)=>{for(let j=0;j<p.l;j++)o[p.y*L.w+p.x+j]=i});return o}
 // où part une bille de couleur c : décalage de colonne (null = roue, une sur deux)
 function sortie(p,s,x,c){switch(p.k){
