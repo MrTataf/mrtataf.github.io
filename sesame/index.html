@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sésame</title>
+<meta name="description" content="100 portes, 100 énigmes. Ouvre-les toutes.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#140d12"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json">
+<meta property="og:title" content="Sésame"><meta property="og:description" content="100 portes, 100 énigmes."><meta property="og:image" content="https://mrtataf.github.io/sesame/partage.jpg">
+<style>
+@font-face{font-family:Federo;src:url(titre.woff2) format('woff2');font-display:block}
+@font-face{font-family:Jost;src:url(texte.woff2) format('woff2');font-weight:100 900;font-display:block}
+:root{--l:#ffb45a;--n:#140d12;--h:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--n)}
+body{position:fixed;inset:0;font:500 17px/1.3 Jost,system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+#c{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,#0000 52%,#000a 118%),linear-gradient(#0007,#0000 15%,#0000 87%,#0006)}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation;padding:0}button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ic{width:48px;height:48px;border-radius:50%;background:#0000006b;box-shadow:inset 0 0 0 1.5px #ffffff38;display:grid;place-items:center;pointer-events:auto;transition:transform .12s}.ic:active{transform:scale(.9)}.ic svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#hud{position:absolute;inset:calc(var(--h) + 12px) 14px auto;display:flex;gap:10px;pointer-events:none;transition:opacity .4s}#hud.off{opacity:0}#hud.off *{pointer-events:none!important}#hud i{flex:1}
+#aide.appel{animation:ap 1.5s infinite}@keyframes ap{50%{box-shadow:inset 0 0 0 1.5px var(--l),0 0 0 9px #ffffff1c;color:var(--l)}}
+#but{position:absolute;left:24px;right:24px;bottom:calc(var(--b) + 22px);text-align:center;font-size:clamp(19px,5.1vw,24px);font-weight:500;line-height:1.2;text-wrap:balance;text-shadow:0 1px 3px #000c,0 0 16px #000a;pointer-events:none;opacity:0;transition:opacity .5s}#but.on{opacity:1}
+#sceaux{position:absolute;left:0;right:0;top:calc(var(--h) + 24px);display:flex;justify-content:center;gap:10px;pointer-events:none}#sceaux b{width:22px;height:22px;transform:rotate(45deg) scale(.8);border-radius:5px;background:#0007;box-shadow:inset 0 0 0 2px #ffffff70;transition:.4s}#sceaux b.on{background:var(--l);box-shadow:0 0 18px var(--l)}
+#main{position:absolute;left:0;top:0;width:54px;height:54px;margin:-8px 0 0 -14px;pointer-events:none;opacity:0;filter:drop-shadow(0 3px 5px #0009)}#main svg{width:100%;height:100%}
+#voile{position:absolute;inset:0;background:var(--v,#fff);opacity:1;pointer-events:none}
+.ecran{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;transition:opacity .45s}.ecran.off{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
+#accueil{justify-content:space-between;padding:calc(var(--h) + 7vh) 24px calc(var(--b) + 5vh);text-align:center;background:linear-gradient(#000a,#0000 34%,#0000 62%,#000b)}
+h1{margin:0;font:400 clamp(66px,20vw,132px)/.95 Federo;letter-spacing:.01em;background:linear-gradient(#fff6dc 18%,#ffcf73 52%,#c47a2c 88%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 14px #000c)}
+#accueil p{margin:8px 0 0;font-size:20px;text-shadow:0 1px 6px #000}
+.gros{min-width:230px;padding:17px 40px 18px;border-radius:99px;font-size:23px;font-weight:600;color:#2a1608;background:linear-gradient(#ffe7a8,#f3ae45);box-shadow:inset 0 2px 0 #fff9,0 8px 26px #0008;transition:transform .12s}.gros:active{transform:scale(.96)}
+.rang{display:flex;justify-content:center;gap:14px;margin-top:20px}
+#carte,#top{background:#120c14f2;overflow:hidden}
+.tete{width:100%;max-width:640px;display:flex;align-items:center;gap:14px;padding:calc(var(--h) + 12px) 14px 10px}.tete h2{margin:0;flex:1;font:400 31px/1 Federo}.tete span{font-size:18px;font-weight:600;display:flex;gap:7px;align-items:center;padding-right:6px}.tete span svg{width:20px;fill:#ffc94a}
+.def{width:100%;max-width:640px;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 16px calc(var(--b) + 30px);touch-action:pan-y}
+.mo{position:relative;border-radius:22px;padding:15px 15px 17px;margin:0 0 14px;background:linear-gradient(135deg,var(--a),var(--z));overflow:hidden}.mo h3{margin:0 0 12px;font:400 24px/1 Federo;display:flex;justify-content:space-between;text-shadow:0 1px 4px #0009}.mo h3 small{font:600 16px Jost}
+.mo.ferme{filter:grayscale(.85) brightness(.5)}.pts{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.pt{position:relative;height:62px;border-radius:31px 31px 9px 9px;background:#0000004d;font-size:20px;font-weight:600;display:grid;place-items:center;padding-top:6px}.pt.ok{background:#ffffff33}.pt.act{background:linear-gradient(#ffe7a8,#f3ae45);color:#2a1608;box-shadow:0 0 20px #ffc94a90}.pt:disabled{opacity:.42}.pt svg{position:absolute;top:5px;width:15px;fill:#ffd45c}
+#top ol{list-style:none;margin:0;padding:0}#top li{display:flex;gap:12px;padding:12px 14px;border-radius:13px;font-size:18px}#top li:nth-child(odd){background:#ffffff0d}#top li.moi{background:#f3ae4538}#top li b{width:30px;color:#ffc94a}#top li span{flex:1;overflow:hidden;text-overflow:ellipsis}#top li em{font-style:normal;font-variant-numeric:tabular-nums}
+#ins{display:flex;gap:9px;margin:4px 0 16px}#ins input{flex:1;min-width:0;font:500 18px Jost;color:#fff;background:#ffffff14;border:1.5px solid #ffffff40;border-radius:14px;padding:12px 15px;outline:0;user-select:text;-webkit-user-select:text}#ins input:focus{border-color:#ffc94a}#ins button{padding:0 20px;border-radius:14px;background:#f3ae45;color:#2a1608;font-weight:600}
+#moi{margin:4px 0 16px;color:#ffffffc9;font-size:16px}#moi b{color:#fff;letter-spacing:.06em;user-select:text;-webkit-user-select:text}.lien{text-decoration:underline;text-underline-offset:4px;color:#ffffffc9;padding:10px 0;font-size:16px}
+#msg{min-height:22px;color:#ffb0a0;margin:0 0 6px}
+#boite{align-items:center;justify-content:flex-end;padding:0 20px calc(var(--b) + 26px);background:linear-gradient(#0000 45%,#000c)}#boite .rang{margin:0;flex-direction:column;width:100%;max-width:360px}.opt{padding:16px 22px;border-radius:19px;background:#1d1520f0;box-shadow:inset 0 0 0 1.5px #ffffff30;font-size:19px;font-weight:600}.opt.p{background:linear-gradient(#ffe7a8,#f3ae45);color:#2a1608}
+#monde{justify-content:center;text-align:center;pointer-events:none;text-shadow:0 3px 24px #000e;background:radial-gradient(ellipse at center,#0009,#0000 72%)}#monde small{font-size:19px;font-weight:600;letter-spacing:.06em}#monde strong{font:400 clamp(44px,13vw,86px)/1.05 Federo;padding:0 16px}
+#fin{justify-content:center;gap:18px;text-align:center;background:#0f0a1ce0;padding:24px}#fin h2{font:400 clamp(44px,13vw,80px)/1 Federo;margin:0;color:#ffd98a}#fin p{font-size:21px;margin:0 0 14px}
+#ver{position:absolute;right:14px;bottom:calc(var(--b) + 10px);font-size:13px;color:#ffffff90}
+@media (max-height:520px){#accueil{padding-top:calc(var(--h) + 8px);padding-bottom:14px}h1{font-size:60px}#accueil p{display:none}.rang{margin-top:10px}#but{bottom:8px;font-size:17px;left:50%;right:20px;text-align:right;left:62%}}
+@media (orientation:landscape){#accueil p{display:none}#accueil{padding-top:calc(var(--h) + 3vh)}#but{left:calc(50% + 34vh);right:16px;bottom:calc(var(--b) + 24px)}}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="vig"></div>
+<div id="hud" class="off"><button class="ic" id="men" aria-label="Portes"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><i></i><button class="ic" id="raz" aria-label="Recommencer"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4.5h4.5"/></svg></button><button class="ic" id="aide" aria-label="Aide"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.200 1.100 2h5c.1-.8.5-1.500 1.100-2A6 6 0 0 0 12 3z"/></svg></button></div>
+<div id="sceaux"></div><div id="but"></div>
+<div id="main"><svg viewBox="0 0 48 48"><path d="M16 8a4 4 0 0 1 8 0v13l11 3c3 .8 4.500 3 4 6l-1.500 9c-.4 3-2.500 5-5.500 5H22c-2 0-4-1-5-2.500L8.500 30c-2-3.500 1.500-6.500 4.500-4l3 2.600z" fill="#fff" stroke="#241a2c" stroke-width="2.4" stroke-linejoin="round"/></svg></div>
+<div id="accueil" class="ecran off"><div><h1>Sésame</h1><p>100 portes, 100 énigmes</p></div><div><button class="gros" id="jouer">Jouer</button><div class="rang"><button class="ic" id="bcarte" aria-label="Toutes les portes"><svg viewBox="0 0 24 24"><path d="M6 21V10a6 6 0 0 1 12 0v11zM14.500 14v1.500"/></svg></button><button class="ic" id="btop" aria-label="Classement"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3.500c0 3 1.500 5 4 5M17 6h3.500c0 3-1.500 5-4 5M12 14v4M8 21h8M9.500 18h5"/></svg></button><button class="ic" id="bson" aria-label="Son"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div></div><span id="ver"></span></div>
+<div id="carte" class="ecran off"><div class="tete"><button class="ic" data-ret aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Les portes</h2><span id="tot"></span></div><div class="def" id="mondes"></div></div>
+<div id="top" class="ecran off"><div class="tete"><button class="ic" data-ret aria-label="Retour"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Classement</h2></div><div class="def"><form id="ins"><input id="nom" maxlength="14" autocomplete="off" placeholder="Ton pseudo"><button>OK</button></form><p id="moi" hidden></p><p id="msg"></p><ol id="liste"></ol><button class="lien" id="dejacode">J’ai déjà un code</button><button class="lien" id="partir" hidden>Me retirer</button></div></div>
+<div id="boite" class="ecran off"><div class="rang"><button class="opt p" id="o1">Un coup de pouce</button><button class="opt" id="o2">Passer cette porte</button><button class="opt" id="o3">Continuer seul</button></div></div>
+<div id="monde" class="ecran off"><small></small><strong></strong></div>
+<div id="fin" class="ecran off"><h2>Sésame !</h2><p>Les 100 portes sont ouvertes.</p><button class="gros" id="ffin">Voir mes portes</button></div>
+<div id="voile"></div>
+<script type="module" src="jeu.js"></script>
+</body></html>

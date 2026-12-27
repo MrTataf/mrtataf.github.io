@@ -1,0 +1,2 @@
+{"name":"Sésame","short_name":"Sésame","id":"/sesame/","start_url":"./","scope":"./","lang":"fr","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"any","background_color":"#140d12","theme_color":"#140d12",
+"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
