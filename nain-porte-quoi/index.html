@@ -34,7 +34,7 @@ h1,h2,h3,.ti{font-family:Ti,serif;font-weight:400}
 #accueil .li{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;width:100%;margin-top:15px}#accueil .li button{padding:9px 0 9px;font-size:14px;display:flex;flex-direction:column;align-items:center;gap:3px}#accueil .li svg{font-size:25px}
 .pas{position:absolute;top:-8px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:var(--or);color:var(--encre);display:grid;place-items:center;font-size:15px;padding:0 6px;font-weight:800}
 #sig{display:flex;gap:13px;align-items:center;justify-content:center;font-size:12.5px;height:38px;margin-top:8px;color:var(--blanc);text-shadow:0 1px 5px rgba(10,20,50,.85)}#sig button{height:38px;padding:0 8px;text-decoration:underline;text-underline-offset:3px;text-shadow:inherit}
-#sonA{position:absolute;right:16px;top:calc(14px + var(--haut))}
+#sonA,#musA{position:absolute;right:16px;top:calc(14px + var(--haut))}#musA{right:auto;left:16px}.bson.non,.bmus.non{color:rgba(251,248,238,.5)}
 /* pages */
 .page{background:var(--fond,#2f7d2a);padding:0;z-index:20}.tete{display:flex;align-items:center;gap:13px;padding:calc(14px + var(--haut)) 16px 14px;flex:none}.tete h2{font-size:31px;line-height:1;flex:1}.et{display:flex;align-items:center;gap:6px;font-size:21px;font-weight:800;padding:7px 14px 9px;white-space:nowrap}
 .st{fill:var(--or);stroke:#8a5a00;stroke-width:1.4}
@@ -77,7 +77,7 @@ h1,h2,h3,.ti{font-family:Ti,serif;font-weight:400}
 /* panneaux */
 .vo{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(12,26,66,.5);animation:vo .25s}@keyframes vo{from{opacity:0}}
 .pan{width:100%;max-width:350px;padding:22px 20px 24px;display:flex;flex-direction:column;align-items:center;gap:13px;border-radius:22px;text-align:center;animation:pan .4s cubic-bezier(.2,1.5,.5,1)}@keyframes pan{from{transform:scale(.7) rotate(-3deg)}}
-.pan h3{font-size:36px;line-height:1}.pan p{font-size:18px;font-weight:600;line-height:1.25}.pan .gb{width:100%;font-family:Ti;font-size:25px;padding:11px 10px 15px;border-radius:15px}.pan .dx{display:flex;gap:12px;width:100%}.pan .dx .gb{font-size:19px;padding:10px 4px 13px}
+.pan h3{font-size:36px;line-height:1}.pan p{font-size:18px;font-weight:600;line-height:1.25}.pan .gb{width:100%;font-family:Ti;font-size:25px;padding:11px 10px 15px;border-radius:15px}.pan .dx{display:flex;gap:12px;width:100%}.pan .dx .gb{font-size:min(19px,4.5vw);padding:10px 4px 13px}
 .ets{display:flex;gap:6px;font-size:76px;margin:-52px 0 0}.ets svg{stroke-width:1;fill:#0b1c47;stroke:var(--blanc);filter:drop-shadow(0 5px 0 rgba(10,20,50,.6))}.ets svg:nth-child(2){transform:translateY(-14px) scale(1.16)}.ets svg.on{fill:var(--or);animation:eto .5s backwards cubic-bezier(.2,1.7,.4,1)}@keyframes eto{from{scale:0;rotate:-90deg}}
 .pan .gr{width:150px;height:150px;margin:-66px 0 -8px;filter:drop-shadow(0 8px 10px rgba(10,20,50,.35))}
 #top .pan{max-height:86vh}#liste{list-style:none;padding:0;width:100%;overflow-y:auto;touch-action:pan-y;flex:1}#liste li{display:flex;gap:10px;font-size:18px;padding:9px 6px;border-bottom:2px solid rgba(255,255,255,.14)}#liste li.moi{background:var(--or);color:var(--encre);border-radius:9px}#liste b{width:30px;text-align:right}#liste em{font-style:normal;margin-left:auto}
@@ -91,7 +91,7 @@ h1,h2,h3,.ti{font-family:Ti,serif;font-weight:400}
 @media (prefers-reduced-motion:reduce){.nv.ici,.na.pul,#go.pul{animation:none}}
 </style></head><body>
 <canvas id="toile"></canvas>
-<div class="ec" id="accueil" hidden><h1><span class="g">Nain</span><span>Porte</span><span>Quoi !</span></h1><button class="rd pl bson" id="sonA" aria-label="Son"></button>
+<div class="ec" id="accueil" hidden><h1><span class="g">Nain</span><span>Porte</span><span>Quoi !</span></h1><button class="rd pl bson" id="sonA" aria-label="Sons du jeu"></button><button class="rd pl bmus" id="musA" aria-label="Musique"></button>
  <div class="bas"><div id="kg" class="pl b"></div><button id="jouer" class="pl r"></button><div class="li"><button class="pl" id="bniv"><svg viewBox="0 0 24 24"><path d="M9 4L3 6.500v14L9 18l6 2.500 6-2.500V4l-6 2.500zM9 4v14M15 6.500v14"/></svg>Niveaux</button><button class="pl" id="bcab"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5.500 9.500V20h13V9.500M10 20v-6h4v6"/></svg>Cabane</button><button class="pl" id="balb"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M12 8v12M9 5.500L10.500 8M15 5.500L13.500 8M7 12L3.500 10M7 16l-3.500 2M17 12l3.500-2M17 16l3.500 2"/></svg>Bestioles</button><button class="pl" id="btop"><svg viewBox="0 0 24 24"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3.500 3.500 0 0 0 3.500 4M17 6h3a3.500 3.500 0 0 1-3.500 4M12 14v4M8.500 20h7"/></svg>Concours</button></div>
  <div id="sig"><span>MrTataf</span><span id="ver"></span><button id="baut">Autres jeux</button></div></div></div>
 <div class="ec page" id="niveaux" hidden><div id="rail"></div><div class="tete"><button class="rd pl ret" aria-label="Retour"></button><h2></h2><div class="et pl" id="etN"></div></div><div id="pts"></div></div>
