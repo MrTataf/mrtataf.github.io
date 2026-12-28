@@ -122,6 +122,12 @@ const EARTH=1,METAL=2,PLANK=3,ROCK=4,GATE=5;
 const JOBS=['tunnel','pont','puits','esca','stop','grimpe','bulle','pioche','boum','ressort'];
 const FALLMAX=78;
 function rng(s){s=(s*2654435761)>>>0||1;return()=>{s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+// rebord à atteindre devant une loupiote : [x du mur, y du dessus] ou null
+const ESCD=80,ESCH=30; // marge : ni trop près du mur, ni trop loin
+function ledge(s,x,y,d){let gy=y;for(let i=1;i<=ESCD;i++){const X=x+d*i;
+  if(s(X,gy-1)){let k=2;while(k<=6&&s(X,gy-k))k++;if(k<=6){gy-=k-1;continue}
+   let t=gy-7;while(y-t<=ESCH&&s(X,t-1))t--;const R=y-t;return R>=5&&R<=ESCH&&i>=R*.9&&i<=R*2+20&&!s(X,t-1)&&!s(X,t-6)&&!s(X,t-12)?[X,t]:null}
+  let k=0;while(k<=4&&!s(X,gy+k))k++;if(k<=4)gy+=k}return null}
 class Sim{
  constructor(L){this.L=L;this.w=L.w;this.h=L.h;this.m=new Uint8Array(L.w*L.h);this.t=0;this.out=0;this.saved=0;this.dead=0;this.cs=[];this.ev=[];
   this.jobs={...L.jobs};this.gates=(L.sw||[]).map(s=>({x:s[0],y:s[1],r:s.slice(2,6),on:false,a:0}));this.build()}
@@ -215,7 +221,14 @@ class Sim{
    this.plank(d>0?c.x+1:c.x-3,c.y,3,c,'pont');this.plank(d>0?c.x+1:c.x-3,c.y+1,3);c.x+=3*d;
    for(let i=2;i>0;i--)if(s(c.x-i*d,c.y-1)){c.x-=(i+1)*d;c.st='walk'}
    return}
-  case'esca':{if(!s(c.x,c.y)){this.fall(c);return}if(++c.k%3)return;
+  case'esca':{if(!s(c.x,c.y)){this.fall(c);return}
+   if(c.k==0){c.cib=ledge(s,c.x,c.y,d);if(c.cib){c.x0=c.x;c.y0=c.y}}
+   if(++c.k%3)return;
+   if(c.cib){const[X,Y]=c.cib,D=Math.abs(X-c.x0);for(let q=0;q<2;q++){const nx=c.x+d;if(nx==X||s(nx,c.y-9)){c.st='walk';return}
+     const ny=c.y0-Math.round((c.y0-Y)*Math.min(1,Math.abs(nx-c.x0)/(D-1)));
+     for(let y=c.y-1;y>ny;y--)this.plank(d>0?nx:nx-1,y,2,(c.y-y)%2?null:c,'esca');
+     this.plank(d>0?nx:nx-3,ny,Math.min(4,Math.abs(X-nx)),q||c.y-ny>1?c:null,'esca');
+     if(!s(nx,ny)){c.st='walk';return}c.x=nx;c.y=ny;c.did=1}return}
    if(c.k>3*26||s(c.x+2*d,c.y-2)||s(c.x+d,c.y-2)||s(c.x+2*d,c.y-13)){c.st='walk';this.back(c,'esca');return}c.did=1;
    this.plank(d>0?c.x+1:c.x-4,c.y-1,4,c,'esca');c.x+=2*d;c.y--;return}
   case'puits':{if(++c.k%3)return;let any=0,hard=0;for(let i=-7;i<=7;i++)for(let j=0;j<4;j++){const v=s(c.x+i,c.y+j);if(v)any=1;if(j<2&&this.hard(v))hard=1}
@@ -270,7 +283,7 @@ function feasible(P){const{w,h,m,jobs}=P;if(P.need<=0)return true;if(P.cs.length
    for(let i=0;i<T.length;i++){if(cnt(v,i)>=N[i])continue;const j=T[i],nv=v+mul[i],nu=u+1;
     if(j=='tunnel')for(const d of[1,-1]){let k=1;while(k<=6&&s(x+d,y-k))k++;if(k<=6)continue;for(let a=x+d;a>5&&a<w-6;a+=d){if(hard(s(a,y-2))||hard(s(a,y-8)))break;add(a,y,nv,nu);if(!s(a,y-1)&&!s(a,y-7)&&!s(a+6*d,y-7)&&!s(a+12*d,y-7))break}}
     if(j=='pont')for(const d of[1,-1]){let k=-1;while(k<=4&&!s(x+d,y+k))k++;if(k<=4)continue;for(let a=1;a<=66;a++){if(s(x+a*d,y-1))break;add(x+a*d,y,nv,nu)}}
-    if(j=='esca')for(const d of[1,-1])for(let a=1;a<=27;a++){if(s(x+2*a*d,y-a-1))break;add(x+2*a*d,y-a,nv,nu);add(x+2*a*d-d,y-a,nv,nu)}
+    if(j=='esca')for(const d of[1,-1]){const q=ledge(s,x,y,d);if(q)add(q[0],q[1],nv,nu);for(let a=1;a<=27;a++){if(s(x+2*a*d,y-a-1))break;add(x+2*a*d,y-a,nv,nu);add(x+2*a*d-d,y-a,nv,nu)}}
     if(j=='puits')for(let Y=y;Y<h&&!hard(s(x,Y));Y++){add(x,Y+1,nv,nu);if(!s(x,Y+1)&&!s(x,Y+2)&&!s(x,Y+3))break}
     if(j=='pioche')for(const d of[1,-1])for(let a=1;a<h;a++){if(hard(s(x+a*d,y+a)))break;add(x+a*d,y+a,nv,nu);if(!s(x+a*d,y+a)&&!s(x+a*d,y+a+3))break}
     if(j=='boum')for(let a=-22;a<=22;a+=2)for(let b=-22;b<=22;b+=2)if(a*a+b*b<530&&!hard(s(x+a,y+b)))add(x+a,y+b,nv,nu);
@@ -820,7 +833,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(k=='snd'||k=='mus'){SV[k]=SV[k]?0:1;save();if(AC){const t=AC.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(SV.mus?(G.S&&G.S.nuke&&!G.over&&!G.demo?.03:.3):0,t,.05);sfxG.gain.setTargetAtTime(SV.snd?.55:0,t,.03)}sndUI();if(k=='snd'&&SV.snd&&AC)note(620,AC.currentTime+.05,.12,.3,'triangle',sfxG,930)}ui()});
 function sndUI(){for(const k of['mus','snd'])$$(`[data-a=${k}]`).forEach(b=>{b.innerHTML=svg(k);b.classList.toggle('off',!SV[k]);b.setAttribute('aria-pressed',!!SV[k])})}sndUI();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(AC)AC.suspend();if(!G.demo&&G.S&&!G.over){G.pause=true;ui()}}else if(AC)AC.resume()});
-const VERSION='3.7',MOI='loupiotes',SITE='https://mrtataf.github.io/';$('#ver').textContent='V'+VERSION;
+const VERSION='3.8',MOI='loupiotes',SITE='https://mrtataf.github.io/';$('#ver').textContent='V'+VERSION;
 /* page « Autres jeux » : liste commune, lue en ligne */
 $('#raut').innerHTML=svg('title');
 $('#baut').onclick=async()=>{audio();$('#autres').hidden=false;const o=$('#aliste');if(o.querySelector('a'))return;
