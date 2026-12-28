@@ -197,15 +197,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div id="trainEntry"></div>
     <div class="trophies" id="trophies"></div>
     <div class="hist" id="hist"></div>
-    <div class="more"><h3>Les autres jeux de François</h3><div class="mgrid">
-      <a class="mapp" href="https://mrtataf.github.io/glisse-peins/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/glisse-peins/bm-icon-192.png" alt="" loading="lazy"><b>Billes Malines</b></a>
-      <a class="mapp" href="https://mrtataf.github.io/bong-factory/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/bong-factory/icon-192.png" alt="" loading="lazy"><b>BONG Factory</b></a>
-      <a class="mapp" href="https://mrtataf.github.io/mousse/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/mousse/icon-192.png" alt="" loading="lazy"><b>Mousse</b></a>
-      <a class="mapp" href="https://mrtataf.github.io/papattes/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/papattes/icon-192.png" alt="" loading="lazy"><b>Papattes</b></a>
-      <a class="mapp" href="https://mrtataf.github.io/sesame/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/sesame/icon-192.png" alt="" loading="lazy"><b>Sésame</b></a>
-      <a class="mapp" href="https://mrtataf.github.io/loupiotes/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/loupiotes/icon-192.png" alt="" loading="lazy"><b>Loupiotes</b></a>
-      <a class="mapp" href="https://mrtataf.github.io/port-miette/" target="_blank" rel="noopener"><img src="https://mrtataf.github.io/port-miette/icon-192.png" alt="" loading="lazy"><b>Port-Miette</b></a></div></div>
-    <div class="foot">Un jeu de François · <span id="ver">v4.15</span></div>
+    <div class="foot">Un jeu de François · <span id="ver">v4.16</span> · <button class="lien" id="jxBtn">Autres jeux</button></div>
   </div>
 </div>
 
@@ -420,11 +412,12 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #inbox h2{font-size:clamp(32px,9vw,46px);margin:12px 0 0}#inbox .pk{display:block;margin-top:14px}
 .myst{margin-top:14px;background:repeating-linear-gradient(135deg,#1a3650 0 14px,#1d3b58 14px 28px);border:2px dashed #ffffff33;border-radius:20px;padding:14px;display:flex;align-items:center;gap:12px;color:var(--mut);font-weight:800}
 .myst span{font-size:32px}.myst b{color:#fff;display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:20px}
-.more{margin-top:26px}.more h3{font-size:16px;margin:0 0 8px;color:var(--mut)}
-.mgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 4px}
-.mapp{display:flex;flex-direction:column;align-items:center;gap:5px;width:calc(25% - 3px);max-width:92px;color:var(--mut);text-decoration:none;transition:transform .14s cubic-bezier(.3,1.6,.5,1)}
-.mapp:active{transform:scale(.95)}.mapp img{width:42px;height:42px;border-radius:12px;flex:none;box-shadow:0 3px 8px #0005}
-.mapp b{font-weight:700;font-size:12px;line-height:1.15;white-space:nowrap}
+.foot .lien{min-height:40px;margin:0;padding:0 4px;background:none;border:0;box-shadow:none;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.jxl{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.jxc{display:block;background:var(--bg2);border-radius:18px;overflow:hidden;color:#fff;text-decoration:none;transition:transform .14s}.jxc:active{transform:scale(.98)}
+.jxc img{display:block;width:100%;aspect-ratio:40/21;object-fit:cover;background:#0f1c2c}
+.jxc b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:21px;line-height:1.1;padding:12px 14px 4px}
+.jxc p{margin:0;padding:0 14px 14px;color:var(--mut);font-size:15px;line-height:1.4}
 #demoNote{background:#ffd23f;color:#2b2100;border-radius:18px;padding:12px 16px;margin:0 0 14px;font-size:14px;font-weight:700;line-height:1.4;text-align:center}#demoNote b{display:block;font-family:"Lilita One",sans-serif;font-weight:400;font-size:20px}
 #nowPlaying{text-align:center;margin-top:2px;padding:10px 0;font-size:11px;color:#9fb3c8;opacity:0;pointer-events:none;cursor:pointer;z-index:40;transition:opacity 1s;letter-spacing:.03em}#nowPlaying.on{opacity:.35;pointer-events:auto}#nowPlaying:active{opacity:.8}
 #snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
@@ -708,6 +701,10 @@ details.abox summary{list-style:none;cursor:pointer;display:flex;align-items:cen
   <div class="pvrow" id="trWhoRow" style="margin-bottom:14px"></div>
   <div id="trGrid"></div></div>
 </div>
+<div id="jeux" class="screen hide"><div class="wrap">
+  <div class="ahead"><button class="ghost" id="jxBack" aria-label="Retour" style="min-width:52px;padding:0">‹</button><h2 style="flex:1;text-align:center;font-size:30px;margin:0">Autres jeux</h2><span style="width:52px"></span></div>
+  <div class="jxl" id="jxList"></div></div>
+</div>
 <div id="carte" class="screen hide"><div class="wrap">
   <div class="ahead"><button class="ghost" id="caBack" aria-label="Retour" style="min-width:52px;padding:0">‹</button><h2 style="flex:1;text-align:center;font-size:clamp(18px,5.4vw,30px);white-space:nowrap;margin:0">Le Tour du Morbihan</h2><span class="tcount" id="caCount"></span></div>
   <div class="pvrow" id="caWho" style="margin-bottom:10px"></div><div class="castats" id="caStats"></div>
@@ -825,8 +822,8 @@ const COL={'Léa':'#ff7a59','Yaël':'#4cc3ff','Anaïs':'#b98cff','François':'#5
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const screens=['splash','who','home','game','end','admin','tour','train','player','carte'];
-const go=s=>{if(s==='end')setTimeout(caEndBtn,0);if(s==='home')setTimeout(caMiniPlace,0);screens.forEach(x=>$(x).classList.toggle('hide',x!==s));document.body.classList.toggle('deco-full',s==='player');if(typeof ambi==='function')ambi(s==='home'||s==='tour'||s==='train'||s==='player');
+const screens=['splash','who','home','game','end','admin','tour','train','player','carte','jeux'];
+const go=s=>{if(s==='end')setTimeout(caEndBtn,0);if(s==='home')setTimeout(caMiniPlace,0);screens.forEach(x=>$(x).classList.toggle('hide',x!==s));document.body.classList.toggle('deco-full',s==='player');if(typeof ambi==='function')ambi(s==='home'||s==='tour'||s==='train'||s==='player'||s==='jeux');
   /* écran de fin : le bouton ignore le doigt pendant un peu plus d'une seconde, pour ne pas le fermer dans l'élan */
   if(s==='end'){const b=$('eBack');b.disabled=true;b.style.opacity=.35;clearTimeout(go.t);go.t=setTimeout(()=>{b.disabled=false;b.style.opacity=''},1200)}};
 const sec=ms=>(ms/1000).toFixed(2).replace('.',',')+' s';
@@ -1001,7 +998,7 @@ let me=SPEC?'François':tab?tab[0]:null;
 let specRun=false; /* François joue le défi du jour pour lui seul : rien n'est envoyé */
 
 /* les autres applis de mrtataf.github.io (Eureden, Aster, Bulles…) partagent la mémoire de ce navigateur : une remise à zéro du jeu ne doit jamais les effacer */
-const AUTRES=/^(sb-|eu_|qp_|dj_|aster_|cb_|bm_|gp_|mi_|bong_|kf-|bongfactory$|mousse$|papattes$|sesame$|loupiotes|port-miette|actusCache$|aideHeuresVue$|ligneCopie$|meteo$|nuitFerieDemande$|ordreMenu|tuilesAccueil$|videosVues$|vueClassique$|alertesVuesLe_|annoncesVuesLe$|relaisBrouillon|impBrouillon_|jeuRecord$|jeuSon$|presseRecord$|presseSon$)/;
+const AUTRES=/^(sb-|eu_|qp_|dj_|aster_|cb_|bm_|gp_|mi_|bong_|kf-|bongfactory$|mousse$|papattes$|sesame$|loupiotes|port-miette|cabosse|grande-maree|actusCache$|aideHeuresVue$|ligneCopie$|meteo$|nuitFerieDemande$|ordreMenu|tuilesAccueil$|videosVues$|vueClassique$|alertesVuesLe_|annoncesVuesLe$|relaisBrouillon|impBrouillon_|jeuRecord$|jeuSon$|presseRecord$|presseSon$)/;
 function viderJeu(garder=[]){try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));ks.forEach(k=>{if(!AUTRES.test(k)&&!garder.includes(k))localStorage.removeItem(k)})}catch(e){}}
 /* remise à zéro à distance : quand l'admin le demande, chaque tablette oublie tout à sa prochaine ouverture et redemande à qui elle est */
 (async()=>{try{if(VISIT||LS.get('adminDevice',false))return;const r=await fetch(`${SB_URL}/rest/v1/duel_wipe?select=id&order=id.desc&limit=1`,{headers:{apikey:SB_KEY}});if(!r.ok)return;const j=await r.json(),id=j.length?+j[0].id:0;
@@ -5014,7 +5011,23 @@ function openSheet(g){const G=GAMES[g],ms=FIXED.includes(g)?[1]:MULTS;trainSel={
     $('tsGo').onclick=()=>{$('tsheet').classList.add('hide');startTraining(trainP,g,trainSel.m)}};
   draw();$('tsheet').classList.remove('hide')}
 $('tsheet').addEventListener('click',e=>{if(e.target===$('tsheet'))$('tsheet').classList.add('hide')});
-$('trBack').addEventListener('click',()=>home());$('caBack').addEventListener('click',()=>home());
+$('trBack').addEventListener('click',()=>home());$('jxBack').addEventListener('click',()=>home());
+/* les autres jeux de François : la liste et les vignettes sont communes à toutes ses applis (dossier /jeux/) ; ici, un résumé un peu plus long.
+   « Pas de pitié ! » n'y est pas : c'est le même jeu en version ouverte, et il range ses scores sous les mêmes noms que celui-ci */
+const JXR={'cabosse':"Une course en 3D sur des chemins tout cabossés : 150 étapes à travers 15 mondes, et 10 véhicules à débloquer.",
+  'sesame':"100 portes fermées, et une énigme pour ouvrir chacune. De plus en plus malin, à travers 10 mondes.",
+  'papattes':"Un jeu de rythme : tape en musique dans 13 univers complètement zinzins.",
+  'mousse':"Un casse-tête en petites briques, avec une histoire : construis le chemin et rallume le phare.",
+  'loupiotes':"De petites lumières marchent sans regarder où elles vont. Guide-les jusqu'à la lanterne, sur 60 niveaux.",
+  'port-miette':"Un petit port breton à reconstruire : fusionne les objets et sers les habitants.",
+  'bong-factory':"Une usine à billes : règle la machine, lâche les billes et sauve-en assez. 300 niveaux, et un nouveau chaque jour.",
+  'glisse-peins':"Quatre casse-têtes à billes dans un seul jeu : Glisse, Miroir, Couleurs et Écho.",
+  'grande-maree':"La mer monte ! Guide une foule de cirés jaunes jusqu'aux bateaux. 60 niveaux, et tu peux créer les tiens."};
+async function openJeux(){go('jeux');$('jeux').scrollTop=0;const L=$('jxList');if(L.children.length)return;
+  try{const r=await fetch('../jeux/liste.json',{cache:'no-cache'});if(!r.ok)throw 0;const j=(await r.json()).filter(x=>/^[a-z0-9-]+$/.test(x.id)&&!['pas-de-pitie','bong','rien-ne-marette'].includes(x.id));
+    L.innerHTML=j.map(x=>`<a class="jxc" href="https://mrtataf.github.io/${x.id}/" target="_blank" rel="noopener"><img src="../jeux/${x.id}.jpg" alt="" loading="lazy"><b>${esc(x.nom)}</b><p>${esc(JXR[x.id]||x.mot||'')}</p></a>`).join('')}
+  catch(e){toast('Pas de connexion');home()}}
+$('jxBtn').addEventListener('click',e=>{e.stopPropagation();openJeux()});$('caBack').addEventListener('click',()=>home());
 /* actualiser : seulement chez François, pour charger tout de suite la dernière version */
 {const rb=$('reloadBtn');rb.classList.toggle('hide',!SPEC);rb.onclick=async()=>{rb.querySelector('svg').style.animation='spin .8s linear infinite';
   try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
@@ -5505,14 +5518,14 @@ function openCarnet(){
 /* chaque écran ou fenêtre ouvert ajoute un cran dans l'historique : « retour » referme ce qui est au-dessus au lieu de réduire l'appli */
 (()=>{let pushed=0,skip=0,tm=0;
   const vis=id=>{const e=$(id);return !!e&&!e.classList.contains('hide')};
-  const OV=['tsheet','provoc','profile','inbox','trophy','podium'],SC=['game','end','player','train','carte','admin','tour'];
+  const OV=['tsheet','provoc','profile','inbox','trophy','podium'],SC=['game','end','player','train','carte','jeux','admin','tour'];
   const dyn=()=>document.querySelectorAll('.cpland,.clipov:not(.out),.bkov:not(.out),.cpov:not(.out),.vvov:not(.out)');
   const depth=()=>dyn().length+OV.filter(vis).length+(SC.some(vis)?1:0);
   const hit=id=>{const b=$(id);if(b){b.click();return true}return false};
   function closeTop(){const L=dyn();if(L.length){const o=L[L.length-1],x=o.querySelector('.cplx,.cpx');if(x){x.click();return}}
     if(vis('tsheet'))return hit('tsNo');if(vis('provoc'))return hit('pvClose');if(vis('profile'))return hit('pfOk');if(vis('inbox'))return hit('ibOk');if(vis('trophy'))return hit('trOk');if(vis('podium'))return hit('podOk');
     if(vis('game')||vis('tour'))return; /* en pleine partie, « retour » ne fait rien : pas d'abandon par accident */
-    if(vis('end'))return hit('eBack');if(vis('player'))return hit('plBack');if(vis('train'))return hit('trBack');if(vis('carte'))return hit('caBack');if(vis('admin'))return hit('aClose')}
+    if(vis('end'))return hit('eBack');if(vis('player'))return hit('plBack');if(vis('train'))return hit('trBack');if(vis('carte'))return hit('caBack');if(vis('jeux'))return hit('jxBack');if(vis('admin'))return hit('aClose')}
   const sync=()=>{const d=depth();if(d>pushed){for(;pushed<d;pushed++)try{history.pushState({rnm:pushed+1},'')}catch(e){}}else if(d<pushed){const n=pushed-d;pushed=d;skip++;try{history.go(-n)}catch(e){skip--}}};
   const later=ms=>{clearTimeout(tm);tm=setTimeout(sync,ms)};
   addEventListener('click',()=>later(450),true);
