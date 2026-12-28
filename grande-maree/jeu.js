@@ -8,7 +8,7 @@ const garde=()=>{try{localStorage.setItem('grande-maree',JSON.stringify(sv))}cat
 const bits=m=>(m&1)+(m>>1&1)+(m>>2&1),vib=n=>{try{navigator.vibrate?.(n)}catch(e){}};
 const nb=n=>n.toLocaleString('fr-FR');
 let ecran='accueil',no=0,L=null,S=null,tt=0,signes={},outil=null,dern=null,vit=1,fant=null,figer=0,aidee=false,titre=null,attente=0,dernEvt=0,nbBord=0,eclT=4,mouT=6,plf=0;
-D.init($('#toile'));
+try{D.init($('#toile'))}catch(e){const n=$('#noir');n.textContent='La 3D est désactivée sur ce navigateur';n.style.cssText='display:grid;place-items:center;padding:24px;text-align:center;font-size:22px';throw e}
 
 /* ---------- écrans ---------- */
 const IC={go:'<svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></svg>',stop:'<svg viewBox="0 0 24 24" style="fill:none;stroke-width:3"><path d="M4 5v5h5M4.600 10A8 8 0 1 1 4 14"/></svg>',s1:'<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>',s0:'<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></svg>'};
