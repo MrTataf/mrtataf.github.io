@@ -4,23 +4,23 @@ import { MONDES } from './decor.js';
 import { FAMILLES, BUTS, hasard } from './enigmes.js';
 import { PORTES } from './niveaux.js';
 import * as S from './son.js';
-const VERSION = '1.1';
+const VERSION = '1.2';
 // Classement en ligne (Supabase). Mettre '' à la place de l'adresse pour tout couper : le bouton disparaît, le jeu marche pareil.
 const EN_LIGNE = 'https://wnslwzysltikdmxxqmop.supabase.co', CLE = 'sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6';
 const $ = s => document.querySelector(s), attendre = M.attendre, ETOILE = '<svg viewBox="0 0 24 24"><path d="M12 2l3 6.600 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg>';
 let sv = { faits: {}, vus: {}, muet: false, nom: '', code: '' }; try { sv = { ...sv, ...JSON.parse(localStorage.sesame || '{}') }; } catch (e) { } const garde = () => { try { localStorage.sesame = JSON.stringify(sv); } catch (e) { } };
 const suivante = () => { for (let i = 0; i < PORTES.length; i++) if (!sv.faits[i]) return i; return PORTES.length - 1; }, ouverte = i => i <= suivante() || sv.faits[i];
-let n = 0, etape = 0, partie = 0, P = null, E = null, aides = 0, coups = 0, dernier = 0, libre = false, ici = 'accueil';
+let n = 0, etape = 0, partie = 0, P = null, E = null, aides = 0, coups = 0, dernier = 0, libre = false, ici = '', neuve = false, chercher = () => { };
 
 const voile = async (v, d = .35, c) => { const e = $('#voile'); if (c) e.style.setProperty('--v', c); const a = +e.style.opacity || (e.style.opacity === '' ? 1 : 0); await M.anime(d, k => e.style.opacity = a + (v - a) * k, 'lin'); };
-const ecran = id => { ici = id; for (const e of ['accueil', 'carte', 'top', 'boite', 'fin']) $('#' + e).classList.toggle('off', e !== id); $('#hud').classList.toggle('off', id !== 'jeu'); M.autorise.oui = id === 'jeu'; };
+const ecran = id => { ici = id; for (const e of ['accueil', 'carte', 'top', 'autres', 'boite', 'fin']) $('#' + e).classList.toggle('off', e !== id); $('#hud').classList.toggle('off', id !== 'jeu'); M.autorise.oui = id === 'jeu'; };
 const hex = c => '#' + new M.T.Color(c).getHexString();
 function decor(k) { M.changerMonde(k); document.documentElement.style.setProperty('--l', hex(MONDES[k].lueur)); S.musique(MONDES[k]); }
 
 /* ---------- une porte ---------- */
 const etapes = i => PORTES[i].sceaux || [PORTES[i]];
 async function porte(i, o = {}) {
-  const moi = ++partie; n = i; etape = 0; aides = 0; libre = false; const k = i / 10 | 0; cacheMain(); $('#but').classList.remove('on'); $('#sceaux').replaceChildren();
+  const moi = ++partie; ici = 'jeu'; n = i; etape = 0; aides = 0; libre = false; const k = i / 10 | 0; cacheMain(); $('#but').classList.remove('on'); $('#sceaux').replaceChildren();
   if (+($('#voile').style.opacity || 1) < 1) await voile(1, .35, o.eclair ? hex(new M.T.Color(MONDES[(i ? i - 1 : 0) / 10 | 0].lueur).lerp(new M.T.Color(0xffffff), .6)) : '#0b070c'); if (moi !== partie) return;
   M.finPlateau(); decor(k); M.nuit(false, .01); M.numero(i + 1); M.fermer(); M.remettre(); ecran('jeu'); $('#hud').classList.add('off');
   const T = etapes(i).length; if (T > 1) $('#sceaux').replaceChildren(...Array.from({ length: T }, () => document.createElement('b')));
@@ -59,7 +59,7 @@ clic('#raz', () => { if (libre) { P.auDoigt(); E.raz?.(); } }); clic('#aide', ()
 clic('#o3', () => ecran('jeu')); clic('#o1', async () => { ecran('jeu'); if (!libre) return; aides++; dernier = performance.now(); S.son('aide'); await attendre(.25); await E.aide(); }); clic('#o2', () => { sv.faits[n] ||= 1; garde(); envoyer(); libre = false; porte(n + 1); }); $('#boite').addEventListener('click', e => { if (e.target.id === 'boite') ecran('jeu'); });
 document.querySelectorAll('[data-ret]').forEach(b => b.addEventListener('click', () => { S.son('tap'); accueil(); })); clic('#ffin', () => carte());
 const etatSon = () => { $('#bson .w').style.display = sv.muet ? 'none' : ''; $('#bson .x').style.display = sv.muet ? '' : 'none'; S.couper(sv.muet); }; clic('#bson', () => { sv.muet = !sv.muet; garde(); etatSon(); });
-async function accueil() { const moi = ++partie; cacheMain(); $('#but').classList.remove('on'); $('#sceaux').replaceChildren(); libre = false; await voile(1, .25, '#0b070c'); if (moi !== partie) return; M.finPlateau(); const s = suivante(); decor(s / 10 | 0); M.nuit(false, .01); M.numero(s + 1); M.fermer(); M.remettre(); M.camera.d = 2.1; M.camera.cy = .7; M.bouger({ d: 1.62, cy: .45 }, 2.5, 'out'); $('#jouer').textContent = Object.keys(sv.faits).length ? 'Porte ' + (s + 1) : 'Jouer'; ecran('accueil'); voile(0, .6); }
+async function accueil() { if (neuve) return location.reload(); chercher(); const moi = ++partie; cacheMain(); $('#but').classList.remove('on'); $('#sceaux').replaceChildren(); libre = false; await voile(1, .25, '#0b070c'); if (moi !== partie) return; M.finPlateau(); const s = suivante(); decor(s / 10 | 0); M.nuit(false, .01); M.numero(s + 1); M.fermer(); M.remettre(); M.camera.d = 2.1; M.camera.cy = .7; M.bouger({ d: 1.62, cy: .45 }, 2.5, 'out'); $('#jouer').textContent = Object.keys(sv.faits).length ? 'Porte ' + (s + 1) : 'Jouer'; ecran('accueil'); voile(0, .6); }
 function carte() {
   const nb = Object.keys(sv.faits).length, et = Object.values(sv.faits).filter(x => x > 1).length, s = suivante(); $('#tot').innerHTML = `${nb}/${PORTES.length} &nbsp;${ETOILE}${et}`;
   $('#mondes').replaceChildren(...MONDES.map((w, k) => { const d = document.createElement('section'), f = [...Array(10).keys()].filter(i => sv.faits[k * 10 + i]).length; d.className = 'mo' + (ouverte(k * 10) ? '' : ' ferme'); d.style.setProperty('--a', hex(new M.T.Color(w.porte[1]).lerp(new M.T.Color(0), .45))); d.style.setProperty('--z', hex(new M.T.Color(w.brume).lerp(new M.T.Color(w.lueur), .16))); d.innerHTML = `<h3>${w.nom}<small>${f}/10</small></h3><div class="pts"></div>`;
@@ -82,8 +82,17 @@ $('#ins').addEventListener('submit', async e => { e.preventDefault(); const v = 
 clic('#dejacode', () => { modeCode = !modeCode; $('#nom').value = ''; $('#nom').placeholder = modeCode ? 'Ton code' : 'Ton pseudo'; $('#dejacode').textContent = modeCode ? 'Choisir un pseudo' : 'J’ai déjà un code'; });
 let sur = 0; clic('#partir', async () => { const b = $('#partir'); if (Date.now() - sur > 3000) { sur = Date.now(); b.textContent = 'Vraiment ?'; setTimeout(() => b.textContent = 'Me retirer', 3000); return; } try { await rpc('supprimer', { p_code: sv.code }); sv.code = sv.nom = ''; garde(); classement(); } catch (e) { dire('Pas de connexion'); } }); if (!EN_LIGNE) $('#btop').hidden = true;
 
+/* ---------- autres jeux (liste commune à tous les jeux : dossier jeux du dépôt) ---------- */
+clic('#baut', async () => {
+  ecran('autres'); const o = $('#aliste'); if (o.querySelector('a')) return; o.textContent = '';
+  try { const l = await (await fetch('../jeux/liste.json')).json(); o.replaceChildren(...l.filter(j => !['sesame', 'bong', 'pas-de-pitie', 'duel-du-jour', 'rien-ne-marette'].includes(j.id)).map(j => { const a = document.createElement('a'), i = new Image(800, 420), b = document.createElement('b'), t = document.createElement('i'); a.href = `https://mrtataf.github.io/${j.id}/`; i.loading = 'lazy'; i.alt = ''; i.src = `../jeux/${j.id}.jpg`; b.textContent = j.nom; t.textContent = j.mot; a.append(i, b, t); return a; })); } catch (e) { o.textContent = 'Pas de connexion'; }
+});
+
 /* ---------- départ ---------- */
-$('#ver').textContent = 'MrTataf · ' + VERSION; etatSon();
+// plein écran dès le premier appui sur un téléphone (cache la barre du haut)
+if (matchMedia('(pointer:coarse)').matches) addEventListener('click', e => { const d = document.documentElement; if (!document.fullscreenElement && d.requestFullscreen && !e.target.closest('a,input')) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); });
+$('#ver').textContent = 'V' + VERSION; etatSon();
 await Promise.all([document.fonts.load('400 170px Federo'), document.fonts.load('600 150px Jost')]).catch(() => { }); let ok3d = true; try { M.lancer($('#c')); accueil(); } catch (e) { ok3d = false; const v = $('#voile'); v.style.cssText = 'background:#140d12;display:grid;place-items:center;padding:30px;text-align:center;font-size:20px'; v.textContent = 'La 3D est désactivée sur ce navigateur'; }
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+// une nouvelle version s'installe toute seule au passage par l'accueil (à chaque mise en ligne : changer le numéro dans sw.js)
+if ('serviceWorker' in navigator) { const w = navigator.serviceWorker, avant = !!w.controller; w.addEventListener('controllerchange', () => { if (!avant && !neuve) return; neuve = true; if (ici === 'accueil') location.reload(); }); w.register('sw.js').then(r => { chercher = () => r.update().catch(() => { }); document.addEventListener('visibilitychange', () => { if (!document.hidden) chercher(); }); }).catch(() => { }); }
 if (ok3d && location.hash === '#test') window.JEU = { M, porte, sv, get P() { return P; }, get E() { return E; }, get libre() { return libre; }, get n() { return n; }, get etape() { return etape; }, etapes, PORTES };
