@@ -1,7 +1,7 @@
 // Nain Porte Quoi ! : écrans, commandes, progression.
 import * as D from './scene.js';
 import{demarre,regle,joue}from './son.js';
-const VERSION='1.0';
+const VERSION='1.1';
 const EN_LIGNE={url:'https://wnslwzysltikdmxxqmop.supabase.co/rest/v1/rpc/nains_',cle:'sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6'};
 const{W,H,TIC,NAINS,ORDRE,BETES,BOSS,OUTILS,CABANE,Partie}=self.R,NIV=self.NIVEAUX,$=s=>document.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 let sv={e:{},v:{},c:{},b:{},vu:{},son:true,nom:'',code:'',vit:1};try{Object.assign(sv,JSON.parse(localStorage.getItem('nain-porte-quoi')||'{}'))}catch(e){}

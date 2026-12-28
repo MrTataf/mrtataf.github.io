@@ -165,7 +165,7 @@ const SANG={limace:'#ffa04a',raymond:'#c3d694',escargot:'#ecd0a0',fourmi:'#c8391
 let mot=()=>{};export const surMot=f=>mot=f;
 function bouche(t,h=.55,d=.42){const o=nains.get(t.id),a=t.ang;return new T.Vector3(X(t.x)+Math.sin(a)*d,(o?.y||0)+h,Z(t.y)+Math.cos(a)*d)}
 export function evenement(e){const[k,a,b,c,d]=e;
- if(k==='pose'){naitNain(a);part(X(a.x),.1,Z(a.y),{n:12,c:['#d8c39a','#bfae84'],v:1.6,up:.5,t:.5,s:.22,a:.7})}
+ if(k==='pose'){if(!nains.has(a.id))naitNain(a);part(X(a.x),.1,Z(a.y),{n:12,c:['#d8c39a','#bfae84'],v:1.6,up:.5,t:.5,s:.22,a:.7})}
  else if(k==='plus'){const o=nains.get(a.id);if(o)o.chute=.55;part(X(a.x),.3,Z(a.y),{n:22,c:['#ffe27a','#fff6d0','#ffb52a'],v:1.3,up:2.6,t:.7,s:.13,add:1,r:.5})}
  else if(k==='vend'){const o=nains.get(a.id);if(o){sol.remove(o.G);nains.delete(a.id)}part(X(a.x),.3,Z(a.y),{n:14,c:['#d8c39a','#fff'],v:1.5,up:1,t:.6,s:.25,a:.8})}
  else if(k==='tire'){const o=nains.get(a.id);if(o)o.rec=1;if(a.k==='feu'){const p=bouche(a,.42,.4),r=a.r,n=a.b.cone>1?14:7;for(let i=0;i<n;i++){const g=a.b.cone>1?Math.random()*6.28:a.ang+(Math.random()-.5)*a.b.cone*1.5,v=r*2.2;part(a.b.cone>1?X(a.x):p.x,p.y,a.b.cone>1?Z(a.y):p.z,{c:['#ff5a14','#ff9a1f','#ffd23a'],dx:Math.sin(g)*v,dz:Math.cos(g)*v,up:.25,v:.25,t:.36,s:.26,gs:1.6,add:1})}}
