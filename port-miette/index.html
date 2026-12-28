@@ -94,7 +94,13 @@ img{display:block;pointer-events:none;-webkit-user-drag:none}
 #titre>svg{position:absolute;inset:0;width:100%;height:100%}
 #titre h1{position:absolute;left:0;right:0;top:calc(9% + var(--sat));text-align:center;font-size:min(70px,17.5vw);line-height:.86;color:#fff;-webkit-text-stroke:12px var(--ink);paint-order:stroke fill;transform:rotate(-4deg)}
 @media(min-width:520px){#titre h1{font-size:84px}}
-#titre .btn{position:absolute;left:50%;bottom:calc(40px + var(--sab));transform:translateX(-50%);width:230px;height:74px;font-size:32px}
+#sig{position:absolute;left:0;right:0;bottom:calc(6px + var(--sab));height:44px;display:flex;justify-content:center;align-items:center;gap:14px;font-size:13px;color:#fff;white-space:nowrap;text-shadow:0 1px 3px var(--ink)}#sig button{height:44px;padding:0 8px;margin:0 -8px;text-decoration:underline;text-underline-offset:3px;text-shadow:inherit}
+#autres{position:absolute;inset:0;z-index:31;display:flex;flex-direction:column;background:linear-gradient(var(--sea),var(--deep));color:#fff}#autres[hidden]{display:none}
+#autres header{flex:none;display:flex;align-items:center;gap:12px;padding:calc(10px + var(--sat)) 14px 10px}#autres h2{font-size:28px}
+#raut{width:52px;height:52px;flex:none;border-radius:16px;background:var(--red);border:3px solid var(--ink);box-shadow:inset 0 -4px 0 #c93a29;display:grid;place-items:center}#raut img{width:28px}
+#aliste{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:16px;padding:6px 14px calc(20px + var(--sab))}#aliste p{margin:auto;font-size:19px}
+#aliste a{flex:none;display:block;background:var(--cream);color:var(--ink);border:3px solid var(--ink);border-radius:18px;overflow:hidden;text-decoration:none;box-shadow:0 5px 0 rgba(12,53,71,.45)}#aliste a:active{transform:translateY(3px)}#aliste img{width:100%;aspect-ratio:800/420;object-fit:cover;background:#bfe3e6;border-bottom:3px solid var(--ink)}#aliste b,#aliste span{display:block;padding:0 14px}#aliste b{font-size:23px;margin-top:8px}#aliste span{font-size:16px;line-height:1.2;padding-bottom:11px}
+#titre .btn{position:absolute;left:50%;bottom:calc(66px + var(--sab));transform:translateX(-50%);width:230px;height:74px;font-size:32px}
 .vol{position:fixed;z-index:40;pointer-events:none;left:0;top:0}
 #main{position:fixed;z-index:15;left:0;top:0;width:62px;pointer-events:none;display:none}
 #goel{position:absolute;z-index:14;width:86px;height:86px;top:200px;left:-100px;display:none}#goel img{width:100%;animation:bob .5s infinite alternate}
@@ -124,7 +130,8 @@ img{display:block;pointer-events:none;-webkit-user-drag:none}
     <button id="son" aria-label="Son"></button>
   </header>
   <div id="modal"></div>
-  <div id="titre"><h1>Port-<br>Miette</h1><button class="btn">Jouer</button></div>
+  <div id="titre"><h1>Port-<br>Miette</h1><button class="btn">Jouer</button><div id="sig"><span>MrTataf</span><span id="ver"></span><button id="baut">Autres jeux</button></div></div>
+  <section id="autres" hidden><header><button id="raut" aria-label="Retour"></button><h2>Autres jeux</h2></header><div id="aliste"></div></section>
 </div>
 <img id="main" alt="">
 <script>
@@ -365,6 +372,7 @@ BUILD[3].w=[[43,381,10,12],[79,381,10,12]];BUILD[9].w=[[134,377,10,12],[168,377,
 <script>
 {
 /* ---------- RÉGLAGES ---------- */
+const VERSION='2.3';                         // à changer aussi dans sw.js
 const COL=7,LIG=8,NMAX=100,RECH=60000,CLE='port-miette-1';
 const OUVRE=[1,2,4,6,9,12];                       // niveau où arrive chaque atelier
 const besoin=n=>20+n*15;                     // points pour passer au niveau suivant
@@ -654,10 +662,28 @@ document.addEventListener('contextmenu',e=>e.preventDefault());
 new ResizeObserver(taille).observe($('#zone'));
 charge.then(()=>{taille();maj();requestAnimationFrame(boucle)});
 setInterval(()=>{energie();goeland()},1000);
+/* ---------- AUTRES JEUX (liste commune, lue en ligne) ---------- */
+$('#ver').textContent='V'+VERSION;$('#raut').innerHTML=im('back');
+const SITE='https://mrtataf.github.io/',CACHES=['port-miette','bong','bong-duel','pas-de-pitie','duel-du-jour','rien-ne-marette'];
+$('#baut').onclick=async()=>{audio();bruit.prend();$('#autres').hidden=false;const o=$('#aliste');if(o.querySelector('a'))return;
+  try{const r=await(await fetch(SITE+'jeux/liste.json',{cache:'no-cache'})).json();
+    o.replaceChildren(...r.filter(j=>!CACHES.includes(j.id)).map(j=>{const a=document.createElement('a'),i=new Image(),b=document.createElement('b'),t=document.createElement('span');
+      a.href=SITE+j.id+'/';i.loading='lazy';i.alt='';i.src=SITE+'jeux/'+j.id+'.jpg';b.textContent=j.nom;t.textContent=j.mot;a.append(i,b,t);return a}))}
+  catch(e){const p=document.createElement('p');p.textContent='Pas de connexion';o.replaceChildren(p)}};
+$('#raut').onclick=()=>{bruit.pose();$('#autres').hidden=true;recharge()};
+/* ---------- PLEIN ÉCRAN dès le premier appui sur un téléphone ---------- */
+if(matchMedia('(pointer:coarse)').matches)addEventListener('click',e=>{const d=document.documentElement;
+  if(!document.fullscreenElement&&d.requestFullscreen&&!e.target.closest('a,input,textarea,select,#baut'))d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})});
+/* ---------- MISE À JOUR : seulement sur l'accueil, ou au retour après 10 min d'absence ---------- */
+let neuve=false,parti=0;
+const recharge=force=>{if(neuve&&(force||(!$('#titre').classList.contains('off')&&$('#autres').hidden))){neuve=false;save();location.reload()}};
+if('serviceWorker'in navigator&&location.hostname=='mrtataf.github.io'){const w=navigator.serviceWorker;let avant=!!w.controller;   // la toute première installation n'est pas une mise à jour
+  w.addEventListener('controllerchange',()=>{if(avant){neuve=true;recharge()}avant=true});
+  w.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(document.hidden){parti=Date.now();return}
+    if(parti&&Date.now()-parti>600000)recharge(true);r.update().catch(()=>{})})).catch(()=>{})}
 window.PM={lien,album,infos,S,maj,port,donner,pos,xy,fusion,taper,qui,pareil,go:()=>{goT=0}};
 }
 
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>
