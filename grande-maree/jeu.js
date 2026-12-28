@@ -2,13 +2,14 @@
 import * as D from './scene.js';
 import {demarre,regle,joue} from './son.js';
 import * as ED from './editeur.js';
+const VERSION='1.3';
 const EN_LIGNE={url:'https://wnslwzysltikdmxxqmop.supabase.co/rest/v1/rpc/maree_',cle:'sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6'};
 const {Sim,DX,DZ}=self.G,NIV=self.NIVEAUX,TIC=.36,$=s=>document.querySelector(s),PAR=D.PAR;
 let sv={e:{},son:true,mus:true,nom:'',code:'',vit:1};try{Object.assign(sv,JSON.parse(localStorage.getItem('grande-maree')||'{}'))}catch(e){}
 const garde=()=>{try{localStorage.setItem('grande-maree',JSON.stringify(sv))}catch(e){}};
 const bits=m=>(m&1)+(m>>1&1)+(m>>2&1),vib=n=>{try{navigator.vibrate?.(n)}catch(e){}};
 const nb=n=>n.toLocaleString('fr-FR');
-let ecran='accueil',no=0,L=null,S=null,tt=0,signes={},outil=null,dern=null,vit=1,fant=null,figer=0,mo=0,com=null,titre=null,attente=0,dernEvt=0,nbBord=0,eclT=4,mouT=6,plf=0;
+let neuve=false,ecran='accueil',no=0,L=null,S=null,tt=0,signes={},outil=null,dern=null,vit=1,fant=null,figer=0,mo=0,com=null,titre=null,attente=0,dernEvt=0,nbBord=0,eclT=4,mouT=6,plf=0;
 try{D.init($('#toile'))}catch(e){const n=$('#noir');n.textContent='La 3D est désactivée sur ce navigateur';n.style.cssText='display:grid;place-items:center;padding:24px;text-align:center;font-size:22px';throw e}
 
 /* ---------- écrans ---------- */
@@ -21,8 +22,8 @@ const premier=()=>{for(let i=0;i<NIV.length;i++)if(!sv.e[i])return i;return 0};
 const ouvert=i=>{let r=0;for(let k=0;k<i;k++)if(!sv.e[k])r++;return r<=2};
 const DEMO={w:9,h:10,g:[0,3,0,0,3,0,0,4,0, 0,3,0,0,2,0,0,4,4, 0,3,2,0,2,2,0,4,0, 0,3,2,0,0,0,0,4,0, 3,3,0,0,2,0,0,0,0, 0,3,0,1,2,0,0,0,0, 0,3,0,0,0,0,0,2,2, 0,3,2,2,2,2,2,2,0, 0,0,0,0,1,1,0,2,0, 0,0,0,0,0,0,0,0,0],d:[[1,0,2,0,1e6],[4,0,2,0,1e6],[7,0,2,1,1e6]],b:[[8,7,0,1,1],[4,9,0,1,2],[7,9,1,1,2]],t:{},graine:4242};
 const DEMOS={64:{k:'f',d:1},22:{k:'s'},49:{k:'s'},34:{k:'u'}};
-const bas=()=>innerHeight<560,margesA=()=>bas()?D.marges(10,14):D.marges(innerHeight*.3,innerHeight*.24),margesJ=()=>bas()?D.marges(66,14):D.marges(118,206);
-function accueil(){montre('accueil');S=null;L=DEMO;const m=Math.min(5,Math.floor(premier()/10));margesA();D.charger(L,m,{yaw:.62,pit:.6});for(const c in DEMOS)D.poser(+c,DEMOS[c]);titre=new Sim(L,DEMOS);for(let i=0;i<46;i++)titre.tic();tt=titre.t;const n=sauvesTotal();$('#cpt').innerHTML=n?`<b>${nb(n)}</b> sauvés`:'';$('#jouer').textContent=n?`Niveau ${premier()+1}`:'Jouer';regle({monde:m,force:0});D.videGerbes()}
+const bas=()=>innerHeight<560,margesA=()=>bas()?D.marges(10,14):D.marges(innerHeight*.24,292),margesJ=()=>bas()?D.marges(66,14):D.marges(118,206);
+function accueil(){if(neuve){location.reload();return}montre('accueil');S=null;L=DEMO;const m=Math.min(5,Math.floor(premier()/10));margesA();D.charger(L,m,{yaw:.62,pit:.6});for(const c in DEMOS)D.poser(+c,DEMOS[c]);titre=new Sim(L,DEMOS);for(let i=0;i<46;i++)titre.tic();tt=titre.t;const n=sauvesTotal();$('#cpt').innerHTML=n?`<b>${nb(n)}</b> sauvés`:'';$('#jouer').textContent=n?`Niveau ${premier()+1}`:'Jouer';regle({monde:m,force:0});D.videGerbes()}
 function niveaux(m){montre('niveaux');titre=S=null;const r=$('#rail');r.replaceChildren();$('#pts').innerHTML=D.MONDES.map(()=>'<u></u>').join('');const P=[[20,6],[54,11],[84,20],[60,33],[24,38],[16,54],[46,60],[80,66],[66,83],[28,88]],po=premier();
   D.MONDES.forEach((w,k)=>{const d=document.createElement('div');d.className='md';d.style.background=`linear-gradient(${w.haut},${w.bas} 46%,${w.clair} 47%,${w.prof})`;d.innerHTML=`<h2>${w.nom}</h2><div class="ch"><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M${P.map((p,i)=>i?`S${(P[i-1][0]+p[0])/2+(p[1]-P[i-1][1])*.4} ${p[1]} ${p[0]} ${p[1]}`:p.join(' ')).join('')}"/></svg></div>`;const c=d.lastChild;
     P.forEach((p,i)=>{const q=k*10+i,b=document.createElement('button'),e=sv.e[q],o=ouvert(q);b.className='nv'+(e?' fait':'')+(o?' ouv':'')+(q===po?' ici':'');b.style.left=p[0]+'%';b.style.top=p[1]+'%';b.innerHTML=q+1+(e?`<i>${BOUEE.repeat(bits(e[0]))}</i>`:'');b.disabled=!o;b.onclick=()=>{joue.clic();fondu(()=>lance(q))};c.append(b)});r.append(d)});
@@ -124,4 +125,9 @@ $('#ins').addEventListener('submit',async e=>{e.preventDefault();const v=$('#nom
 ED.relie({sv,garde,rpc,montre,fondu,ouvre,inscrit,dire:note,pret:n=>{L=n;titre=S=null;com=null},bouees:m=>BOUEE.repeat(bits(m))});
 const lien=+new URLSearchParams(location.search).get('n');if(lien)history.replaceState(null,'',location.pathname);
 document.fonts.load('800 40px Br').finally(()=>{accueil();requestAnimationFrame(t=>{av=t;image(t);$('#noir').classList.add('ok');if(lien>0)ED.parLien(lien)})});
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+// une nouvelle version s'installe toute seule au prochain passage par l'accueil
+if('serviceWorker'in navigator&&location.protocol==='https:'){const w=navigator.serviceWorker,avant=!!w.controller;w.addEventListener('controllerchange',()=>{if(!avant)return;neuve=true;if(ecran==='accueil'&&$('#top').hidden&&$('#autres').hidden)location.reload()});w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
+// plein écran dès le premier appui sur un téléphone (cache la barre du haut)
+if(matchMedia('(pointer:coarse)').matches)addEventListener('click',e=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!e.target.closest('input,a'))d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})});
+$('#ver').textContent='V'+VERSION;
+$('#baut').onclick=async()=>{joue.clic();$('#autres').hidden=false;const o=$('#aliste');if(o.children.length)return;try{const r=await(await fetch('../jeux/liste.json')).json();o.replaceChildren(...r.filter(j=>j.id!=='grande-maree').map(j=>{const a=document.createElement('a'),i=new Image(),b=document.createElement('b'),t=document.createElement('i');a.href=`https://mrtataf.github.io/${j.id}/`;i.src=`../jeux/${j.id}.jpg`;i.alt='';i.loading='lazy';b.textContent=j.nom;t.textContent=j.mot;a.append(i,b,t);return a}))}catch(e){note('Pas de connexion')}};$('#raut').onclick=()=>{joue.clic();$('#autres').hidden=true;if(neuve)location.reload()};
