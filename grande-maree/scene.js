@@ -12,7 +12,7 @@ export const MONDES=[
  {nom:'La nuit',haut:'#060b20',bas:'#2a4a7c',sol:'#cfdcff',si:2.1,el:44,az:-52,pierre:'#a9adb8',prof:'#0a1a3c',clair:'#2f6a96',brume:[2,42],amb:.75,lum:1,etoiles:1}];
 export const CIRES=['#f9c414','#e5402f'];
 const BRUIT=`
-float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float h21(vec2 p){p=mod(p,289.);vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){return vn(p)*.55+vn(p*2.1+7.)*.28+vn(p*4.3+3.)*.17;}`;
 let R,sc,cam,U={t:{value:0},eau:{value:0},menace:{value:-9},nuit:{value:0},ecl:{value:0}},soleil,hemi,ciel,mer,merTex,monde,grp,foule,lueurs,goeland,pluie,phare,pmrem,W=MONDES[0],L=null;
@@ -119,7 +119,7 @@ const pict={f:x=>{x.beginPath();x.moveTo(128,44);x.lineTo(196,120);x.lineTo(152,
  u:x=>{x.beginPath();x.arc(128,130,80,Math.PI,0);x.quadraticCurveTo(188,112,168,130);x.quadraticCurveTo(148,112,128,130);x.quadraticCurveTo(108,112,88,130);x.quadraticCurveTo(68,112,48,130);x.fill();x.lineWidth=13;x.beginPath();x.moveTo(128,120);x.lineTo(128,188);x.arc(112,188,16,0,Math.PI*.95);x.stroke()}};
 export function dessine(k,c,fond=true){c.width=c.height=256;const x=c.getContext('2d');if(fond){x.fillStyle='#fdfdf8';x.beginPath();x.arc(128,128,128,0,TAU);x.fill();x.fillStyle='#0d4fa3';x.beginPath();x.arc(128,128,115,0,TAU);x.fill();const g=x.createLinearGradient(0,0,256,256);g.addColorStop(0,'rgba(255,255,255,.22)');g.addColorStop(.5,'rgba(255,255,255,0)');g.addColorStop(1,'rgba(0,0,0,.18)');x.fillStyle=g;x.fill()}x.fillStyle=x.strokeStyle='#fdfdf8';x.lineJoin=x.lineCap='round';pict[k](x);return c}
 const texP={};function matPanneau(k){if(!texP[k]){const t=new T.CanvasTexture(dessine(k,document.createElement('canvas')));t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.center.set(.5,.5);texP[k]=[std({color:'#cfd6da',roughness:.4,metalness:.6}),std({map:t,roughness:.3,emissive:'#ffffff',emissiveMap:t,emissiveIntensity:.22}),std({color:'#456'})]}return texP[k]}
-const gPan=new T.CylinderGeometry(.4,.42,.05,36);
+const gPan=new T.CylinderGeometry(.4,.42,.05,36).rotateY(Math.PI/2); // haut du dessin vers le sens 0
 let panneaux={},fantome,cible;
 function meshPanneau(k){const m=new T.Mesh(gPan,matPanneau(k));m.receiveShadow=true;m.castShadow=true;return m}
 export function poser(c,s){enlever(c,true);const m=meshPanneau(s.k),x=c%L.w,z=c/L.w|0;m.position.set(x,L.g[c]*HS+.02,z);m.userData={k:s.k,ry:s.k==='f'?-s.d*Math.PI/2:0,app:0,x,z};m.rotation.y=m.userData.ry+Math.PI/2*0;grp.add(m);panneaux[c]=m;m.scale.setScalar(.01);vole(x,L.g[c]*HS,z);eclat(x,L.g[c]*HS+.05,z)}
