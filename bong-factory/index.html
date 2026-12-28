@@ -31,7 +31,10 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 .ec{position:absolute;inset:0;overflow:auto;padding:calc(var(--sat) + 10px) 14px calc(var(--sab) + 18px)}
 #home{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;overflow:hidden;background:linear-gradient(#0000 55%,#05070ae0 88%)}
 #home h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#home .r{display:grid;grid-template-columns:1fr 62px;gap:10px;width:min(100%,380px)}#home .r .big{padding:0 16px;justify-content:space-between}#home .r .alt{padding:0;justify-content:center}#home .r i{font-style:normal;background:#1a100020;border-radius:6px;padding:7px 10px 6px;font-size:24px}#home>.big{width:min(100%,380px)}
+#home .r{display:grid;grid-template-columns:minmax(0,1fr) 62px;gap:10px;width:min(100%,380px)}#home .r .big{padding:0 16px;justify-content:space-between}#home .r .alt{padding:0;justify-content:center}#home .r i{font-style:normal;background:#1a100020;border-radius:6px;padding:7px 10px 6px;font-size:24px}#home>.big{width:min(100%,380px)}
+@media(max-width:350px){#home .r .big{font-size:25px;padding:0 12px}}
+#sig{margin:-2px 0 -14px;display:flex;align-items:center;gap:14px;font-size:13px;line-height:1;color:var(--m);white-space:nowrap}#sig button{padding:15px 12px;margin:0 -12px;text-decoration:underline;text-underline-offset:3px;color:var(--t)}
+#al{max-width:460px;margin:6px auto 0;display:grid;gap:14px}#al a{display:block;color:inherit;text-decoration:none;border-radius:9px;overflow:hidden;background:linear-gradient(#1b232c,#12181f);border:1px solid var(--l);transition:transform .08s}#al a:active{transform:scale(.98)}#al a:focus-visible{outline:2px solid #fff;outline-offset:3px}#al img{display:block;width:100%;aspect-ratio:800/420;object-fit:cover;background:#141b23}#al b{display:block;padding:12px 14px 0;font:400 28px/1 Titre;letter-spacing:.03em}#al span{display:block;padding:5px 14px 14px;color:var(--m)}#al p{text-align:center;color:var(--m);margin:36px 0}
 #home .haut{position:absolute;right:12px;top:calc(var(--sat) + 10px)}
 .solide{background:#0a0e13}.tete{display:flex;align-items:center;gap:12px;position:sticky;top:calc(-1*(var(--sat) + 10px));margin:0 -14px;padding:calc(var(--sat) + 10px) 14px 10px;background:#0a0e13;z-index:2}.tete b{flex:1;font:400 32px/1 Titre;letter-spacing:.03em}
 .et{color:var(--y);display:inline-flex;align-items:center;gap:5px;font:400 22px/1 Titre}.et svg,.s3 svg{width:17px;height:17px;fill:currentColor;stroke-width:1.5}
@@ -68,18 +71,19 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 </div>
 <div id="main" hidden></div><img id="fantome" alt="" hidden><img id="glisse" alt="" hidden>
 <div id="fin" hidden><div class="s3" id="s3"></div><div id="bil"></div><div class="l"><button class="big alt" id="refaire"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></button><button class="big" id="suite"></button></div></div>
-<div class="ec" id="home"><button class="ic son haut"></button><h1>BONG FACTORY</h1><div class="r"><button class="big" id="jouer"></button><button class="big alt" id="niv"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></div><div class="r"><button class="big" id="jouerc"></button><button class="big alt" id="nivc"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></div><button class="big alt" id="jour"></button></div>
+<div class="ec" id="home"><button class="ic son haut"></button><h1>BONG FACTORY</h1><div class="r"><button class="big" id="jouer"></button><button class="big alt" id="niv"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></div><div class="r"><button class="big" id="jouerc"></button><button class="big alt" id="nivc"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button></div><button class="big alt" id="jour"></button><p id="sig"><span>MrTataf</span><span id="ver"></span><button id="baut"></button></p></div>
 <div class="ec solide" id="niveaux" hidden><div class="tete"><button class="ic rh"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="tn"></b><span class="et" id="tot"></span></div><div id="ms"></div></div>
 <div class="ec solide" id="rang" hidden><div class="tete"><button class="ic rh"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="tr"></b></div><div class="mt" id="mt"></div><div id="li"></div><div class="pied"><button class="big" id="part"></button></div><div style="text-align:center"><button class="lien" id="eff" hidden></button></div></div>
+<div class="ec solide" id="autres" hidden><div class="tete"><button class="ic rh"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b id="ta"></b></div><div id="al"></div></div>
 <div class="ec" id="nom" hidden><form><label for="ps" id="lp"></label><input id="ps" maxlength="14" autocomplete="nickname" autocapitalize="words"><output id="er"></output><button class="big" id="okn"></button><button class="lien" type="button" id="sans"></button></form></div>
 <script src="moteur.js"></script><script src="niveaux.js"></script><script src="construction.js"></script>
 <script>
 'use strict';
-const VERSION='5.0', URLJ='https://mrtataf.github.io/bong-factory/';
+const VERSION='5.1', URLJ='https://mrtataf.github.io/bong-factory/';
 const API='https://wnslwzysltikdmxxqmop.supabase.co/rest/v1/rpc/usine_', CLE='sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6';
 const FR=(navigator.language||'').toLowerCase().startsWith('fr');
-const T=FR?{jouer:'JOUER',regl:'RÉGLAGE',cons:'CONSTRUCTION',jour:'DÉFI DU JOUR',niv:'NIVEAUX',niveau:'NIVEAU',suite:'SUIVANT',re:'RÉESSAYER',monde:'ATELIER',part:'PARTAGER',pseudo:'TON PSEUDO',ok:'C’EST PARTI',sans:'Jouer sans classement',pris:'Déjà pris',court:'2 lettres minimum',reseau:'Pas de connexion',vide:'Personne n’a encore fini. À toi !',sur:'sur',proch:'Prochain défi dans',eff:'Supprimer mon pseudo',effok:'Supprimer ton pseudo et tes temps ?',rang:'CLASSEMENT',class:'CLASSEMENT',hors:'Classement indisponible hors connexion'}
-:{jouer:'PLAY',regl:'TUNING',cons:'BUILD',jour:'DAILY',niv:'LEVELS',niveau:'LEVEL',suite:'NEXT',re:'TRY AGAIN',monde:'ROOM',part:'SHARE',pseudo:'YOUR NAME',ok:'LET’S GO',sans:'Play unranked',pris:'Already taken',court:'2 letters minimum',reseau:'No connection',vide:'Nobody has finished yet. Your turn!',sur:'of',proch:'Next one in',eff:'Delete my name',effok:'Delete your name and times?',rang:'RANKING',class:'RANKING',hors:'Ranking unavailable offline'};
+const T=FR?{autres:'Autres jeux',jouer:'JOUER',regl:'RÉGLAGE',cons:'CONSTRUCTION',jour:'DÉFI DU JOUR',niv:'NIVEAUX',niveau:'NIVEAU',suite:'SUIVANT',re:'RÉESSAYER',monde:'ATELIER',part:'PARTAGER',pseudo:'TON PSEUDO',ok:'C’EST PARTI',sans:'Jouer sans classement',pris:'Déjà pris',court:'2 lettres minimum',reseau:'Pas de connexion',vide:'Personne n’a encore fini. À toi !',sur:'sur',proch:'Prochain défi dans',eff:'Supprimer mon pseudo',effok:'Supprimer ton pseudo et tes temps ?',rang:'CLASSEMENT',class:'CLASSEMENT',hors:'Classement indisponible hors connexion'}
+:{autres:'More games',jouer:'PLAY',regl:'TUNING',cons:'BUILD',jour:'DAILY',niv:'LEVELS',niveau:'LEVEL',suite:'NEXT',re:'TRY AGAIN',monde:'ROOM',part:'SHARE',pseudo:'YOUR NAME',ok:'LET’S GO',sans:'Play unranked',pris:'Already taken',court:'2 letters minimum',reseau:'No connection',vide:'Nobody has finished yet. Your turn!',sur:'of',proch:'Next one in',eff:'Delete my name',effok:'Delete your name and times?',rang:'RANKING',class:'RANKING',hors:'Ranking unavailable offline'};
 document.documentElement.lang=FR?'fr':'en';
 const $=i=>document.getElementById(i), PI=Math.PI, etoile='<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.8.8-5 4.6 1.3 6.7-6-3.3-6 3.3 1.3-6.7-5-4.6 6.8-.8z"/></svg>';
 let sv={e:{},h:3,son:1,j:{},c:{}};try{sv=Object.assign(sv,JSON.parse(localStorage.getItem('bongfactory')||'{}'))}catch(e){}
@@ -99,7 +103,7 @@ const vibre=p=>{try{sv.son&&!demo&&navigator.vibrate&&navigator.vibrate(p)}catch
 /* ---------- état ---------- */
 let R3;const PENTE=.53, R=.105, HR=1.75, HT=2.2, RC=.4, FOND=1.55;
 let calme=0,lent=0,nim=0,W=0,H=0,S=null,demo=true,vite=false,ecran='home';
-function zone(){const s=parseFloat(getComputedStyle($('home')).paddingTop)-10||0;R3.zoneEcran(demo?6:s+(S&&!S.jour&&jauge()?92:60),demo?H*.46:S&&S.L.tray?172:88,demo)}
+function zone(){const s=parseFloat(getComputedStyle($('home')).paddingTop)-10||0;R3.zoneEcran(demo?6:s+(S&&!S.jour&&jauge()?92:60),demo?H*.46:S&&S.L.tray?172:88,demo,demo?$('jouer').getBoundingClientRect().top:0)}
 function taille(){W=innerWidth;H=innerHeight;zone();R3.taille(W,H)}
 const jauge=()=>S.L.max>S.L.tk.reduce((a,t)=>a+t[2],0);
 let jv=0;function majJauge(){const J=$('jauge'),on=!demo&&!S.jour&&jauge();J.hidden=!on;if(!on)return;const c=J.children,mi=S.L.tk.reduce((a,t)=>a+t[2],0),mx=S.L.max;if(J.dataset.k!==mi+'/'+mx){J.dataset.k=mi+'/'+mx;[mi/mx,(mi+mx)/2/mx,1].forEach((p,k)=>c[k+1].style.left=p*100+'%')}
@@ -225,12 +229,15 @@ function prochain(){const E=ET(),k=LV().length;for(let i=0;i<k;i++)if(!E[i]&&ouv
 function lancerDemo(){demo=true;const n=19+10*Math.floor(Math.random()*28);charger(NIVEAUX[n],Math.floor(n/10),{gagnant:true,n});const s0=S;setTimeout(()=>{if(S===s0&&S.etat==='pose'){S.mal=false;S.etat='marche'}},500)}
 
 /* ---------- écrans ---------- */
-function montrer(e){ecran=e;for(const x of['home','niveaux','rang'])$(x).hidden=x!==e;$('jeu').hidden=e!=='jeu';$('fin').hidden=true;$('nom').hidden=true;
-  if(e==='home'){lancerDemo();const av=mode;for(const[m,b,t]of[['e','jouer',T.regl],['c','jouerc',T.cons]]){mode=m;$(b).innerHTML='<span>'+t+'</span><i>'+(prochain()+1)+'</i>'}mode=av}else demo=false;if(e==='niveaux')grille();if(e==='rang')classement()}
+let neuve=false,maj=()=>{};
+function montrer(e){if(e==='home'){if(neuve){location.reload();return}maj()}ecran=e;for(const x of['home','niveaux','rang','autres'])$(x).hidden=x!==e;$('jeu').hidden=e!=='jeu';$('fin').hidden=true;$('nom').hidden=true;
+  if(e==='home'){lancerDemo();const av=mode;for(const[m,b,t]of[['e','jouer',T.regl],['c','jouerc',T.cons]]){mode=m;$(b).innerHTML='<span>'+t+'</span><i>'+(prochain()+1)+'</i>'}mode=av}else demo=false;if(e==='niveaux')grille();if(e==='rang')classement();if(e==='autres')autresJeux()}
 function aller(e){history.pushState({e},'');montrer(e)}
 addEventListener('popstate',e=>{const s=e.state&&e.state.e;montrer(s&&!(s==='jeu')?s:'home')});
 $('ret').onclick=()=>history.back();document.querySelectorAll('.rh').forEach(b=>b.onclick=()=>history.back());
 for(const[m,a,b]of[['e','jouer','niv'],['c','jouerc','nivc']]){$(a).onclick=()=>{audio();mode=m;niveau(prochain())};$(b).onclick=()=>{audio();mode=m;aller('niveaux')};$(b).setAttribute('aria-label',T.niv)}$('jour').onclick=()=>{audio();defi()};
+$('baut').onclick=()=>{audio();aller('autres')};
+async function autresJeux(){const o=$('al');if(o.querySelector('a'))return;try{const l=await(await fetch('https://mrtataf.github.io/jeux/liste.json',{cache:'no-cache'})).json();o.replaceChildren(...l.filter(j=>j.id!=='bong-factory').map(j=>{const a=document.createElement('a'),i=new Image(),b=document.createElement('b'),t=document.createElement('span'),u='https://mrtataf.github.io/';a.href=u+encodeURIComponent(j.id)+'/';i.loading='lazy';i.alt='';i.src=u+'jeux/'+encodeURIComponent(j.id)+'.jpg';b.textContent=j.nom;t.textContent=j.mot;a.append(i,b,t);return a}))}catch(e){const p=document.createElement('p');p.textContent=T.reseau;o.replaceChildren(p)}}
 function sonIc(){document.querySelectorAll('.son').forEach(b=>{b.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 19V5L7.500 9.500z"/>'+(sv.son?'<path d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>':'<path d="M16 9.500l5 5M21 9.500l-5 5"/>')+'</svg>';b.onclick=()=>{sv.son=sv.son?0:1;garder();audio();sonIc();clac()}})}
 function grille(){const c=prochain();$('tot').innerHTML=etoile+totE();let h='';$('tn').textContent=mode==='c'?T.cons:T.regl;for(let m=0;m<LV().length/10;m++){const o=ouvert(m);let s=0,b='';for(let i=m*10;i<m*10+10;i++){const e=ET()[i]||0;s+=e;b+='<button class="lv'+(e?' ok':'')+(i%10===9?' boss':LV()[i][7]?' dir':'')+(i===c?' cur':'')+'" data-n="'+i+'"'+(o?'':' disabled')+'>'+(i+1)+'<i>'+[0,1,2].map(k=>'<u'+(k<e?' class="x"':'')+'></u>').join('')+'</i></button>'}
     h+='<section class="mo'+(o?'':' fer')+'"><h2><span>'+T.monde+' '+(m+1)+'</span><span class="et">'+etoile+(o?s+'/30':totE()+'/'+faut(m))+'</span></h2><div class="gr">'+b+'</div></section>'}
@@ -263,10 +270,14 @@ document.querySelector('#nom form').onsubmit=async e=>{e.preventDefault();const 
 $('sans').onclick=()=>{$('nom').hidden=true;defi(true)};$('nom').onclick=e=>{if(e.target===$('nom'))$('nom').hidden=true};
 
 /* ---------- départ ---------- */
-$('jour').textContent=T.jour;$('lp').textContent=T.pseudo;$('okn').textContent=T.ok;$('sans').textContent=T.sans;sonIc();
+$('ver').textContent='V'+VERSION;$('baut').textContent=$('ta').textContent=T.autres;$('jour').textContent=T.jour;$('lp').textContent=T.pseudo;$('okn').textContent=T.ok;$('sans').textContent=T.sans;sonIc();
 const FORCE=new URLSearchParams(location.search).get('q');
 history.replaceState({e:'home'},'');Promise.all([import('./scene.js'),document.fonts.load('40px Titre'),document.fonts.load('20px Texte')]).then(([m])=>{R3=m;R3.init($('c'),FORCE!=null?+FORCE:sv.q??2);W=innerWidth;H=innerHeight;R3.taille(W,H);montrer('home');addEventListener('resize',taille);requestAnimationFrame(boucle);$('c').classList.add('pret')}).catch(e=>{console.error(e);const d=document.createElement('div');d.id='pas3d';d.textContent=FR?'La 3D est coupée sur ce navigateur. Ouvre le jeu dans Chrome.':'3D is turned off in this browser. Open the game in Chrome.';document.body.append(d)});
-if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// une nouvelle version s'installe toute seule, au passage par l'accueil seulement
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1')){const w=navigator.serviceWorker,avant=!!w.controller;w.addEventListener('controllerchange',()=>{if(!avant)return;neuve=true;if(ecran==='home'&&$('nom').hidden)location.reload()});
+  w.register('sw.js',{updateViaCache:'none'}).then(r=>{let d=Date.now();maj=()=>{if(Date.now()-d>60000){d=Date.now();r.update().catch(()=>{})}};document.addEventListener('visibilitychange',()=>{if(!document.hidden)maj()})}).catch(()=>{})}
+// plein écran dès le premier appui sur un téléphone
+if(matchMedia('(pointer:coarse)').matches)addEventListener('click',e=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!e.target.closest('a,input,label'))d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})});
 </script>
 </body>
 </html>
