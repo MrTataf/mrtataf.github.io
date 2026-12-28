@@ -14,7 +14,7 @@ export function lire(n){try{const w=ent(n.w,1,10),h=ent(n.h,1,10),g=n.g.map(v=>e
   L.d=n.d.map(q=>{const p=cs(q);if(!g[p[1]*w+p[0]])throw 0;return[...p,ent(q[2],0,3),ent(q[3]||0,0,1),RANGS]});L.b=n.b.map(q=>{const p=cs(q);if(g[p[1]*w+p[0]])throw 0;return[...p,ent(q[2]||0,0,1),1,0]});L.b.forEach(b=>b[4]=sensBat(L,b[0],b[1]));
   if(n.p&&n.q?.length){L.p=[...cs(n.p),8];L.q=n.q.slice(0,4).map(cs)}if(n.m)L.m=[26,1];
   const s={};L.t={};L.s=n.s.map(q=>{const c=ent(q[0],0,w*h-1),k=q[1],d=ent(q[2]||0,0,3);if(!'fespu'.includes(k)||k.length!==1||s[c])throw 0;s[c]={k,d};L.t[k]=(L.t[k]||0)+1;return[c,k,d]});
-  const r=jouer(L,s);if(!r.tous||!r.ok)return null;L.b.forEach((b,i)=>b[3]=Math.max(1,Math.floor(r.S.sauves[i]*.6)));L.par=L.s.length;return L}catch(e){return null}}
+  const r=jouer(L,s);if(!r.tous||!r.ok)return null;L.b.forEach((b,i)=>b[3]=Math.max(1,Math.floor(r.S.sauves[i]*.85)));L.par=L.s.length;return L}catch(e){return null}}
 
 /* ---------- petite carte en relief ---------- */
 export function mini(L,c){const S=2,u=10;c.width=c.height=112*S;const x=c.getContext('2d');x.scale(S,S);const m=D.MONDES[L.a||0],f=x.createLinearGradient(0,0,0,112);f.addColorStop(0,m.clair);f.addColorStop(1,m.prof);x.fillStyle=f;x.fillRect(0,0,112,112);

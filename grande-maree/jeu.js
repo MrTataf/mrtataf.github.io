@@ -2,7 +2,7 @@
 import * as D from './scene.js';
 import {demarre,regle,joue} from './son.js';
 import * as ED from './editeur.js';
-const VERSION='1.7';
+const VERSION='1.8';
 const EN_LIGNE={url:'https://wnslwzysltikdmxxqmop.supabase.co/rest/v1/rpc/maree_',cle:'sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6'};
 const {Sim,DX,DZ}=self.G,NIV=self.NIVEAUX,TIC=.36,$=s=>document.querySelector(s),PAR=D.PAR;
 let sv={e:{},son:true,mus:true,nom:'',code:'',vit:1};try{Object.assign(sv,JSON.parse(localStorage.getItem('grande-maree')||'{}'))}catch(e){}
@@ -47,10 +47,12 @@ const fermeC=()=>{dern=null;$('#corb').hidden=true};
 // sens d'arrivée de la foule sur une case, pour orienter la flèche du bon côté
 function sonde(c){const vu=new Uint8Array(L.w*L.h).fill(1);vu[c]=0;const q={...signes};delete q[c];const X=new Sim(L,q,{sonde:1,vu,rangs:2});while(!X.stop&&X.t<130)X.tic();return X}
 const arrivee=c=>{const X=sonde(c);return X.stop?X.stop[1]:null};
-function devine(c){const X=sonde(c);const x=c%L.w,z=c/L.w|0,bon=d=>{const a=x+DX[d],b=z+DZ[d];if(X.bat(a,b)>=0)return 2;const h=X.H(a,b);return h>0&&h<=L.g[c]?1:0};const d=X.stop?X.stop[1]:null;const l=d==null?[2,1,3,0]:[(d+1)&3,(d+3)&3,(d+2)&3];return l.sort((a,b)=>bon(b)-bon(a))[0]}
+function devine(c){const X=sonde(c);const x=c%L.w,z=c/L.w|0,bon=d=>{const a=x+DX[d],b=z+DZ[d];if(X.bat(a,b)>=0)return 2;const h=X.H(a,b);return h>0&&h<=L.g[c]?1:0};const d=X.stop?X.stop[1]:null;const l=d==null?[2,1,3,0]:[(d+1)&3,(d+3)&3,(d+2)&3];return d==null?l.sort((a,b)=>bon(b)-bon(a))[0]:l[0]}
 // sens de départ d'un panneau : le partage se met en travers de la foule
 function oriente(k,c){if(k==='f')return devine(c);if(k!=='p')return 0;const s=arrivee(c);return s==null?1:1-(s&1)}
 function touche(c){if(c==null){fermeC();return}
+  // une fois la foule partie, les panneaux ne bougent plus : le bouton retour se signale
+  if(S){$('#go').animate([{transform:'scale(1)'},{transform:'scale(1.22)'},{transform:'scale(1)'}],{duration:320,easing:'ease-out'});vib(10);return}
   const b=L.sp||(L.sp=new Sim(L).sp);if(fant&&fant[0]===c){const[,k,d]=fant;if(reste(k)<=0){const mal=Object.keys(signes).find(q=>signes[q].k===k&&!bonne(+q));if(mal)ote(+mal)}if(signes[c])ote(c);met(c,{k,d});montreIndice(null);fermeC();return}
   if(b[c]){fermeC();return}const s=signes[c];
   if(s){if(outil&&outil!==s.k&&reste(outil)>0&&dern!==c){dern=c;corb(c);return}if(outil&&outil!==s.k&&reste(outil)>0){ote(c);met(c,{k:outil,d:oriente(outil,c)});return}
