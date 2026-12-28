@@ -2,51 +2,71 @@
  {
   "id": "nain-porte-quoi",
   "nom": "Nain Porte Quoi !",
-  "mot": "Des nains de jardin contre les limaces"
+  "mot": "Des nains de jardin contre les limaces",
+  "genre": "Tower defense",
+  "texte": "Limaces, scarabées et bien pire en veulent à Josette, la plus grosse citrouille du canton. Place tes nains de jardin le long du chemin, fais-les grandir et tiens jusqu’à la dernière vague. 60 niveaux."
  },
  {
   "id": "cabosse",
   "nom": "Cabosse",
-  "mot": "150 étapes au volant de vieilles guimbardes"
+  "mot": "150 étapes au volant de vieilles guimbardes",
+  "genre": "Conduite",
+  "texte": "Deux pédales, des bosses, des ravins. Dose bien pour ne finir ni sur le toit, ni en panne sèche. 150 étapes, 15 mondes et 10 véhicules à débloquer."
  },
  {
   "id": "sesame",
   "nom": "Sésame",
-  "mot": "100 portes, 100 énigmes"
+  "mot": "100 portes, 100 énigmes",
+  "genre": "Énigmes",
+  "texte": "Cent portes fermées, cent façons de les ouvrir : engrenages, codes, lumières, symboles… Une énigme par porte, faciles au début, coriaces à la fin."
  },
  {
   "id": "papattes",
   "nom": "Papattes",
-  "mot": "Du rythme dans des mondes zinzins"
+  "mot": "Du rythme dans des mondes zinzins",
+  "genre": "Jeu de rythme",
+  "texte": "Deux pattes, une musique, et tu tapes en rythme. 13 univers qui n’ont rien à voir entre eux, de la ferme aux flamants roses au néon. Jouable à deux sur le même écran."
  },
  {
   "id": "mousse",
   "nom": "Mousse",
-  "mot": "Rallume le phare, brique par brique"
+  "mot": "Rallume le phare, brique par brique",
+  "genre": "Puzzle en 3D",
+  "texte": "Le phare s’est éteint. Pose tes briques au bon endroit pour ouvrir un chemin à Mousse et aller le rallumer. 20 tableaux miniatures, et une petite histoire."
  },
  {
   "id": "loupiotes",
   "nom": "Loupiotes",
-  "mot": "Guide les petites lumières"
+  "mot": "Guide les petites lumières",
+  "genre": "Réflexion",
+  "texte": "Elles marchent droit devant elles, sans réfléchir. À toi de confier le bon métier à la bonne loupiote, creuser, bâtir, grimper, pour les mener à la lanterne. 60 niveaux."
  },
  {
   "id": "port-miette",
   "nom": "Port-Miette",
-  "mot": "Fusionne et reconstruis le port"
+  "mot": "Fusionne et reconstruis le port",
+  "genre": "Jeu de fusion",
+  "texte": "Deux objets pareils en font un plus beau. Fusionne, sers les habitants et reconstruis petit à petit un port breton. Attention, on y revient souvent."
  },
  {
   "id": "bong-factory",
   "nom": "BONG Factory",
-  "mot": "Règle la machine, lâche les billes"
+  "mot": "Règle la machine, lâche les billes",
+  "genre": "Puzzle mécanique",
+  "texte": "Règle les rampes, lâche les billes et regarde si ta machine les envoie dans les bons bacs. 300 niveaux, et un défi nouveau chaque jour."
  },
  {
   "id": "glisse-peins",
   "nom": "Billes Malines",
-  "mot": "Quatre casse-têtes à billes"
+  "mot": "Quatre casse-têtes à billes",
+  "genre": "Casse-têtes",
+  "texte": "Quatre jeux en un : une bille qui peint son chemin, deux billes en miroir, des couleurs à trier, un écho qui te suit. 150 niveaux chacun."
  },
  {
   "id": "grande-maree",
   "nom": "Grande Marée",
-  "mot": "Guide la foule jusqu’aux bateaux"
+  "mot": "Guide la foule jusqu’aux bateaux",
+  "genre": "Puzzle de foule",
+  "texte": "Des centaines de cirés jaunes marchent sans s’arrêter. Pose les bons panneaux pour les conduire aux bateaux avant que la mer monte. 60 niveaux, et un éditeur pour créer les tiens."
  }
 ]
