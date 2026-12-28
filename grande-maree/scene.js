@@ -109,7 +109,7 @@ function geoBlocs(w,h,g,fond=-2.6){const P=[],N=[],K=[],cel=[];const Hh=(x,z)=>x
       quad([o0[0],y-B,o0[1]],[o1[0],y-B,o1[1]],[i1[0],y,i1[1]],[i0[0],y,i0[1]],[d[0]*k,k,d[1]*k],[1.18,1.18,1.18,1.18],ci);
       const ym=Math.max(yb,y-1.1);quad([o0[0],ym,o0[1]],[o1[0],ym,o1[1]],[o1[0],y-B,o1[1]],[o0[0],y-B,o0[1]],[d[0],0,d[1]],n[i]?[.6,.6,1,1]:[.85,.85,1,1],ci);
       if(ym>yb)quad([o0[0],yb,o0[1]],[o1[0],yb,o1[1]],[o1[0],ym,o1[1]],[o0[0],ym,o0[1]],[d[0],0,d[1]],[.55,.55,.85,.85],ci)}}
-  const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));G.setAttribute('color',new T.Float32BufferAttribute(K,3));G.userData.cel=cel;return G}
+  if(!P.length)quad([0,-9,0],[0,-9,0],[0,-9,0],[0,-9,0],[0,1,0],[1,1,1,1],0);const G=new T.BufferGeometry();G.setAttribute('position',new T.Float32BufferAttribute(P,3));G.setAttribute('normal',new T.Float32BufferAttribute(N,3));G.setAttribute('color',new T.Float32BufferAttribute(K,3));G.userData.cel=cel;return G}
 
 /* ---------- panneaux ---------- */
 const pict={f:x=>{x.beginPath();x.moveTo(128,44);x.lineTo(196,120);x.lineTo(152,120);x.lineTo(152,208);x.lineTo(104,208);x.lineTo(104,120);x.lineTo(60,120);x.closePath();x.fill()},
@@ -194,12 +194,21 @@ function ambiance(m){if(m===mondeNo)return;mondeNo=m;W=MONDES[m];const e=W.el*Ma
   const u=ciel.material.uniforms;u.haut.value.set(W.haut);u.bas.value.set(W.bas);u.sol.value.set(W.sol);u.dir.value.copy(d);u.et.value=W.etoiles||0;u.nu.value=W.pluie?.75:.5;
   const f=C(W.bas).lerp(C(W.haut),.12);sc.fog=new T.Fog(f,10,60);const mu=mer.material.userData.u;mu.prof.value.set(W.prof);mu.clair.value.set(W.clair);mu.houle.value=W.pluie?1.6:1;
   const s2=new T.Scene();s2.add(ciel);const rt=pmrem.fromScene(s2,0,1,400);sc.add(ciel);sc.environment?.dispose?.();sc.environment=rt.texture;sc.environmentIntensity=W.lum===1?.8:.55;pluie.visible=!!W.pluie;lueurs.visible=!!W.lum;lueurs.material.opacity=.4*(W.lum||0);U.nuit.value=W.lum||0}
-export function charger(niv,m,opt={}){if(grp){sc.remove(grp);grp.traverse(o=>{if(o.geometry&&o.geometry!==gPan&&o!==cible)o.geometry.dispose()})}
+let objs;const libere=g=>g.traverse(o=>{if(o.geometry&&o.geometry!==gPan&&o!==cible&&!o.isSprite)o.geometry.dispose()});
+function plateau(){
+  const st=new T.Mesh(geoBlocs(L.w,L.h,L.g),matPierre());st.castShadow=st.receiveShadow=true;objs.add(st);grp.userData.st=st;
+  bateaux=L.b.map(b=>{const g=mBateau(b);objs.add(g);return g});portes=L.d.map(q=>{const g=mPorte(q);objs.add(g);return g});
+  dalle=null;grilles=[];ouvre=0;if(L.p){dalle=new T.Mesh(fusion([teinte(new T.CylinderGeometry(.43,.45,.07,8),'#c98a2c'),teinte(new T.CylinderGeometry(.33,.33,.02,8).translate(0,.04,0),'#f0b84a')]),std({vertexColors:true,metalness:.55,roughness:.35}));dalle.rotation.y=Math.PI/8;dalle.position.set(L.p[0],L.g[L.p[1]*L.w+L.p[0]]*HS+.035,L.p[1]);dalle.receiveShadow=true;objs.add(dalle);}
+    for(const q of L.q||[]){const a=[];for(let i=-2;i<=2;i++){a.push(boite(.05,1.05,.05,i*.2,.52,0,'#d99a35'),boite(.05,1.05,.05,0,.52,i*.2,'#d99a35'))}for(const y of[.3,.75])a.push(boite(.94,.05,.06,0,y,0,'#2a363e'),boite(.06,.05,.94,0,y,0,'#2a363e'));const k=new T.Mesh(fusion(a),std({vertexColors:true,metalness:.4,roughness:.45}));k.castShadow=true;k.position.set(q[0],L.g[q[1]*L.w+q[0]]*HS,q[1]);k.userData.y=k.position.y;objs.add(k);grilles.push(k)}
+}
+// éditeur : redessine le plateau sans toucher à la caméra
+export function refais(){grp.remove(objs);libere(objs);objs=new T.Group();grp.add(objs);plateau();carteEau(0);U.menace.value=L.m?L.m[1]*HS:-9}
+function quadrillage(){const P=[];for(let x=0;x<=L.w;x++)P.push(x-.5,.05,-.5,x-.5,.05,L.h-.5);for(let z=0;z<=L.h;z++)P.push(-.5,.05,z-.5,L.w-.5,.05,z-.5);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));grp.add(new T.LineSegments(g,new T.LineBasicMaterial({color:'#ffffff',transparent:true,opacity:.42,depthWrite:false})))}
+// y : hauteur gardée pendant tout un trait, sinon les blocs qui montent passent sous le doigt
+export function viseCase(px,py,y){const c=vise(px,py);if(y==null&&c!=null)return c;const o=rc.ray.origin,d=rc.ray.direction,t=((y||0)-o.y)/d.y;if(!(t>0))return null;const x=Math.round(o.x+d.x*t),z=Math.round(o.z+d.z*t);return x<0||z<0||x>=L.w||z>=L.h?null:z*L.w+x}
+export function charger(niv,m,opt={}){if(grp){sc.remove(grp);libere(grp)}
   L=niv;ambiance(m);grp=new T.Group();sc.add(grp);panneaux={};meurent=[];eclats=[];fantome=null;U.eau.value=0;eauBut=0;U.menace.value=L.m?L.m[1]*HS:-9;viser(null);
-  const st=new T.Mesh(geoBlocs(L.w,L.h,L.g),matPierre());st.castShadow=st.receiveShadow=true;grp.add(st);grp.userData.st=st;
-  bateaux=L.b.map(b=>{const g=mBateau(b);grp.add(g);return g});portes=L.d.map(q=>{const g=mPorte(q);grp.add(g);return g});
-  dalle=null;grilles=[];ouvre=0;if(L.p){dalle=new T.Mesh(fusion([teinte(new T.CylinderGeometry(.43,.45,.07,8),'#c98a2c'),teinte(new T.CylinderGeometry(.33,.33,.02,8).translate(0,.04,0),'#f0b84a')]),std({vertexColors:true,metalness:.55,roughness:.35}));dalle.rotation.y=Math.PI/8;dalle.position.set(L.p[0],L.g[L.p[1]*L.w+L.p[0]]*HS+.035,L.p[1]);dalle.receiveShadow=true;grp.add(dalle);
-    for(const q of L.q){const a=[];for(let i=-2;i<=2;i++){a.push(boite(.05,1.05,.05,i*.2,.52,0,'#d99a35'),boite(.05,1.05,.05,0,.52,i*.2,'#d99a35'))}for(const y of[.3,.75])a.push(boite(.94,.05,.06,0,y,0,'#2a363e'),boite(.06,.05,.94,0,y,0,'#2a363e'));const k=new T.Mesh(fusion(a),std({vertexColors:true,metalness:.4,roughness:.45}));k.castShadow=true;k.position.set(q[0],L.g[q[1]*L.w+q[0]]*HS,q[1]);k.userData.y=k.position.y;grp.add(k);grilles.push(k)}}
+  objs=new T.Group();grp.add(objs);plateau();if(L.edit)quadrillage();
   grp.add(decor());carteEau(0);
   const cx=(L.w-1)/2,cz=(L.h-1)/2,ra=Math.hypot(L.w,L.h)/2+1.6;soleil.target.position.set(cx,0,cz);soleil.position.copy(soleil.userData.d).multiplyScalar(30).add(soleil.target.position);Object.assign(soleil.shadow.camera,{left:-ra-1,right:ra+1,top:ra+2,bottom:-ra-1,near:4,far:60});soleil.shadow.camera.updateProjectionMatrix();
   goeland.position.set(cx,5,cz+6);cine=null;but.yaw=opt.yaw??.42;but.pit=opt.pit??.98;but.zoom=1;but.dx=but.dz=0;cadre();Object.assign(vue,but,{yaw:but.yaw-.7,pit:.45,dist:but.dist*1.35})}
@@ -207,7 +216,7 @@ export function marges(h,b){marge=[h,b];if(L)cadre()}
 const tmp=V3(0,0,0);
 function placeCam(v){const cp=Math.cos(v.pit),sp=Math.sin(v.pit);cam.position.set(v.cx+Math.sin(v.yaw)*cp*v.dist,v.cy+sp*v.dist,v.cz+Math.cos(v.yaw)*cp*v.dist);cam.lookAt(v.cx,v.cy,v.cz);cam.updateMatrixWorld()}
 function cadre(){// recule juste assez pour que tout le plateau tienne entre les bandeaux
-  const mh=Math.max(...L.g)*HS,pts=[];for(let z=0;z<L.h;z++)for(let x=0;x<L.w;x++){const g=L.g[z*L.w+x];const b=L.b.some(q=>q[0]===x&&q[1]===z),p=L.d.some(q=>q[0]===x&&q[1]===z);if(!g&&!b)continue;for(const[a,c]of[[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]])pts.push([x+a*(b?1.3:1),g*HS+(p?1.1:b?1.1:.1),z+c*(b?1.3:1)],[x+a,0,z+c])}
+  const mh=Math.max(...L.g)*HS,pts=[];for(let z=0;z<L.h;z++)for(let x=0;x<L.w;x++){const g=L.g[z*L.w+x];const b=L.b.some(q=>q[0]===x&&q[1]===z),p=L.d.some(q=>q[0]===x&&q[1]===z);if(!g&&!b&&!L.edit)continue;for(const[a,c]of[[-.6,-.6],[.6,-.6],[-.6,.6],[.6,.6]])pts.push([x+a*(b?1.3:1),g*HS+(p?1.1:b?1.1:.1),z+c*(b?1.3:1)],[x+a,0,z+c])}
   const v={...but,cx:(L.w-1)/2,cz:(L.h-1)/2,cy:mh*.4};let lo=5,hi=90;const haut=1-2*marge[0]/sh,bas=-1+2*marge[1]/sh;
   for(let i=0;i<22;i++){v.dist=(lo+hi)/2;let mx=0,ma=-9,mi=9,mxx=-9,mnx=9;for(let k=0;k<4;k++){placeCam(v);mxx=ma=-9;mnx=mi=9;for(const p of pts){tmp.set(...p).project(cam);mxx=Math.max(mxx,tmp.x);mnx=Math.min(mnx,tmp.x);ma=Math.max(ma,tmp.y);mi=Math.min(mi,tmp.y)}
       // recentre
@@ -219,7 +228,7 @@ export function zoome(k){but.zoom=clamp(but.zoom*k,.45,1.25)}
 export function cinema(o){cine=o;if(o)cine.t=0}
 export function vise(px,py){rc.setFromCamera(new T.Vector2(px/sw*2-1,1-py/sh*2),cam);const h=rc.intersectObject(grp.userData.st)[0];
   // un appui juste à côté compte aussi
-  if(!h)return null;return h.object.geometry.userData.cel[h.faceIndex]}
+  if(!h||h.point.y<U.eau.value-.02)return null;return h.object.geometry.userData.cel[h.faceIndex]}
 export function ecran(x,y,z){tmp.set(x,y,z).project(cam);return[(tmp.x+1)/2*sw,(1-tmp.y)/2*sh]}
 let eauBut=0;export function maree(n){eauBut=n?n*HS+.1:0;carteEau(n)}
 export function reculeMer(){if(eauBut||U.eau.value){eauBut=0;carteEau(0)}}

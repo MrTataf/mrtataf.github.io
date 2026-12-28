@@ -1,5 +1,5 @@
 -- Grande Marée : classement et sauvegarde en ligne.
--- Tout est dans le schéma « maree » + 4 fonctions public.maree_*. Pour tout enlever : supabase-effacer.sql
+-- Tout est dans le schéma « maree » + les fonctions public.maree_*. Pour tout enlever : supabase-effacer.sql
 create schema maree;
 revoke all on schema maree from public, anon, authenticated;
 
@@ -58,3 +58,83 @@ $$ with d as (delete from maree.joueurs where code_hash = maree.cle(p_code) retu
 
 revoke all on function maree.cle(text), public.maree_creer(text), public.maree_sync(text, jsonb), public.maree_classement(), public.maree_supprimer(text) from public, anon, authenticated;
 grant execute on function public.maree_creer(text), public.maree_sync(text, jsonb), public.maree_classement(), public.maree_supprimer(text) to anon, authenticated;
+
+-- Niveaux créés par les joueurs. Un niveau signalé par 3 joueurs différents disparaît tout seul (visible = false).
+create table maree.niveaux (
+  id bigint generated always as identity primary key,
+  joueur bigint not null references maree.joueurs(id) on delete cascade,
+  a smallint not null check (a between 0 and 99), -- le nom vient de deux listes de mots du jeu : pas de texte libre
+  b smallint not null check (b between 0 and 99),
+  niveau jsonb not null,
+  empreinte text not null unique,
+  visible boolean not null default true,
+  cree_le timestamptz not null default now()
+);
+create index niveaux_joueur on maree.niveaux (joueur);
+create table maree.avis (
+  niveau bigint not null references maree.niveaux(id) on delete cascade,
+  joueur bigint not null references maree.joueurs(id) on delete cascade,
+  quoi text not null check (quoi in ('coeur', 'reussi', 'signale')),
+  primary key (niveau, joueur, quoi)
+);
+create index avis_joueur on maree.avis (joueur);
+alter table maree.niveaux enable row level security;
+alter table maree.avis enable row level security;
+revoke all on all tables in schema maree from public, anon, authenticated;
+
+create function maree.valide(n jsonb) returns boolean language plpgsql immutable set search_path = '' as $$
+declare w int; h int;
+begin
+  if jsonb_typeof(n) <> 'object' or length(n::text) > 4000 then return false; end if;
+  w := (n ->> 'w')::int; h := (n ->> 'h')::int;
+  return coalesce(w between 1 and 10 and h between 1 and 10
+    and jsonb_array_length(n -> 'g') = w * h
+    and not exists (select 1 from jsonb_array_elements_text(n -> 'g') e where e::int not between 0 and 5)
+    and jsonb_array_length(n -> 'd') between 1 and 3 and jsonb_array_length(n -> 'b') between 1 and 4
+    and jsonb_array_length(n -> 's') between 0 and 40, false);
+exception when others then return false;
+end $$;
+
+create function maree.fiche(v maree.niveaux, moi bigint) returns jsonb language sql stable set search_path = '' as $$
+  select jsonb_build_object('id', v.id, 'a', v.a, 'b', v.b, 'niveau', v.niveau, 'auteur', (select nom from maree.joueurs where id = v.joueur), 'moi', coalesce(v.joueur = moi, false),
+    'coeurs', (select count(*) from maree.avis where niveau = v.id and quoi = 'coeur'), 'reussis', (select count(*) from maree.avis where niveau = v.id and quoi = 'reussi'),
+    'aime', exists (select 1 from maree.avis where niveau = v.id and joueur = moi and quoi = 'coeur')) $$;
+
+create function public.maree_publier(p_code text, p_a int, p_b int, p_niveau jsonb) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare j bigint; i bigint;
+begin
+  select id into j from maree.joueurs where code_hash = maree.cle(p_code) for update;
+  if j is null then return jsonb_build_object('erreur', 'code'); end if;
+  if not maree.valide(p_niveau) or p_a is null or p_b is null or p_a not between 0 and 99 or p_b not between 0 and 99 then return jsonb_build_object('erreur', 'niveau'); end if;
+  if (select count(*) from maree.niveaux where joueur = j and cree_le > now() - interval '1 day') >= 15 or (select count(*) from maree.niveaux where joueur = j) >= 200 then return jsonb_build_object('erreur', 'trop'); end if;
+  begin insert into maree.niveaux (joueur, a, b, niveau, empreinte) values (j, p_a, p_b, p_niveau, md5((p_niveau - 's' - 'a')::text)) returning id into i;
+  exception when unique_violation then return jsonb_build_object('erreur', 'double'); end;
+  return jsonb_build_object('id', i);
+end $$;
+
+create function public.maree_niveaux(p_tri text default 'nouveau', p_code text default '') returns jsonb language sql stable security definer set search_path = '' as $$
+  with m as (select (select id from maree.joueurs where code_hash = maree.cle(p_code)) moi),
+  l as (select v, v.id, (select count(*) from maree.avis where niveau = v.id and quoi = 'coeur') c from maree.niveaux v, m where v.visible and (p_tri <> 'moi' or v.joueur = m.moi)),
+  t as (select * from l order by case when p_tri = 'aime' then c else 0 end desc, id desc limit 60)
+  select coalesce(jsonb_agg(maree.fiche(t.v, m.moi) order by case when p_tri = 'aime' then t.c else 0 end desc, t.id desc), '[]') from t, m $$;
+
+create function public.maree_niveau(p_id bigint, p_code text default '') returns jsonb language sql stable security definer set search_path = '' as $$
+  select maree.fiche(v, (select id from maree.joueurs where code_hash = maree.cle(p_code))) from maree.niveaux v where v.id = p_id and v.visible $$;
+
+create function public.maree_avis(p_code text, p_id bigint, p_quoi text, p_oui boolean default true) returns jsonb language plpgsql security definer set search_path = '' as $$
+declare j bigint;
+begin
+  select id into j from maree.joueurs where code_hash = maree.cle(p_code);
+  if j is null then return jsonb_build_object('erreur', 'code'); end if;
+  if p_quoi not in ('coeur', 'reussi', 'signale') or not exists (select 1 from maree.niveaux where id = p_id) then return jsonb_build_object('erreur', 'niveau'); end if;
+  if p_oui then insert into maree.avis values (p_id, j, p_quoi) on conflict do nothing;
+  elsif p_quoi = 'coeur' then delete from maree.avis where niveau = p_id and joueur = j and quoi = 'coeur'; end if;
+  if p_quoi = 'signale' and (select count(*) from maree.avis where niveau = p_id and quoi = 'signale') >= 3 then update maree.niveaux set visible = false where id = p_id; end if;
+  return jsonb_build_object('ok', true);
+end $$;
+
+create function public.maree_retirer(p_code text, p_id bigint) returns boolean language sql security definer set search_path = '' as
+$$ with d as (delete from maree.niveaux where id = p_id and joueur = (select id from maree.joueurs where code_hash = maree.cle(p_code)) returning 1) select exists (select 1 from d) $$;
+
+revoke all on function maree.valide(jsonb), maree.fiche(maree.niveaux, bigint), public.maree_publier(text, int, int, jsonb), public.maree_niveaux(text, text), public.maree_niveau(bigint, text), public.maree_avis(text, bigint, text, boolean), public.maree_retirer(text, bigint) from public, anon, authenticated;
+grant execute on function public.maree_publier(text, int, int, jsonb), public.maree_niveaux(text, text), public.maree_niveau(bigint, text), public.maree_avis(text, bigint, text, boolean), public.maree_retirer(text, bigint) to anon, authenticated;
