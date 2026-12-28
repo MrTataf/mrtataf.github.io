@@ -68,7 +68,7 @@ function rogne(){let a=W,b=0,c=H,d=0;const v=(x,z)=>{a=Math.min(a,x);b=Math.max(
 $('#ego').onclick=()=>{demarre();const m=!E.d.length?'Il manque une maison':!E.b.length?'Il manque un bateau':E.d.some(q=>!E.b.some(b=>b[2]===q[3]))?'Il manque un bateau de la même couleur':E.p&&!E.q.length?'Il manque une grille':E.q.length&&!E.p?'Il manque une dalle':'';if(m){joue.rate();J.dire(m);return}
   joue.clic();garde();const L=rogne();E=null;ferme();J.fondu(()=>J.ouvre(L,L.a,{essai:1}))};
 // après un essai réussi : ne garde que les panneaux qui servent
-export function recette(L,signes){const s={};for(const c in signes)s[c]={k:signes[c].k,d:signes[c].k==='f'?signes[c].d:0};const vu=new Set(),S=new Sim(L,s),de=S.decide.bind(S);S.decide=r=>{vu.add(r.z*L.w+r.x);de(r)};while(!S.fini)S.tic();if(!S.gagne||S.perdus||S.sauves.reduce((a,b)=>a+b,0)!==S.total)return null;
+export function recette(L,signes){const s={};for(const c in signes)s[c]={k:signes[c].k,d:'fp'.includes(signes[c].k)?signes[c].d:0};const vu=new Set(),S=new Sim(L,s),de=S.decide.bind(S);S.decide=r=>{vu.add(r.z*L.w+r.x);de(r)};while(!S.fini)S.tic();if(!S.gagne||S.perdus||S.sauves.reduce((a,b)=>a+b,0)!==S.total)return null;
   const n={w:L.w,h:L.h,g:L.g,a:L.a,d:L.d.map(q=>q.slice(0,4)),b:L.b.map(q=>q.slice(0,3)),s:[...vu].filter(c=>s[c]).map(c=>[c,s[c].k,s[c].d])};if(L.p){n.p=L.p.slice(0,2);n.q=L.q}if(L.m)n.m=1;return lire(n)?n:null}
 
 /* ---------- publier ---------- */

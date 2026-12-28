@@ -1,7 +1,7 @@
 // Règles de Grande Marée, partagées entre le jeu et le fabricant de niveaux.
 // Niveau : w,h ; g = hauteurs (0 = mer) ; d = portes [x,z,sens,couleur,rangs] ; b = bateaux [x,z,couleur,besoin]
 // p = dalles [x,z,besoin] ; q = grilles [x,z] (fermées tant que la dalle n'a pas son compte) ; m = [instant, niveau de la mer] ; n = cases d'algues (pas de panneau) ; t = panneaux disponibles
-// Panneaux : f flèche · e échelle · s saut · p partage · u parapluie
+// Panneaux : f flèche · e échelle · s saut · p partage (d : 0 haut-bas, 1 gauche-droite ; un rang sur deux de chaque côté) · u parapluie
 (function(R){
 const DX=[0,1,0,-1],DZ=[-1,0,1,0];
 class Sim{
@@ -22,7 +22,7 @@ class Sim{
     this.vers(r,x,z,h===r.h?0.5:1,h===r.h?1:this.chute(r.h,h));return true}
   decide(r){const L=this.L,c=r.z*L.w+r.x,s=this.s[c];let d=r.d,ech=false;
     if(!s&&this.o.sonde&&this.sp[c]===0&&!this.o.vu[c]){this.stop=[c,d];return}
-    if(s){if(s.k==='f')d=s.d;else if(s.k==='p'){this.tog[c]=(this.tog[c]||0)+1;d=(d+(this.tog[c]&1?3:1))&3}else if(s.k==='e')ech=true;
+    if(s){if(s.k==='f')d=s.d;else if(s.k==='p'){this.tog[c]=(this.tog[c]||0)+1;d=((s.d&1)+(this.tog[c]&1?0:2))&3}else if(s.k==='e')ech=true;
       else if(s.k==='s'){const x1=r.x+DX[d],z1=r.z+DZ[d],x2=x1+DX[d],z2=z1+DZ[d],hm=this.H(x1,z1),hl=this.H(x2,z2);
         if(hm<=r.h+1){if(hl<=r.h+1){this.vers(r,x2,z2,3,2);return}this.vers(r,x1,z1,3,1);return}}
       else if(s.k==='u'){let k=1,x=r.x+DX[d],z=r.z+DZ[d];if(this.H(x,z)<=r.h){for(;;k++){const a=r.h-(k-1);x=r.x+DX[d]*k;z=r.z+DZ[d]*k;const h=this.H(x,z);

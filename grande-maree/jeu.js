@@ -2,7 +2,7 @@
 import * as D from './scene.js';
 import {demarre,regle,joue} from './son.js';
 import * as ED from './editeur.js';
-const VERSION='1.6';
+const VERSION='1.7';
 const EN_LIGNE={url:'https://wnslwzysltikdmxxqmop.supabase.co/rest/v1/rpc/maree_',cle:'sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6'};
 const {Sim,DX,DZ}=self.G,NIV=self.NIVEAUX,TIC=.36,$=s=>document.querySelector(s),PAR=D.PAR;
 let sv={e:{},son:true,mus:true,nom:'',code:'',vit:1};try{Object.assign(sv,JSON.parse(localStorage.getItem('grande-maree')||'{}'))}catch(e){}
@@ -45,19 +45,23 @@ function maj(){$('#go').innerHTML=S?IC.stop:IC.go;$('#go').style.background=S?'v
 function jauge(){const s=S?S.sauves.reduce((a,b)=>a+b,0):0,b=besoin(),t=total(),j=$('#jauge'),g=S?S.gagne:false;j.querySelector('.r').style.transform=`scaleX(${s/t})`;j.querySelector('.c').style.left=b/t*100+'%';j.querySelector('span').textContent=`${s*PAR} / ${(g?t:b)*PAR}`;j.classList.toggle('ok',g)}
 const fermeC=()=>{dern=null;$('#corb').hidden=true};
 // sens d'arrivée de la foule sur une case, pour orienter la flèche du bon côté
-function devine(c){const vu=new Uint8Array(L.w*L.h).fill(1);vu[c]=0;const q={...signes};delete q[c];const X=new Sim(L,q,{sonde:1,vu,rangs:2});while(!X.stop&&X.t<130)X.tic();const x=c%L.w,z=c/L.w|0,bon=d=>{const a=x+DX[d],b=z+DZ[d];if(X.bat(a,b)>=0)return 2;const h=X.H(a,b);return h>0&&h<=L.g[c]?1:0};const d=X.stop?X.stop[1]:null;const l=d==null?[2,1,3,0]:[(d+1)&3,(d+3)&3,(d+2)&3];return l.sort((a,b)=>bon(b)-bon(a))[0]}
+function sonde(c){const vu=new Uint8Array(L.w*L.h).fill(1);vu[c]=0;const q={...signes};delete q[c];const X=new Sim(L,q,{sonde:1,vu,rangs:2});while(!X.stop&&X.t<130)X.tic();return X}
+const arrivee=c=>{const X=sonde(c);return X.stop?X.stop[1]:null};
+function devine(c){const X=sonde(c);const x=c%L.w,z=c/L.w|0,bon=d=>{const a=x+DX[d],b=z+DZ[d];if(X.bat(a,b)>=0)return 2;const h=X.H(a,b);return h>0&&h<=L.g[c]?1:0};const d=X.stop?X.stop[1]:null;const l=d==null?[2,1,3,0]:[(d+1)&3,(d+3)&3,(d+2)&3];return l.sort((a,b)=>bon(b)-bon(a))[0]}
+// sens de départ d'un panneau : le partage se met en travers de la foule
+function oriente(k,c){if(k==='f')return devine(c);if(k!=='p')return 0;const s=arrivee(c);return s==null?1:1-(s&1)}
 function touche(c){if(c==null){fermeC();return}
   const b=L.sp||(L.sp=new Sim(L).sp);if(fant&&fant[0]===c){const[,k,d]=fant;if(reste(k)<=0){const mal=Object.keys(signes).find(q=>signes[q].k===k&&!bonne(+q));if(mal)ote(+mal)}if(signes[c])ote(c);met(c,{k,d});montreIndice(null);fermeC();return}
   if(b[c]){fermeC();return}const s=signes[c];
-  if(s){if(outil&&outil!==s.k&&reste(outil)>0&&dern!==c){dern=c;corb(c);return}if(outil&&outil!==s.k&&reste(outil)>0){ote(c);met(c,{k:outil,d:outil==='f'?devine(c):0});return}
-    if(s.k==='f'){s.d=(s.d+1)&3;D.tourner(c,s);joue.tourne();vib(8)}corb(c);return}
+  if(s){if(outil&&outil!==s.k&&reste(outil)>0&&dern!==c){dern=c;corb(c);return}if(outil&&outil!==s.k&&reste(outil)>0){ote(c);met(c,{k:outil,d:oriente(outil,c)});return}
+    if(s.k==='f'||s.k==='p'){s.d=s.k==='f'?(s.d+1)&3:1-(s.d&1);D.tourner(c,s);joue.tourne();vib(8)}corb(c);return}
   if(!outil||reste(outil)<=0){const k=Object.keys(L.t).find(k=>reste(k)>0);if(!k){fermeC();[...$('#outils').children].forEach(b=>b.animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:160}));return}outil=k}
-  met(c,{k:outil,d:outil==='f'?devine(c):0})}
+  met(c,{k:outil,d:oriente(outil,c)})}
 function met(c,s){signes[c]=s;D.poser(c,s);joue.pose();vib(14);corb(c);maj()}
 function ote(c){delete signes[c];D.enlever(c);joue.ote();fermeC();maj()}
 function corb(c){dern=c;$('#corb').hidden=false}
 $('#corb').onclick=()=>{if(dern!=null)ote(dern)};
-const bonne=c=>L.s.some(q=>q[0]===c&&signes[c]&&q[1]===signes[c].k&&(q[1]!=='f'||q[2]===signes[c].d));
+const bonne=c=>L.s.some(q=>q[0]===c&&signes[c]&&q[1]===signes[c].k&&(!'fp'.includes(q[1])||q[2]===signes[c].d));
 function montreIndice(q){fant=q||null;D.indice(q?q[0]:null,q?.[1],q?.[2])}
 $('#aide').onclick=()=>{joue.clic();if(S){repos();maj()}const q=L.s.find(q=>!bonne(q[0]));if(q){montreIndice(q);return}for(const c of Object.keys(signes))if(!bonne(+c))ote(+c)};
 function go(){demarre();if(S){repos();maj();joue.clic();return}fermeC();if(fant&&(com||no>1))montreIndice(null);S=new Sim(L,signes);tt=0;dernEvt=0;nbBord=0;D.videGerbes();regle({force:1});joue.corne();vib(20);maj()}
