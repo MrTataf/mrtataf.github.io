@@ -1,32 +1,43 @@
 // Tous les sons et la musique sont fabriqués par le jeu.
-let A,M,mus,fx,rev,bb,prochain=0,pas=0,etat={mus:true,son:true,monde:0,force:0,boss:0};
+let A,M,mus,fx,rev,bb,prochain=0,etat={mus:true,son:true,monde:0,force:0,boss:0};
 const hz=n=>440*2**((n-69)/12);
-// un air par monde : [tempo, accords, mélodie, timbre]
+// un air par monde : tempo, gamme, trois parties de 8 mesures, timbres. La mélodie garde son thème mais change à chaque passage.
 const AIRS=[
- [116,[[48,64,67,72],[53,65,69,72],[55,65,67,71],[48,64,67,72]],[76,0,79,76,72,0,74,76, 77,0,81,77,74,0,72,0, 79,0,77,74,71,0,74,77, 76,74,72,0,67,0,72,0],'pince'],
- [104,[[50,65,69,72],[55,65,71,74],[48,64,67,71],[45,64,67,73]],[77,76,74,0,69,0,72,74, 0,71,74,77,76,0,74,0, 72,0,76,79,83,0,79,76, 73,0,76,79,81,79,76,0],'vibra'],
- [96,[[45,60,64,69],[53,60,65,69],[48,64,67,72],[55,62,67,71]],[76,0,0,74,72,0,69,0, 72,0,77,0,76,74,72,0, 79,0,0,76,74,0,72,0, 74,0,71,0,67,0,71,0],'flute'],
- [126,[[50,62,65,69],[48,60,64,67],[46,62,65,70],[45,61,64,69]],[74,77,81,77,74,0,69,0, 72,76,79,76,72,0,67,0, 70,74,77,74,82,0,81,79, 81,0,79,76,73,0,69,0],'accordeon'],
- [92,[[40,59,64,67],[45,60,64,69],[47,59,63,66],[40,59,64,67]],[71,0,76,0,79,78,76,0, 72,0,76,0,81,79,76,0, 75,0,78,0,81,0,78,75, 76,0,71,0,67,0,64,0],'vibra'],
- [108,[[55,62,67,71],[52,59,64,67],[48,60,64,67],[50,62,66,69]],[79,0,83,0,86,0,83,79, 76,0,79,0,83,0,79,76, 72,76,79,84,83,0,79,0, 81,0,78,0,74,0,78,81],'boite']];
+ {t:104,g:[0,2,4,5,7,9,11],p:['C Am F G C Em F G','F C Dm Am F C G G','Am Em F C Dm Am F G'],ti:['pince','flute','vibra']},
+ {t:94,g:[2,4,6,7,9,11,1],p:['D Bm G A D F#m G A','G D Em Bm G D A A','Bm F#m G D Em D G A'],ti:['vibra','pince','flute']},
+ {t:84,g:[0,2,4,5,7,9,11],p:['Am F C G Am F C G','F G Em Am F G C C','Dm Am F C Dm F G G'],ti:['flute','vibra','boite']},
+ {t:108,g:[5,7,9,10,0,2,4],p:['Dm Bb F C Dm Bb F C','Bb F Gm Dm Bb F C C','F C Dm Am Bb F Gm C'],ti:['accordeon','pince','flute']},
+ {t:80,g:[7,9,11,0,2,4,6],p:['Em C G D Em C G D','C G Am Em C G D D','Am Em C G Am C D D'],ti:['vibra','boite','flute']},
+ {t:96,g:[7,9,11,0,2,4,6],p:['G Em C D G Bm C D','C G Am Em C G D D','Em Bm C G Am G C D'],ti:['boite','vibra','flute']}];
+const BOSS_={t:126,g:[9,11,0,2,4,5,8],p:['Am Am F E Am C F E','Dm Am Dm E Dm Am F E','Am F Dm E Am F Dm E'],ti:['accordeon','pince','accordeon']};
+const NOTES={C:0,'C#':1,D:2,E:4,F:5,'F#':6,G:7,A:9,Bb:10,B:11};
+const accord=n=>{const m=n.endsWith('m'),r=NOTES[m?n.slice(0,-1):n],b=r>7?r+36:r+48;const v=[0,m?3:4,7].map(k=>{let q=r+k;while(q<57)q+=12;while(q>=69)q-=12;return q}).sort((a,b)=>a-b);return{b:b-12<33?b:b-12,v,pc:v.map(q=>q%12)}};
+const RY=[[0,3,4,6],[0,2,4],[0,4,5,6],[2,3,4],[0,1,2,4,6],[0,6],[0,2,3,4,7],[4,6]],FORME=[0,0,1,3,2,0,1,2,3,1,0,2,2,3];
+let mes=0,pt=null,theme={},haut=74;
+// une phrase : les notes fortes tombent sur l'accord, les autres se promènent dans la gamme
+function phrase(X,a,rang,ry){const l=[];for(const k of ry){const fort=k%4===0;let m=null,d=99;const cible=haut+(Math.random()-.5)*(fort?9:6);for(let q=67;q<=86;q++){const pc=q%12;if(!(fort?a.pc:X.g).includes(pc))continue;const e=Math.abs(q-cible)+(q===haut?2.5:0)+Math.random()*1.5;if(e<d){d=e;m=q}}haut=haut*.35+m*.65+(76-m)*.14;l.push([k,m])}return l}
 export function demarre(){if(A){if(A.state!=='running')A.resume();return}
   try{A=new(self.AudioContext||self.webkitAudioContext)()}catch(e){return}
   const c=A.createDynamicsCompressor();c.threshold.value=-15;c.connect(A.destination);M=A.createGain();M.gain.value=.85;M.connect(c);
   const ir=A.createBuffer(2,A.sampleRate*1.5,A.sampleRate);for(let k=0;k<2;k++){const x=ir.getChannelData(k);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,3)}rev=A.createConvolver();rev.buffer=ir;const rg=A.createGain();rg.gain.value=.4;rev.connect(rg);rg.connect(M);
   mus=A.createGain();fx=A.createGain();mus.connect(M);fx.connect(M);const s=A.createGain();s.gain.value=.4;mus.connect(s);s.connect(rev);const s2=A.createGain();s2.gain.value=.2;fx.connect(s2);s2.connect(rev);
   bb=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const x=bb.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;regle({});prochain=A.currentTime+.1;setInterval(bat,90)}
-export function regle(o){if(o.monde!=null&&o.monde!==etat.monde||o.boss!=null&&o.boss!==etat.boss)pas=0;Object.assign(etat,o);if(!A)return;const t=A.currentTime;mus.gain.setTargetAtTime(etat.mus?.42:0,t,.15);fx.gain.setTargetAtTime(etat.son?.75:0,t,.05)}
+export function regle(o){if(o.monde!=null&&o.monde!==etat.monde||o.boss!=null&&o.boss!==etat.boss)mes=0;Object.assign(etat,o);if(!A)return;const t=A.currentTime;mus.gain.setTargetAtTime(etat.mus?.42:0,t,.15);fx.gain.setTargetAtTime(etat.son?.75:0,t,.05)}
 document.addEventListener('visibilitychange',()=>{if(A)document.hidden?A.suspend():A.resume()});
 function note(d,n,t,o){const g=A.createGain(),f=A.createBiquadFilter();f.type='lowpass';f.frequency.setValueAtTime(o.f||3000,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+o.d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v,t+(o.a||.004));if(o.tenu)g.gain.setValueAtTime(o.v,t+o.d*.7);g.gain.exponentialRampToValueAtTime(.0004,t+o.d);f.connect(g);g.connect(d);for(const[ty,m,v,g2]of o.o){const q=A.createOscillator(),k=A.createGain();q.type=ty;q.frequency.setValueAtTime(hz(n)*m,t);if(g2)q.frequency.exponentialRampToValueAtTime(hz(n)*m*g2,t+o.d);k.gain.value=v;q.connect(k);k.connect(f);q.start(t);q.stop(t+o.d+.05)}}
 function souffle(d,t,o){const s=A.createBufferSource();s.buffer=bb;s.loop=true;const f=A.createBiquadFilter();f.type=o.ty||'bandpass';f.Q.value=o.q||.8;f.frequency.setValueAtTime(o.f,t);if(o.f2)f.frequency.exponentialRampToValueAtTime(o.f2,t+o.d);const g=A.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.v,t+(o.a||.003));g.gain.exponentialRampToValueAtTime(.0004,t+o.d);s.connect(f);f.connect(g);g.connect(d);s.start(t,Math.random()*1.5);s.stop(t+o.d+.05)}
 const TIM={pince:{v:.15,d:.38,f:3200,f2:700,o:[['triangle',1,1],['square',1,.18]]},vibra:{v:.15,d:.9,f:2600,o:[['sine',1,1],['sine',4,.16]]},flute:{v:.1,d:.42,a:.05,f:2300,tenu:1,o:[['triangle',1,1],['sine',2,.2]]},accordeon:{v:.075,d:.3,a:.02,f:2600,tenu:1,o:[['sawtooth',1,.6],['sawtooth',1.007,.6],['square',.5,.25]]},boite:{v:.13,d:1.1,f:6000,o:[['sine',1,1],['sine',3,.3],['sine',5.4,.08]]}};
-function bat(){if(!A||A.state!=='running')return;if(prochain<A.currentTime-.5)prochain=A.currentTime+.05;const[tp,AC,ME,ti]=AIRS[etat.monde]||AIRS[0],B=etat.boss,dt=60/(tp*(B?1.18:1))/2;
-  while(prochain<A.currentTime+.25){const t=prochain,k=pas%8,m=(pas>>3)&3,ac=AC[m],F=etat.force,tour=(pas>>5)%4,b=B?-3:0;
-    if(k%4===0)note(mus,ac[0]-12+(k===4?7:0)+b,t,{v:.24,d:.34,f:520,f2:180,o:[['triangle',1,1],['sine',1,.6]]});
-    if(k%4===2)for(let i=1;i<4;i++)note(mus,ac[i]+b,t+i*.006,{v:.05,d:.13,f:2200,o:[['triangle',1,1],['square',1,.2]]});
-    if(F>.5||tour>0||etat.accueil){const n=ME[(pas+(tour===3?8:0))%32];if(n&&!(tour===2&&k%2))note(mus,n+b+(tour===2?-12:0),t+Math.random()*.006,TIM[ti])}
-    if(F>.5){if(k%4===0)note(mus,36,t,{v:.34,d:.13,f:300,o:[['sine',1,1,.5]]});if(k%4===2)souffle(mus,t,{f:1900,v:.1,d:.07});souffle(mus,t,{f:7000,v:k%2?.045:.022,d:.03,ty:'highpass'});if(B&&k===7)note(mus,41,t,{v:.25,d:.12,f:400,o:[['sine',1,1,.6]]})}
-    pas++;prochain+=dt}}
+function bat(){if(!A||A.state!=='running')return;if(prochain<A.currentTime-.5)prochain=A.currentTime+.05;while(prochain<A.currentTime+.3)mesure()}
+// on compose une mesure à la fois ; calme entre les vagues, plus vif pendant
+function mesure(){const B=etat.boss,X=B?BOSS_:AIRS[etat.monde]||AIRS[0],F=B?1:etat.force,t0=prochain,dt=60/(X.t*(F?1:.88))/2,k=mes%8,tour=(mes>>3)%FORME.length,f=FORME[tour],repos=f===3,pa=repos?0:f,a=accord(X.p[pa].split(' ')[k]),S=(n,q,o)=>note(mus,n,t0+q*dt+Math.random()*.008,o);
+  if(k===0&&!repos){const id=etat.monde+'/'+B+'/'+pa;pt=theme[id]||(theme[id]=[0,1].map(()=>RY[Math.random()*RY.length|0]))}
+  if(F){S(a.b,0,{v:.2,d:.42,f:480,f2:170,o:[['triangle',1,1],['sine',1,.6]]});S(a.b+7,4,{v:.13,d:.34,f:480,f2:170,o:[['triangle',1,1],['sine',1,.6]]});
+    for(const q of k%2?[2,6]:[2,5,6])for(const n of a.v)S(n,q,{v:.035,d:.15,f:1900,o:[['triangle',1,1],['square',1,.12]]});
+    if(!repos){S(36,0,{v:.22,d:.13,f:260,o:[['sine',1,1,.5]]});if(B||pa===2)S(36,4,{v:.18,d:.12,f:260,o:[['sine',1,1,.5]]});for(const q of[2,4,6])souffle(mus,t0+q*dt,{f:5600,v:.014,d:.035,ty:'highpass'});if(B)for(const q of[2,6])souffle(mus,t0+q*dt,{f:1800,v:.07,d:.07})}}
+  else{S(a.b,0,{v:.13,a:.03,d:dt*7,f:420,f2:200,o:[['sine',1,1],['triangle',1,.4]]});for(const n of a.v)S(n,0,{v:.02,a:dt*1.6,d:dt*8.5,f:900,o:[['triangle',1,1],['sine',1,.7]]});if(k%2===0)[0,1,2].forEach(i=>S(a.v[i]+12,2+i,{v:.028,d:1.1,f:1900,o:[['sine',1,1],['sine',2,.15]]}))}
+  const joueM=!repos&&(F?!(k===7||(k===3&&tour%2)):(tour%2===0&&k%4<2));
+  if(joueM){const ti=TIM[X.ti[(pa+(tour>6?1:0))%3]],ry=k%4===3?[0,4]:pt[k%2];for(const[q,n]of phrase(X,a,k,F?ry:ry.filter(q=>q%2===0)))S(n,q,{...ti,v:ti.v*(F?.62:.42)*(q%4?.85:1),f:ti.f*(F?1:.7)})}
+  mes++;prochain+=8*dt}
 const ok=()=>A&&A.state==='running'&&etat.son,now=()=>A.currentTime+.004,der={};
 const lim=(k,ms)=>{const t=performance.now();if(t-(der[k]||0)<ms)return false;der[k]=t;return true};
 const SIN=[['sine',1,1]];
