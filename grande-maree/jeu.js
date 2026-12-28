@@ -2,7 +2,7 @@
 import * as D from './scene.js';
 import {demarre,regle,joue} from './son.js';
 import * as ED from './editeur.js';
-const VERSION='1.4';
+const VERSION='1.5';
 const EN_LIGNE={url:'https://wnslwzysltikdmxxqmop.supabase.co/rest/v1/rpc/maree_',cle:'sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6'};
 const {Sim,DX,DZ}=self.G,NIV=self.NIVEAUX,TIC=.36,$=s=>document.querySelector(s),PAR=D.PAR;
 let sv={e:{},son:true,mus:true,nom:'',code:'',vit:1};try{Object.assign(sv,JSON.parse(localStorage.getItem('grande-maree')||'{}'))}catch(e){}
@@ -126,7 +126,7 @@ ED.relie({sv,garde,rpc,montre,fondu,ouvre,inscrit,dire:note,pret:n=>{L=n;titre=S
 const lien=+new URLSearchParams(location.search).get('n');if(lien)history.replaceState(null,'',location.pathname);
 document.fonts.load('800 40px Br').finally(()=>{accueil();requestAnimationFrame(t=>{av=t;image(t);$('#noir').classList.add('ok');if(lien>0)ED.parLien(lien)})});
 // une nouvelle version s'installe toute seule au prochain passage par l'accueil
-if('serviceWorker'in navigator&&location.protocol==='https:'){const w=navigator.serviceWorker,avant=!!w.controller;w.addEventListener('controllerchange',()=>{if(!avant)return;neuve=true;if(ecran==='accueil'&&$('#top').hidden&&$('#autres').hidden)location.reload()});w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
+if('serviceWorker'in navigator&&location.protocol==='https:'){const w=navigator.serviceWorker;let avant=!!w.controller;w.addEventListener('controllerchange',()=>{if(!avant){avant=true;return}neuve=true;if(ecran==='accueil'&&$('#top').hidden&&$('#autres').hidden)location.reload()});w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
 // plein écran dès le premier appui sur un téléphone (cache la barre du haut)
 if(matchMedia('(pointer:coarse)').matches)addEventListener('click',e=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!e.target.closest('input,a'))d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})});
 $('#ver').textContent='V'+VERSION;

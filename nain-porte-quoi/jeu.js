@@ -1,7 +1,7 @@
 // Nain Porte Quoi ! : écrans, commandes, progression.
 import * as D from './scene.js';
 import{demarre,regle,joue,voix}from './son.js';
-const VERSION='1.4';
+const VERSION='1.5';
 const EN_LIGNE={url:'https://wnslwzysltikdmxxqmop.supabase.co/rest/v1/rpc/nains_',cle:'sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6'};
 const{W,H,TIC,NAINS,ORDRE,BETES,BOSS,OUTILS,CABANE,Partie}=self.R,NIV=self.NIVEAUX,$=s=>document.querySelector(s),el=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
 let sv={e:{},v:{},c:{},b:{},vu:{},son:true,nom:'',code:'',vit:1};try{Object.assign(sv,JSON.parse(localStorage.getItem('nain-porte-quoi')||'{}'))}catch(e){}if(sv.mus==null)sv.mus=sv.son;
@@ -141,7 +141,7 @@ $('#ins').addEventListener('submit',async e=>{e.preventDefault();const v=$('#nom
 /* ---------- autres jeux, mise à jour, plein écran ---------- */
 $('#ver').textContent='V'+VERSION;
 $('#baut').onclick=async()=>{joue.clic();montre('autres');const o=$('#aliste');if(o.children.length)return;try{const r=await(await fetch('../jeux/liste.json')).json();o.replaceChildren(...r.filter(j=>j.id!=='nain-porte-quoi').map(j=>{const a=el('a'),i=new Image(),b=el('b'),t=el('i');a.href=`https://mrtataf.github.io/${j.id}/`;i.src=`../jeux/${j.id}.jpg`;i.alt='';i.loading='lazy';b.textContent=j.nom;t.textContent=j.mot;a.append(i,b,t);return a}))}catch(e){note('Pas de connexion')}};$('#autres .ret').onclick=quitte(accueil);
-if('serviceWorker'in navigator&&location.protocol==='https:'){const w=navigator.serviceWorker,avant=!!w.controller;w.addEventListener('controllerchange',()=>{if(!avant)return;neuve=true;if(ecran==='accueil'&&$('#top').hidden)location.reload()});w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
+if('serviceWorker'in navigator&&location.protocol==='https:'){const w=navigator.serviceWorker;let avant=!!w.controller;w.addEventListener('controllerchange',()=>{if(!avant){avant=true;return}neuve=true;if(ecran==='accueil'&&$('#top').hidden)location.reload()});w.register('sw.js').then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{})}
 if(matchMedia('(pointer:coarse)').matches)addEventListener('click',e=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!e.target.closest('input,a'))d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})});
 self.JEU={D,lance,accueil,niveaux,cabane,album,pas,choisir,touche,maj,sv,etat:()=>({P,demo,niv,sel,ecran,fig}),poids,vitesse:v=>vit=v,outils,plateau};
 Promise.all([document.fonts.load('400 40px Ti'),document.fonts.load('700 20px Tx')]).finally(()=>{accueil();requestAnimationFrame(t=>{der=t;image(t);$('#noir').classList.add('ok')})});

@@ -79,7 +79,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 <script src="moteur.js"></script><script src="niveaux.js"></script><script src="construction.js"></script>
 <script>
 'use strict';
-const VERSION='5.1', URLJ='https://mrtataf.github.io/bong-factory/';
+const VERSION='5.2', URLJ='https://mrtataf.github.io/bong-factory/';
 const API='https://wnslwzysltikdmxxqmop.supabase.co/rest/v1/rpc/usine_', CLE='sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6';
 const FR=(navigator.language||'').toLowerCase().startsWith('fr');
 const T=FR?{autres:'Autres jeux',jouer:'JOUER',regl:'RÉGLAGE',cons:'CONSTRUCTION',jour:'DÉFI DU JOUR',niv:'NIVEAUX',niveau:'NIVEAU',suite:'SUIVANT',re:'RÉESSAYER',monde:'ATELIER',part:'PARTAGER',pseudo:'TON PSEUDO',ok:'C’EST PARTI',sans:'Jouer sans classement',pris:'Déjà pris',court:'2 lettres minimum',reseau:'Pas de connexion',vide:'Personne n’a encore fini. À toi !',sur:'sur',proch:'Prochain défi dans',eff:'Supprimer mon pseudo',effok:'Supprimer ton pseudo et tes temps ?',rang:'CLASSEMENT',class:'CLASSEMENT',hors:'Classement indisponible hors connexion'}
@@ -274,7 +274,7 @@ $('ver').textContent='V'+VERSION;$('baut').textContent=$('ta').textContent=T.aut
 const FORCE=new URLSearchParams(location.search).get('q');
 history.replaceState({e:'home'},'');Promise.all([import('./scene.js'),document.fonts.load('40px Titre'),document.fonts.load('20px Texte')]).then(([m])=>{R3=m;R3.init($('c'),FORCE!=null?+FORCE:sv.q??2);W=innerWidth;H=innerHeight;R3.taille(W,H);montrer('home');addEventListener('resize',taille);requestAnimationFrame(boucle);$('c').classList.add('pret')}).catch(e=>{console.error(e);const d=document.createElement('div');d.id='pas3d';d.textContent=FR?'La 3D est coupée sur ce navigateur. Ouvre le jeu dans Chrome.':'3D is turned off in this browser. Open the game in Chrome.';document.body.append(d)});
 // une nouvelle version s'installe toute seule, au passage par l'accueil seulement
-if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1')){const w=navigator.serviceWorker,avant=!!w.controller;w.addEventListener('controllerchange',()=>{if(!avant)return;neuve=true;if(ecran==='home'&&$('nom').hidden)location.reload()});
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1')){const w=navigator.serviceWorker;let avant=!!w.controller;w.addEventListener('controllerchange',()=>{if(!avant){avant=true;return}neuve=true;if(ecran==='home'&&$('nom').hidden)location.reload()});
   w.register('sw.js',{updateViaCache:'none'}).then(r=>{let d=Date.now();maj=()=>{if(Date.now()-d>60000){d=Date.now();r.update().catch(()=>{})}};document.addEventListener('visibilitychange',()=>{if(!document.hidden)maj()})}).catch(()=>{})}
 // plein écran dès le premier appui sur un téléphone
 if(matchMedia('(pointer:coarse)').matches)addEventListener('click',e=>{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen&&!e.target.closest('a,input,label'))d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})});

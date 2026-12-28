@@ -969,7 +969,7 @@ $('#ct').addEventListener('pointerdown',calTap);B('#c-q',calEnd);
 if(!FR)for(const e of document.querySelectorAll('[data-en]'))e.textContent=e.dataset.en;
 frame.n=0;addEventListener('resize',size);size();show('title');for(const f of['12px T','12px G','italic 12px N','12px D','12px P','12px C','12px M'])document.fonts?.load(f);document.fonts?.ready.then(()=>{BG.k=''});requestAnimationFrame(frame);
 // signature et autres jeux (liste commune, lue en ligne)
-const VER='3.1',SITE='https://mrtataf.github.io/';$('#ver').textContent='V'+VER;
+const VER='3.2',SITE='https://mrtataf.github.io/';$('#ver').textContent='V'+VER;
 async function autres(){dj++;G=null;A.stop();show('autres');const o=$('#aliste');if(o.children.length)return;o.textContent='…';
  try{const r=await(await fetch(SITE+'jeux/liste.json')).json();o.replaceChildren(...r.filter(j=>j.id!=='papattes').map(j=>{const a=document.createElement('a'),i=new Image(),b=document.createElement('b'),m=document.createElement('span');a.href=SITE+j.id+'/';i.loading='lazy';i.alt='';i.src=SITE+'jeux/'+j.id+'.jpg';b.textContent=j.nom;m.textContent=j.mot;a.append(i,b,m);return a}))}catch(e){o.textContent=tr('Pas de connexion','Offline')}}
 B('#baut',autres);
@@ -978,7 +978,7 @@ if(matchMedia('(pointer:coarse)').matches)addEventListener('click',e=>{const d=d
 // nouvelle version : le jeu se recharge au passage par l'accueil, jamais en pleine partie
 let neuve=0,sw=null,vu=0;
 function maj(){if(neuve){save();A.stop();location.reload();return 1}if(sw&&Date.now()-vu>6e4){vu=Date.now();sw.update().catch(()=>{})}return 0}
-if('serviceWorker' in navigator&&location.protocol==='https:'&&document.querySelector('link[rel=manifest]')){const w=navigator.serviceWorker,avant=!!w.controller;
- w.addEventListener('controllerchange',()=>{if(!avant)return;neuve=1;if(scr==='title'||scr==='menu')maj()});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&document.querySelector('link[rel=manifest]')){const w=navigator.serviceWorker;let avant=!!w.controller;
+ w.addEventListener('controllerchange',()=>{if(!avant){avant=true;return}neuve=1;if(scr==='title'||scr==='menu')maj()});
  w.register('sw.js',{updateViaCache:'none'}).then(r=>{sw=r;vu=Date.now()}).catch(()=>{});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sw){vu=Date.now();sw.update().catch(()=>{})}})}
 </script></body></html>
