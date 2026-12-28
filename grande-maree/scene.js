@@ -1,6 +1,6 @@
 // Décor 3D de Grande Marée : mer, granit, foule, bateaux, goéland.
 import * as T from './three.js';
-const {DX,DZ}=self.G;
+const {DX,DZ,route,cap,allure,departs}=self.G;
 export const PAR=12,HS=.62; // personnes par rang, hauteur d'une marche
 const C=h=>new T.Color(h),V3=(x,y,z)=>new T.Vector3(x,y,z),TAU=Math.PI*2,lerp=(a,b,t)=>a+(b-a)*t,clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)};
 export const MONDES=[
@@ -150,14 +150,14 @@ function mBateau(b){const g=new T.Group(),c=CIRES[b[2]],bl='#f6f3ea',ve='#23414f
   const fl=new T.Mesh(new T.PlaneGeometry(.22,.14,6,1).translate(.11,0,0),std({color:c,side:T.DoubleSide}));fl.position.set(0,1.08,-.1);g.add(fl);
   const l=new T.Sprite(new T.SpriteMaterial({map:texHalo(),blending:T.AdditiveBlending,depthWrite:false,color:'#ffd28a',opacity:.25+(W.lum||0)*.75}));l.scale.setScalar(.7+(W.lum||0)*1.1);l.position.set(0,.98,-.1);g.add(l);
   g.scale.setScalar(1.12);g.userData={b,x:b[0]+DX[b[4]]*.2,z:b[1]+DZ[b[4]]*.2,fl,ry:-b[4]*Math.PI/2,part:0,pop:0};return g}
-let bateaux=[],portes=[],dalle,grilles=[],ouvre=0;
+let ecueils=new Set(),bateaux=[],portes=[],dalle,grilles=[],ouvre=0;
 
 /* ---------- décor lointain ---------- */
-function decor(){const g=new T.Group(),rn=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(L.graine||77+L.w*31+L.h*7+L.g.reduce((a,b)=>a*3+b&65535,1)),mp=matPierre();const cx=(L.w-1)/2,cz=(L.h-1)/2,ra=Math.hypot(L.w,L.h)/2;
+function decor(){const g=new T.Group(),rn=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(L.graine||77+L.w*31+L.h*7+L.g.reduce((a,b)=>a*3+b&65535,1)),mp=matPierre();const cx=(L.w-1)/2,cz=(L.h-1)/2,ra=Math.hypot(L.w,L.h)/2;ecueils=new Set();const ecueil=(x,z)=>ecueils.add(x+','+z);
   // îlots géants de granit taillé
-  for(let i=0;i<15;i++){const a=i/15*TAU+rn()*.3,r=ra+9+rn()*18,w=2+Math.floor(rn()*3),h=2+Math.floor(rn()*3),k=[];const lo=r<ra+13;for(let j=0;j<w*h;j++)k.push(rn()<.22?0:1+Math.floor(rn()*rn()*(lo?4:r>ra+17?13:7)));const m=new T.Mesh(geoBlocs(w,h,k),mp);m.position.set(Math.round(cx+Math.cos(a)*r),0,Math.round(cz+Math.sin(a)*r));m.castShadow=lo;m.receiveShadow=true;g.add(m)}
+  for(let i=0;i<15;i++){const a=i/15*TAU+rn()*.3,r=ra+9+rn()*18,w=2+Math.floor(rn()*3),h=2+Math.floor(rn()*3),k=[];const lo=r<ra+13;for(let j=0;j<w*h;j++)k.push(rn()<.22?0:1+Math.floor(rn()*rn()*(lo?4:r>ra+17?13:7)));const m=new T.Mesh(geoBlocs(w,h,k),mp);m.position.set(Math.round(cx+Math.cos(a)*r),0,Math.round(cz+Math.sin(a)*r));k.forEach((v,j)=>v&&ecueil(m.position.x+j%w,m.position.z+(j/w|0)));m.castShadow=lo;m.receiveShadow=true;g.add(m)}
   // phare
-  phare=new T.Group();const px=L.graine?cx-2:cx-ra*.55-4.5,pz=L.graine?cz-13:cz-ra-8;const ro=new T.Mesh(geoBlocs(4,4,[0,1,2,0,1,3,3,1,2,3,3,2,0,1,2,1]),mp);ro.position.set(px-1.5,0,pz-1.5);g.add(ro);
+  phare=new T.Group();const px=L.graine?cx-2:cx-ra*.55-4.5,pz=L.graine?cz-13:cz-ra-8;const ro=new T.Mesh(geoBlocs(4,4,[0,1,2,0,1,3,3,1,2,3,3,2,0,1,2,1]),mp);ro.position.set(px-1.5,0,pz-1.5);for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)ecueil(Math.round(px)+i,Math.round(pz)+j);g.add(ro);
   const pr=[];for(let i=0;i<6;i++)pr.push(teinte(new T.CylinderGeometry(.62-.06*(i+1),.62-.06*i,.95,20).translate(0,3*HS+.47+i*.95,0),i%2?'#d63a2c':'#f4f0e6'));pr.push(teinte(new T.CylinderGeometry(.44,.36,.14,20).translate(0,7.63,0),'#22333f'),teinte(new T.CylinderGeometry(.2,.2,.5,10).translate(0,7.95,0),'#fff0bd'),teinte(new T.ConeGeometry(.33,.35,16).translate(0,8.37,0),'#d63a2c'));
   const tm=new T.Mesh(fusion(pr),std({vertexColors:true,roughness:.6}));phare.add(tm);phare.position.set(px,0,pz);
   const fx=new T.Group();fx.position.y=7.95;const op=W.lum?.2:.0;if(op){for(const s of[0,1]){const k=new T.Mesh(new T.ConeGeometry(2.6,30,24,1,true).translate(0,-15,0).rotateX(Math.PI/2),new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{o:{value:op}},vertexShader:'varying float v;varying vec3 n,e;void main(){v=length(position)/30.;vec4 p=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;e=-p.xyz;gl_Position=projectionMatrix*p;}',fragmentShader:'varying float v;varying vec3 n,e;uniform float o;void main(){float f=pow(abs(dot(normalize(n),normalize(e))),1.6);gl_FragColor=vec4(1.,.88,.62,1.)*o*f*pow(1.-clamp(v,0.,1.),1.4);}'}));k.rotation.y=s*Math.PI;fx.add(k)}}
@@ -233,7 +233,7 @@ export function ecran(x,y,z){tmp.set(x,y,z).project(cam);return[(tmp.x+1)/2*sw,(
 let eauBut=0;export function maree(n){eauBut=n?n*HS+.1:0;carteEau(n)}
 export function reculeMer(){if(eauBut||U.eau.value){eauBut=0;carteEau(0)}}
 export function ouvrir(o){ouvre=o?1:0}
-export function appareille(){bateaux.forEach(b=>b.userData.part=.001)}
+export function appareille(){const R=L.b.map((b,i)=>route(L,i,(x,z)=>ecueils.has(x+','+z))),T=departs(L,R);bateaux.forEach((b,i)=>Object.assign(b.userData,{part:.001,route:R[i],delai:T[i]}))}
 export function revient(){bateaux.forEach(b=>b.userData.part=0)}
 export function saute(i){bateaux[i].userData.pop=1}
 export const bateauPos=i=>bateaux[i].position;
@@ -273,7 +273,7 @@ export function rendre(dt){U.t.value+=dt;const t=U.t.value,k=1-Math.exp(-dt*4.5)
   if(sc.fog){sc.fog.near=vue.dist+(L?Math.hypot(L.w,L.h)*.42:0)+W.brume[0];sc.fog.far=sc.fog.near+W.brume[1]}ciel.position.copy(cam.position);mer.position.x=cam.position.x;mer.position.z=cam.position.z;U.eau.value+=(eauBut-U.eau.value)*(1-Math.exp(-dt*1.6));mer.position.y=U.eau.value;
   if(W.pluie){const p=pluie.geometry.attributes.position.array;pluie.position.set(vue.cx,0,vue.cz);for(let i=0;i<p.length;i+=6){p[i+1]-=dt*17;p[i+4]-=dt*17;if(p[i+1]<0){p[i+1]+=14;p[i+4]+=14}}pluie.geometry.attributes.position.needsUpdate=true}
   U.ecl.value*=Math.exp(-dt*7);R.toneMappingExposure=1+U.ecl.value*1.2;
-  bateaux.forEach((b,i)=>{const u=b.userData,d=u.b[4];if(u.part)u.part+=dt*(.25+u.part*.55);const a=u.part;u.pop*=Math.exp(-dt*9);b.position.set(u.x+DX[d]*a*1.5,U.eau.value-.02+Math.sin(t*1.5+i*2)*.035-u.pop*.05,u.z+DZ[d]*a*1.5);b.rotation.set(Math.sin(t*1.1+i)*.035-Math.min(a,.6)*.1,u.ry,Math.sin(t*1.4+i*3)*.05);const f=u.fl.geometry.attributes.position;for(let j=0;j<f.count;j++)f.setZ(j,Math.sin(t*7-f.getX(j)*16)*f.getX(j)*.18);f.needsUpdate=true;if(a&&Math.random()<dt*22)gerbe(b.position.x-DX[d]*.7,b.position.z-DZ[d]*.7,2,.45)});
+  bateaux.forEach((b,i)=>{const u=b.userData,d=u.b[4];if(u.part)u.part+=dt;const a=u.part&&u.route?allure(u.part-u.delai):0,[bx,bz,by]=a?cap(u.route,a,d):[u.x,u.z,u.ry];u.pop*=Math.exp(-dt*9);b.position.set(bx,U.eau.value-.02+Math.sin(t*1.5+i*2)*.035-u.pop*.05,bz);b.rotation.set(Math.sin(t*1.1+i)*.035-Math.min(a,.6)*.1,by,Math.sin(t*1.4+i*3)*.05);const f=u.fl.geometry.attributes.position;for(let j=0;j<f.count;j++)f.setZ(j,Math.sin(t*7-f.getX(j)*16)*f.getX(j)*.18);f.needsUpdate=true;if(a&&Math.random()<dt*22)gerbe(bx+Math.sin(by)*.7,bz+Math.cos(by)*.7,2,.45)});
   grilles.forEach(g=>g.position.y+=((g.userData.y-ouvre*1.15)-g.position.y)*(1-Math.exp(-dt*3.5)));if(dalle)dalle.position.y+=((L.g[L.p[1]*L.w+L.p[0]]*HS+.035-ouvre*.045)-dalle.position.y)*k;
   for(const c in panneaux){const m=panneaux[c],u=m.userData;u.app=Math.min(1,u.app+dt*4);const q=u.app,b=1+2.2*Math.pow(q-1,3)+1.2*Math.pow(q-1,2);m.scale.setScalar(Math.max(.01,b));let a=(u.but??u.ry)-m.rotation.y;a=((a+Math.PI)%TAU+TAU)%TAU-Math.PI;m.rotation.y+=a*(1-Math.exp(-dt*14))}
   meurent=meurent.filter(m=>{m.scale.multiplyScalar(Math.exp(-dt*14));if(m.scale.x<.03){grp.remove(m);return false}return true});

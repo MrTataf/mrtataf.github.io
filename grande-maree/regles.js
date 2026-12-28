@@ -45,6 +45,30 @@ class Sim{
 }
 // joue tout le niveau d'un coup
 function jouer(L,s){const S=new Sim(L,s);while(!S.fini)S.tic();const sv=S.sauves.reduce((a,b)=>a+b,0);return{ok:S.gagne,tous:sv===S.total,sv,t:S.t,S}}
-const M={Sim,jouer,DX,DZ};
+// chemin d'un bateau vers le large, par l'eau seulement ; mur(x,z) dit si une case du décor est prise. Rend une ligne adoucie, ou null s'il est enfermé.
+const LARGE=36;
+function route(L,i,mur){const A=trace(L,i,mur,0),B=A&&trace(L,i,mur,1);return B&&frotte(L,B,L.b[i][4])<frotte(L,A,L.b[i][4])-.02?B:A}
+// de combien la coque mord sur un mur pendant la sortie
+function frotte(L,P,d){let m=0;for(let s=0;s<L.w+L.h;s+=.08){const[x,z,y]=cap(P,s,d);for(let u=-.86;u<=.7;u+=.12){const w=u<-.3?.4*Math.sqrt(Math.max(0,1-((-u-.3)/.6)**2)):.38;for(const c of[-w,w]){const a=x+Math.cos(y)*c+Math.sin(y)*u,b=z-Math.sin(y)*c+Math.cos(y)*u,q=Math.round(a),r=Math.round(b);if(q>=0&&r>=0&&q<L.w&&r<L.h&&L.g[r*L.w+q]>0)m=Math.max(m,Math.min(.5-Math.abs(a-q),.5-Math.abs(b-r)))}}}return m}
+// devant : 1 pour avancer d'une case avant de tourner
+function trace(L,i,mur,devant){const m=LARGE,w=L.w+2*m,h=L.h+2*m,b=L.b[i],dur=new Uint8Array(w*h),pres=new Float32Array(w*h);
+  for(let z=0;z<h;z++)for(let x=0;x<w;x++){const a=x-m,c=z-m,d=a>=0&&c>=0&&a<L.w&&c<L.h;if(d?L.g[c*L.w+a]>0:mur&&mur(a,c))dur[z*w+x]=1}
+  for(let z=1;z<h-1;z++)for(let x=1;x<w-1;x++)if(dur[z*w+x])for(let a=-1;a<2;a++)for(let c=-1;c<2;c++)pres[(z+c)*w+x+a]=1.2;
+  L.b.forEach((q,k)=>{if(k!==i)for(const e of[0,1])pres[(q[1]+DZ[q[4]]*e+m)*w+q[0]+DX[q[4]]*e+m]+=9});
+  const n=w*h*4,co=new Float64Array(n).fill(1e9),de=new Int32Array(n).fill(-1),pile=[];const met=(v,k)=>{let j=pile.length;pile.push([v,k]);while(j){const p=j-1>>1;if(pile[p][0]<=pile[j][0])break;[pile[p],pile[j]]=[pile[j],pile[p]];j=p}},ote=()=>{const r=pile[0],f=pile.pop();if(pile.length){pile[0]=f;let j=0;for(;;){let a=2*j+1;if(a>=pile.length)break;if(a+1<pile.length&&pile[a+1][0]<pile[a][0])a++;if(pile[j][0]<=pile[a][0])break;[pile[a],pile[j]]=[pile[j],pile[a]];j=a}}return r};
+  const s=((b[1]+m)*w+b[0]+m)*4+b[4];co[s]=0;met(0,s);let fin=-1;
+  while(pile.length){const[v,k]=ote();if(v>co[k])continue;const c=k>>2,d=k&3,x=c%w,z=c/w|0;if(!x||!z||x===w-1||z===h-1){fin=k;break}
+    for(let e=0;e<4;e++){if(devant&&k===s&&e!==d)continue;const t=(z+DZ[e])*w+x+DX[e];if(dur[t])continue;const r=e===d?0:(e^d)===2?6:1.6,q=v+1+pres[t]+r,l=t*4+e;if(q<co[l]){co[l]=q;de[l]=k;met(q,l)}}}
+  if(fin<0)return null;let P=[];for(let k=fin;k>=0;k=de[k])P.push([(k>>2)%w-m,((k>>2)/w|0)-m]);P.reverse();P[0]=[b[0]+DX[b[4]]*.2,b[1]+DZ[b[4]]*.2];
+  for(let t=0;t<2;t++){const Q=[P[0]];for(let j=0;j<P.length-1;j++){const[a,c]=P[j],[d,e]=P[j+1];if(j)Q.push([a*.75+d*.25,c*.75+e*.25]);if(j<P.length-2)Q.push([a*.25+d*.75,c*.25+e*.75])}Q.push(P[P.length-1]);P=Q}
+  let l=0;P[0].push(0);for(let j=1;j<P.length;j++){l+=Math.hypot(P[j][0]-P[j-1][0],P[j][1]-P[j-1][1]);P[j].push(l)}return P}
+// point à la distance s ; avant le départ on prolonge vers l'arrière, après la fin on file tout droit
+function surRoute(P,s,d){if(s<=0)return[P[0][0]+DX[d]*s,P[0][1]+DZ[d]*s];let a=0,b=P.length-1;while(b-a>1){const c=a+b>>1;P[c][2]<=s?a=c:b=c}const p=P[a],q=P[b],u=(s-p[2])/Math.max(1e-6,q[2]-p[2]);return[p[0]+(q[0]-p[0])*u,p[1]+(q[1]-p[1])*u]}
+// position et cap : l'avant et l'arrière du bateau suivent tous les deux le chemin
+function cap(P,s,d){const a=surRoute(P,s+.45,d),r=surRoute(P,s-.45,d);return[(a[0]+r[0])/2,(a[1]+r[1])/2,Math.atan2(r[0]-a[0],r[1]-a[1])]}
+const allure=t=>t<=0?0:.68*(Math.exp(.55*t)-1);
+// départs décalés quand deux bateaux se gêneraient
+function departs(L,R){const T=[];R.forEach((P,i)=>{let r=0;if(P)for(;r<6;r+=.6){let gene=false;for(let k=0;k<i&&!gene;k++)for(let t=0;t<9;t+=.12){const a=cap(P,allure(t-r),L.b[i][4]),b=R[k]?cap(R[k],allure(t-T[k]),L.b[k][4]):[L.b[k][0],L.b[k][1]];if(t>.3&&Math.hypot(a[0]-b[0],a[1]-b[1])<1.05&&(allure(t-r)>.2||allure(t-T[k])>.2)){gene=true;break}}if(!gene)break}T.push(r)});return T}
+const M={Sim,jouer,DX,DZ,route,cap,allure,departs,frotte};
 if(typeof module!=='undefined')module.exports=M;else R.G=M;
 })(this);
