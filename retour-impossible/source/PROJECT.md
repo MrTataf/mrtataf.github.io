@@ -61,7 +61,7 @@ Moteur complet, 30 salles (10 mondes × 3) + 3 secrètes, solveur, générateur,
 
 ## Version 1.2 : gameplay
 Sauvegarde de la 1.1 : branche `sauvegarde/retour-impossible-v1.1`.
-- 22 salles de campagne remplacées ou déplacées, 1 secrète ; difficulté croissante dans chaque monde et d'un monde à l'autre. Détail : `NIVEAUX.md`.
+- 24 salles de campagne changées (21 nouvelles, 3 déplacées) et 1 secrète ; difficulté croissante dans chaque monde et d'un monde à l'autre. Détail : `NIVEAUX.md`.
 - Corrigé : caisse invisible après annulation d'une chute, héros décalé, indice périmé, victoire perdue si on ferme pendant l'animation, coups perdus si l'appli est tuée, fuite de mémoire, indices perdus après une mise à jour, bouton Retour d'Android.
 - Recommencer est immédiat et annulable. Environ deux fois moins d'ordres de dessin par image.
 - Outils : `tools/audit.ts` (analyse), `tools/mine2.ts` (recherche à difficulté visée), `tools/bilan.ts` (fiche), `tests/quality.test.ts` (exigences).
