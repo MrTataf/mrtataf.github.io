@@ -1,0 +1,71 @@
+[
+ {
+  "id": "bibliotheque-5-niveaux",
+  "version": "1.0.0",
+  "name": "Bibliothèque 5 niveaux",
+  "reference": "M3D-BIB-01",
+  "category": "bibliotheque",
+  "dimensions": [
+   800,
+   1800,
+   283
+  ],
+  "thumbnail": "meubles/bibliotheque-5-niveaux.webp",
+  "minutes": 60,
+  "steps": 16,
+  "file": "meubles/bibliotheque-5-niveaux.json",
+  "access": {
+   "tier": "gratuit"
+  },
+  "validation": {
+   "status": "a-verifier",
+   "note": "Géométrie et perçages contrôlés par calcul. Aucun prototype réel monté."
+  }
+ },
+ {
+  "id": "table-basse",
+  "version": "1.0.0",
+  "name": "Table basse",
+  "reference": "M3D-TAB-01",
+  "category": "table",
+  "dimensions": [
+   900,
+   420,
+   500
+  ],
+  "thumbnail": "meubles/table-basse.webp",
+  "minutes": 30,
+  "steps": 9,
+  "file": "meubles/table-basse.json",
+  "access": {
+   "tier": "gratuit"
+  },
+  "validation": {
+   "status": "a-verifier",
+   "note": "Géométrie et perçages contrôlés par calcul. Aucun prototype réel monté."
+  }
+ },
+ {
+  "id": "commode-3-tiroirs",
+  "version": "1.0.0",
+  "name": "Commode 3 tiroirs",
+  "reference": "M3D-COM-01",
+  "category": "commode",
+  "dimensions": [
+   760,
+   678,
+   390
+  ],
+  "thumbnail": "meubles/commode-3-tiroirs.webp",
+  "minutes": 110,
+  "steps": 15,
+  "file": "meubles/commode-3-tiroirs.json",
+  "access": {
+   "tier": "gratuit"
+  },
+  "validation": {
+   "status": "a-verifier",
+   "note": "Géométrie et perçages contrôlés par calcul. Aucun prototype réel monté."
+  }
+ }
+]
