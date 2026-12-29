@@ -12,7 +12,7 @@ python3 tests/campagne.py http://localhost:8123/echo/   # joue les 50 salles dan
 ```
 Changer `version` dans package.json **et** `VERSION` dans src/jeu.js. Le nom du cache hors ligne change tout seul.
 
-## État réel (version 1.0)
+## État réel (version 1.1)
 | Partie | État |
 |---|---|
 | Moteur temporel, ÉCHOS, rembobinage, aperçu | Terminé et testé |
