@@ -1,0 +1,14 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>ARCHITECTE</title>
+<meta name="description" content="Tu ne contrôles pas le héros. Tu construis son destin. Un jeu de réflexion et de construction en 3D."><meta property="og:title" content="ARCHITECTE"><meta property="og:description" content="Chaque obstacle est une invitation à construire."><meta property="og:image" content="https://mrtataf.github.io/architecte/partage.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#123f7c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="np.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="vue"></canvas><div id="etq"></div>
+<section id="accueil" class="ecran" hidden><div id="logo"></div><p id="slogan"></p><div class="bas"><button id="bjoue" class="grand"></button><nav id="menu"></nav><div id="signe"><span>MrTataf</span><span id="ver"></span><button id="bautres"></button></div></div></section>
+<section id="jeu" class="ecran" hidden><header><button class="rd" id="bquitte" data-i="retour"></button><div id="voy"></div><button class="rd" id="bsolide" data-i="poids"></button><button class="rd" id="bchemin" data-i="pas"></button><button class="rd" id="bind" data-i="idee"></button></header>
+<div id="carton"><small></small><b></b></div><div id="msg"></div><div id="pbar" hidden><button class="rd" data-i="tourne" id="ptourne"></button><button class="rd" data-i="couleur" id="pcoul"></button><button class="rd" data-i="poubelle" id="pote"></button></div>
+<div id="pied"><div id="outils"><button class="rd" id="bannule" data-i="annule"></button><button class="rd" id="brefait" data-i="refait"></button><button class="rd" id="bzero" data-i="zero"></button><button id="bgo" class="grand"></button></div><div id="stock"></div></div>
+<div id="lecture" hidden><button class="rd" id="lstop" data-i="stop"></button><button class="rd" id="lpause" data-i="pause"></button><button class="rd" id="lvite">1×</button><button class="rd" id="lcam" data-i="suivre"></button></div>
+<div id="fin" hidden></div></section>
+<section id="feuille" class="ecran pan" hidden><header><button class="rd" id="fretour" data-i="retour"></button><h2 id="ftitre"></h2><span class="rdv"></span></header><div id="fcorps"></div></section>
+<div id="boite" hidden></div><div id="fondu"><svg viewBox="0 0 120 80"><path d="M6 60H40M80 60H114M40 60 60 30 80 60M40 60H80M50 45H70"/><circle cx="60" cy="30" r="3"/></svg></div>
+<script src="jeu.js"></script></body></html>

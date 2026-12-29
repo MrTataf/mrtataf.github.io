@@ -1,0 +1,3 @@
+// node outils/film.mjs 2-9 '[["planche2",..]]' : journal texte d'une expédition
+import { NIVEAUX } from '../src/niveaux.js'; import { deRef, controle, preparer, simuler, etoiles } from './commun.mjs';
+const [id, ref] = process.argv.slice(2), n = { ...NIVEAUX.find(n => n.id === id) }; if (ref) n.ref = JSON.parse(ref); const niv = preparer(n), L = deRef(n), S = simuler(niv, L); console.log(controle(niv, L) || 'posable', JSON.stringify(S.fin), etoiles(niv, S).join('')); S.A.forEach((a, i) => console.log(String(i).padStart(3), a.meca ? 'META ' + a.meca.map(k => S.P[k].t + S.P[k].x + '=' + a.m[k]) : '', a.c.map((c, j) => niv.persos[j].t.slice(0, 3) + ':' + c.a.slice(0, 6) + ' ' + [c.x1, c.h1, c.z1] + '>' + 'ESWN'[c.d1]).join(' | '), a.ev.map(e => e.n).join()));

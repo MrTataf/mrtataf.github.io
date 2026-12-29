@@ -1,0 +1,10 @@
+// npm run construire : assemble le jeu dans ../ (LISIBLE=1 : code non réduit)
+import { build } from 'esbuild'; import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'; import { createHash } from 'node:crypto';
+const r = new URL('..', import.meta.url).pathname, s = r + '../', v = JSON.parse(readFileSync(r + 'package.json')).version.split('.').slice(0, 2).join('.');
+if (!readFileSync(r + 'src/jeu.js', 'utf8').includes(`VERSION = '${v}'`)) throw Error('VERSION de src/jeu.js différente de package.json');
+await build({ entryPoints: [r + 'src/jeu.js'], bundle: true, minify: !process.env.LISIBLE, target: 'es2021', outfile: s + 'jeu.js', legalComments: 'none', charset: 'utf8' });
+for (const f of ['index.html', 'style.css']) copyFileSync(r + 'src/' + f, s + f); copyFileSync(r + 'node_modules/@fontsource-variable/national-park/files/national-park-latin-wght-normal.woff2', s + 'np.woff2');
+const D = 'Tu ne contrôles pas le héros. Tu construis son destin.', F = ['./', 'index.html', 'style.css', 'jeu.js', 'np.woff2', 'niveaux.webp', 'manifest.json', 'icon-192.png', 'icon-512.png'];
+writeFileSync(s + 'manifest.json', JSON.stringify({ id: './', name: 'ARCHITECTE', short_name: 'ARCHITECTE', description: D, lang: 'fr', start_url: './', scope: './', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'any', background_color: '#123f7c', theme_color: '#123f7c', categories: ['games', 'puzzle'], icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }));
+const h = createHash('md5'); for (const f of F.slice(1)) try { h.update(readFileSync(s + f)) } catch { } writeFileSync(s + 'sw.js', readFileSync(r + 'src/sw.js', 'utf8').replace('__V__', h.digest('hex').slice(0, 10)).replace('__F__', JSON.stringify(F)));
+console.log('version', v, Math.round(readFileSync(s + 'jeu.js').length / 1024) + ' Ko');

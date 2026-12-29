@@ -96,5 +96,12 @@
   "mot": "Change ton regard, change la réalité",
   "genre": "Réflexion en 3D",
   "texte": "Deux îles trop éloignées ? Tourne autour jusqu’à ce qu’elles semblent se toucher : le passage devient réel. 30 architectures impossibles, une constellation cachée dans chacune, une énigme par jour et un studio pour filmer tes illusions."
+ },
+ {
+  "id": "architecte",
+  "nom": "ARCHITECTE",
+  "mot": "Tu ne contrôles pas le héros, tu construis son destin",
+  "genre": "Construction et réflexion",
+  "texte": "Un vide, un mur, une rivière : ton héros marche droit devant lui, à toi de lui bâtir un passage. Planches, piliers, nacelles, ponts qui se changent en escalier : 20 maquettes à résoudre, un bac à sable et un studio pour filmer tes constructions."
  }
 ]

@@ -1,0 +1,3 @@
+// node outils/films.mjs : quelles durées chaque niveau sait remplir, pour chaque format vidéo (✓ = possible)
+import { NIVEAUX } from '../src/niveaux.js'; import { Film } from '../src/film.js'; import { deRef } from './commun.mjs';
+for (const n of NIVEAUX) console.log(n.id.padEnd(5), ['pont', 'raté', 'piece', 'choix', 'imp'].map(f => f + ' ' + [15, 30, 60, 65, 90].map(D => { try { const F = new Film({ n, L: deRef(n), fmt: f === 'raté' ? 'pont' : f, D, R: Math.min(5, D * .34), rate: f === 'raté' ? 1 : 0, lang: 'fr' }); return Math.min(...F.vites).toFixed(1) } catch (e) { return { fmt: '-', court: 'c', long: 'l' }[e.message] || e.message } }).join(' ')).join(' | '));
