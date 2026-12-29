@@ -1,0 +1,23 @@
+/** Une ambiance par monde. Le rendu lit tout d'ici : ajouter un monde = ajouter une ligne. */
+export type Pattern = 'stone' | 'brick' | 'glyph' | 'ice' | 'metal' | 'circuit' | 'marble' | 'split' | 'mist' | 'inlay';
+export interface Theme {
+  sky: [string, string, string]; /** haut, centre, halo */ fog: string; floor: string; floor2: string; wall: string; wallTop: string; rock: string; trim: string;
+  sun: string; sunI: number; amb: string; ground: string; ambI: number; pattern: Pattern; rough: number; metal: number; bump: number; mote: string; props: 'ruin' | 'gear' | 'crystal' | 'cube' | 'prism' | 'arch'; ice?: boolean;
+  scale: number[]; root: number; light?: boolean;
+}
+const PENTA = [0, 2, 4, 7, 9], MIN = [0, 3, 5, 7, 10], DOR = [0, 2, 3, 7, 9], LYD = [0, 4, 6, 7, 11], PHR = [0, 1, 5, 7, 8], HIR = [0, 2, 3, 7, 8];
+export const THEMES: Theme[] = [
+  { sky: ['#10293a', '#2c5f6b', '#f0a36b'], fog: '#28505e', floor: '#b9c4b4', floor2: '#a2b3a8', wall: '#3f6468', wallTop: '#5d8a88', rock: '#4c6468', trim: '#ffc07a', sun: '#ffd9a8', sunI: 3.1, amb: '#a8d4dc', ground: '#3b4a4a', ambI: 1.25, pattern: 'stone', rough: .85, metal: 0, bump: 2.2, mote: '#ffe0b0', props: 'ruin', scale: PENTA, root: 50 },
+  { sky: ['#0d2a22', '#2d6146', '#e9d07e'], fog: '#2a5340', floor: '#d8bf8c', floor2: '#c6a972', wall: '#6b4a2c', wallTop: '#94683a', rock: '#6b5638', trim: '#9be07a', sun: '#fff0c4', sunI: 3.2, amb: '#b9dcb0', ground: '#4a4426', ambI: 1.15, pattern: 'brick', rough: .9, metal: 0, bump: 2.6, mote: '#e8ff9f', props: 'ruin', scale: DOR, root: 48 },
+  { sky: ['#2a0f1c', '#7c2f36', '#ffb07a'], fog: '#632a33', floor: '#e2a184', floor2: '#cf8568', wall: '#6e2c2a', wallTop: '#94403a', rock: '#5d2d2c', trim: '#ffd36e', sun: '#ffd0a0', sunI: 3.1, amb: '#e8a59b', ground: '#4c2020', ambI: 1.15, pattern: 'glyph', rough: .85, metal: 0, bump: 2.4, mote: '#ffc79a', props: 'arch', scale: PHR, root: 50 },
+  { sky: ['#071a35', '#1d5680', '#8ff0e6'], fog: '#1d4c72', floor: '#f1ece4', floor2: '#ddd9d6', wall: '#2c5078', wallTop: '#3f709c', rock: '#33597c', trim: '#a8fff2', sun: '#dff3ff', sunI: 2.9, amb: '#8fc4ee', ground: '#23425e', ambI: 1.3, pattern: 'ice', rough: .45, metal: .05, bump: 1.2, mote: '#ffffff', props: 'crystal', ice: true, scale: LYD, root: 52 },
+  { sky: ['#17130f', '#4a3a2c', '#ff8a3a'], fog: '#3c3026', floor: '#8f8a82', floor2: '#7f7a74', wall: '#5a4a3e', wallTop: '#8a5f3e', rock: '#3a322c', trim: '#ff9a3c', sun: '#ffd2a0', sunI: 3.0, amb: '#b0a598', ground: '#33271d', ambI: 1.15, pattern: 'metal', rough: .5, metal: .55, bump: 2.0, mote: '#ffb060', props: 'gear', scale: MIN, root: 45 },
+  { sky: ['#050c14', '#0c3a48', '#21e6c1'], fog: '#0b303c', floor: '#2f4f5e', floor2: '#264451', wall: '#1d6470', wallTop: '#3f9c9c', rock: '#0f2630', trim: '#3cf5d0', sun: '#c8fff4', sunI: 2.7, amb: '#5fb6c4', ground: '#0c2028', ambI: 1.35, pattern: 'circuit', rough: .4, metal: .4, bump: 1.4, mote: '#5cffe0', props: 'cube', scale: LYD, root: 47 },
+  { sky: ['#34405c', '#a9adbb', '#fff3d6'], fog: '#b4b6c2', floor: '#f3eee4', floor2: '#ddd6ca', wall: '#8d7a58', wallTop: '#c2a468', rock: '#9b95a0', trim: '#e0a93a', sun: '#fff6e0', sunI: 2.8, amb: '#dfe6f5', ground: '#8a8078', ambI: 1.2, pattern: 'marble', rough: .25, metal: .05, bump: .5, mote: '#fff2c8', props: 'prism', scale: PENTA, root: 53, light: true },
+  { sky: ['#5e1218', '#c93f38', '#f6d9cc'], fog: '#b43a35', floor: '#f1ebe2', floor2: '#cfc6be', wall: '#26222a', wallTop: '#4a4450', rock: '#5e1a1e', trim: '#ff5a4a', sun: '#ffffff', sunI: 2.8, amb: '#ffc9c0', ground: '#501818', ambI: 1.2, pattern: 'split', rough: .5, metal: .05, bump: .8, mote: '#ffffff', props: 'cube', scale: HIR, root: 49, light: true },
+  { sky: ['#0f1530', '#3d4f7c', '#9fe8d8'], fog: '#34456c', floor: '#a9b4d0', floor2: '#97a3c4', wall: '#36447a', wallTop: '#4d5fa0', rock: '#36426a', trim: '#8dffdc', sun: '#dfe6ff', sunI: 2.7, amb: '#9fb2ea', ground: '#2b3560', ambI: 1.35, pattern: 'mist', rough: .7, metal: 0, bump: 1.6, mote: '#a8ffe6', props: 'arch', scale: MIN, root: 50 },
+  { sky: ['#060608', '#2a2018', '#ffcf5a'], fog: '#241c16', floor: '#837b6e', floor2: '#716a5f', wall: '#1d1a1c', wallTop: '#332c27', rock: '#1b1816', trim: '#ffd35c', sun: '#ffe9b8', sunI: 3.3, amb: '#a89a88', ground: '#241a10', ambI: 1.25, pattern: 'inlay', rough: .4, metal: .3, bump: 1.6, mote: '#ffdf8a', props: 'gear', scale: DOR, root: 43 },
+];
+/** Couleurs des mécanismes, toujours doublées d'une forme : rond, triangle, carré, losange. */
+export const CHAN = ['#ff4f43', '#2f9bff', '#ffc52e', '#37d67a'];
+export const TELE = ['#ff3fc4', '#8dff2e', '#ffffff', '#ff8a1f'];

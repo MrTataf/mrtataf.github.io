@@ -68,5 +68,12 @@
   "mot": "Guide la foule jusqu’aux bateaux",
   "genre": "Puzzle de foule",
   "texte": "Des centaines de cirés jaunes marchent sans s’arrêter. Pose les bons panneaux pour les conduire aux bateaux avant que la mer monte. 60 niveaux, et un éditeur pour créer les tiens."
+ },
+ {
+  "id": "retour-impossible",
+  "nom": "Retour impossible",
+  "mot": "Pour avancer, il faut parfois reculer",
+  "genre": "Réflexion",
+  "texte": "La sortie est là, tout près. Mais pour l’atteindre, il faut souvent lui tourner le dos. Caisses, miroirs, glace et un double qui refait tes pas : 30 salles, 10 mondes, un défi par jour et un éditeur."
  }
 ]
