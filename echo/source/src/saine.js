@@ -1,0 +1,13 @@
+// Contrôle d'une salle créée par un joueur (utilisé par le créateur ET par le serveur) : rien d'autre que des éléments connus, dans des bornes connues.
+const R = { mur: {}, sol: { h: [0, 1], dep: [1], caisse: [1], cristal: [1] }, sortie: { h: [0, 1] }, plaque: { c: 1, n: [1, 2, 3, 4, 5], tps: [0, 4, 8, 12], h: [0, 1] }, levier: { c: 1 }, porte: { c: 1, inv: [0, 1], ry: 2 }, pont: { c: 1, inv: [0, 1], ry: 2 }, asc: { c: 1, inv: [0, 1] }, fleche: { d: [0, 1, 2, 3] }, tele: { p: ['x', 'y'] }, laser: { d: [0, 1, 2, 3] }, recep: { c: 1 }, miroir: { m: [0, 1] }, present: {}, passe: {}, silence: {}, fragile: {}, fosse: {}, ordre: { c: 1, i: [1, 2, 3, 4] }, duo: { c: 1, w: [1] } };
+const ent = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
+export function saine(L) {
+  if (!L || typeof L !== 'object' || JSON.stringify(L).length > 6000 || !ent(L.t, 15, 140) || !ent(L.e, 0, 5) || !Array.isArray(L.map) || !ent(L.map.length, 1, 9)) return false;
+  const W = L.map[0]?.length; if (!ent(W, 1, 8) || L.map.some(r => typeof r !== 'string' || r.length !== W)) return false; if (!L.d || typeof L.d !== 'object') return false;
+  const u = L.map.join(''), cpt = {}; for (const c of u) { if (c === ' ') continue; const o = L.d[c]; if (!Object.hasOwn(L.d, c) || !o || !Object.hasOwn(R, o.k)) return false; cpt[o.k] = (cpt[o.k] || 0) + 1; if (o.dep) cpt.dep = (cpt.dep || 0) + 1; if (o.k === 'tele') cpt[o.p] = (cpt[o.p] || 0) + 1 }
+  for (const c in L.d) { const o = L.d[c], r = R[o.k]; if (c.length !== 1 || !r) return false; for (const k in o) { if (k === 'k') continue; const v = r[k]; if (v === undefined) return false; if (v === 1 ? !/^[a-dfgh]$/.test(o[k]) : v === 2 ? !(Array.isArray(o[k]) && o[k].length === 3 && [4, 6, 8].includes(o[k][0]) && ent(o[k][1], 1, 4) && ent(o[k][2], 0, 7)) : !v.includes(o[k])) return false } if (['plaque', 'levier', 'recep', 'ordre', 'duo', 'asc'].includes(o.k) && !o.c || ['porte', 'pont'].includes(o.k) && !o.c === !o.ry) return false }
+  if (cpt.dep !== 1 || !cpt.sortie || cpt.x && cpt.x !== 2 || cpt.y && cpt.y !== 2) return false;
+  if (L.gd && (!Array.isArray(L.gd) || L.gd.length > 4 || L.gd.some(g => !ent(g.x, 0, W - 1) || !ent(g.y, 0, L.map.length - 1) || !ent(g.d, 0, 3) || Object.keys(g).length !== 3))) return false;
+  if (L.mv && (!Array.isArray(L.mv) || L.mv.length > 4 || L.mv.some(m => Object.keys(m).some(k => !'pkb'.includes(k)) || m.k !== 1 || m.b !== 4 || !Array.isArray(m.p) || !ent(m.p.length, 2, 9) || m.p.some(q => !Array.isArray(q) || !ent(q[0], 0, W - 1) || !ent(q[1], 0, L.map.length - 1))))) return false;
+  if (Object.keys(L).some(k => !['t', 'e', 'map', 'd', 'gd', 'mv'].includes(k))) return false; return true;
+}

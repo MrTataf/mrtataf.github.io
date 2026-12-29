@@ -1,0 +1,4 @@
+// node outils/reserve.mjs a.json b.json … : réunit, trie et contrôle les salles du générateur, écrit src/reserve.js
+import { readFileSync, writeFileSync } from 'node:fs'; import { verifie, decode } from '../src/moteur.js'; import { saine } from '../src/saine.js';
+const vu = new Set(), l = process.argv.slice(2).flatMap(f => JSON.parse(readFileSync(f))).filter(L => { const k = L.map.join() + JSON.stringify(L.d); if (vu.has(k)) return false; vu.add(k); const v = verifie({ ...L, id: 'r' }, decode(L.r[2])); return v.ok && v.echos === L.r[0] && v.actions === L.r[1] }).sort((a, b) => b.x - a.x).slice(0, 120);
+if (l.length % 7 === 0) l.pop(); writeFileSync(new URL('../src/reserve.js', import.meta.url), '// Écrit par outils/reserve.mjs : salles prouvées pour l’ÉCHO du jour. r : [ÉCHOS, actions, solution]\nexport const RESERVE = ' + JSON.stringify(l.map(({ x, ...L }) => L)).replace(/\},\{"t"/g, '},\n{"t"') + ';\n'); console.log(l.length, 'salles');
