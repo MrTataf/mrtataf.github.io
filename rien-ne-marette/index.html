@@ -197,7 +197,7 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
     <div id="trainEntry"></div>
     <div class="trophies" id="trophies"></div>
     <div class="hist" id="hist"></div>
-    <div class="foot">Un jeu de François · <span id="ver">v4.16</span> · <button class="lien" id="jxBtn">Autres jeux</button></div>
+    <div class="foot">Un jeu de François · <span id="ver">v4.17</span> · <button class="lien" id="jxBtn">Autres jeux</button></div>
   </div>
 </div>
 
@@ -1080,7 +1080,8 @@ async function jokerFlush(){const q=LS.get('jokerq',null);if(!q)return;const r=a
 /* on ne garde que les scores du bon jeu pour chaque jour (évite de mélanger d'anciens scores) */
 function byDay(){const m={};for(const r of rows){if((r.game||'golf')!==gameOf(r.day))continue;(m[r.day]=m[r.day]||{})[r.player]=r}return m}
 function ranked(day,g){const b=GAMES[g].better==='high'?-1:1;return PLAYERS.map(p=>day[p]).filter(Boolean).sort((x,y)=>b*(x.strokes-y.strokes)||(x.ms??1e12)-(y.ms??1e12))}
-function winnerOf(day,g){const rs=ranked(day,g);if(rs.length<2)return null;const[a,b]=rs;if(a.strokes===b.strokes&&(a.ms==null||a.ms===b.ms))return 'égalité';return a.player}
+/* seul à avoir joué : la journée est gagnée, mais seulement une fois finie (les autres ont jusqu'à minuit) */
+function winnerOf(day,g){const rs=ranked(day,g);if(rs.length<2)return rs.length&&!isForfeit(rs[0])&&rs[0].day<dayKey()?rs[0].player:null;if(rs.every(isForfeit))return 'égalité';const[a,b]=rs;if(a.strokes===b.strokes&&(a.ms==null||a.ms===b.ms))return 'égalité';return a.player}
 const dur=ms=>{const s=Math.round(ms/1000),m=Math.floor(s/60);return m?`${m} min ${String(s%60).padStart(2,'0')}`:`${s} s`};
 function tieNote(day,g){const rs=ranked(day,g);if(rs.length<2||rs[0].strokes!==rs[1].strokes||rs[0].ms==null||rs[1].ms==null||rs[0].ms===rs[1].ms)return '';return 'À égalité, le plus rapide gagne : '+rs.filter(r=>r.strokes===rs[0].strokes).map(r=>`${r.player} ${dur(r.ms)}`).join(', ')+'.'}
 function bigWin(day,g){const rs=ranked(day,g);if(rs.length<2||isForfeit(rs[0])||isForfeit(rs[1]))return false;const a=rs[0].strokes,b=rs[1].strokes;
