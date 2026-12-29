@@ -13,7 +13,7 @@ const etoilesDe = id => { const x = E.n[id]; return x ? 1 + (x[0] <= SOL[id].e ?
 const duMonde = m => NIVEAUX.filter(l => +l.id.split('-')[0] === m + 1), ouvertM = m => m === 0 || duMonde(m - 1).filter(l => E.n[l.id]).length >= 3, ouvert = l => { const m = +l.id.split('-')[0] - 1, d = duMonde(m), i = d.indexOf(l); return ouvertM(m) && i < d.filter(x => E.n[x.id]).length + 2 };
 langue(E.r.langue);
 // ——— scène
-const Sc = new Scene($('#vue'), { qualite: E.r.qualite ?? 2, photo: /photo/.test(location.hash) }); let ecran = null, lent = 0, nbi = 0;
+const Sc = (() => { try { return new Scene($('#vue'), { qualite: E.r.qualite ?? 2, photo: /photo/.test(location.hash) }) } catch (e) { $('#charge').textContent = t('sans3d'); throw e } })(); let ecran = null, lent = 0, nbi = 0;
 const applique = () => { Sc.calme = E.r.calme; Sc.pal = COUL_ECHO[E.r.dalton ? 'dalton' : 'normal']; Sc.nAct = -1; document.body.classList.toggle('calme', E.r.calme); Sc.habille(E.te); Son.regle(E.r) }; applique();
 const teinte = m => { const r = document.documentElement.style; r.setProperty('--ac', MONDES[m].ac); r.setProperty('--ac2', MONDES[m].ac2) };
 let mt; export const dis = (x, ms = 1900) => { const m = $('#msg'); m.textContent = x; m.classList.add('on'); clearTimeout(mt); mt = setTimeout(() => m.classList.remove('on'), ms) };

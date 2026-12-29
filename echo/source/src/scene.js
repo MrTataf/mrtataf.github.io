@@ -68,6 +68,7 @@ export class Scene {
   constructor(cv, op = {}) {
     this.op = op; this.R = new T.WebGLRenderer({ canvas: cv, antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!op.photo });
     this.R.shadowMap.enabled = true; this.R.shadowMap.type = T.PCFShadowMap; this.R.info.autoReset = true;
+    cv.addEventListener('webglcontextlost', e => e.preventDefault());
     this.S = new T.Scene(); this.cam = new T.PerspectiveCamera(22, 1, 1, 160); this.yaw = .5; this.pit = .86; this.yaw0 = .5; this.pit0 = .86; this.dist = 22; this.centre = V(0, 0, 0); this.zoom = 1; this.secousse = 0; this.disto = 0; this.eclat = 0;
     const pm = new T.PMREMGenerator(this.R); this.S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; this.S.environmentIntensity = .28;
     this.hemi = new T.HemisphereLight('#fff', '#000', 1.1); this.sol = new T.DirectionalLight('#fff', 2.6); this.sol.position.set(-6, 12, 5); this.sol.castShadow = true; this.sol.shadow.bias = -.0006; this.sol.shadow.normalBias = .03; this.sol.shadow.radius = 5;
