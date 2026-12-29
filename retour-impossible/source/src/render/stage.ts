@@ -29,8 +29,8 @@ export class Stage {
     this.pm = new THREE.PMREMGenerator(this.r); this.ratio = Math.min(devicePixelRatio || 1, 2);
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .03; this.sun.shadow.radius = 4;
     this.skyU = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Color() }, t: { value: 0 }, r: { value: 1 } };
-    this.sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.skyU, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: `precision mediump float;varying vec2 u;uniform vec3 a,b,c;uniform float t,r;
-      float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*4375.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+    this.sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ uniforms: this.skyU, depthTest: false, depthWrite: false, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,1.,1.);}', fragmentShader: `varying vec2 u;uniform vec3 a,b,c;uniform float t,r;
+      float h(vec2 p){vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+3.33);return fract((q.x+q.y)*q.z);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
       void main(){vec2 p=vec2((u.x-.5)*r,u.y);float m=n(p*3.+vec2(t*.03,t*.02))*.6+n(p*7.-vec2(t*.04,0.))*.4;float d=length(vec2(p.x,(u.y-.42)*.8));
       vec3 k=mix(b,a,smoothstep(.05,1.05,d+.25*(m-.5)));k=mix(k,c,.42*smoothstep(.62,0.,length(vec2(p.x*1.1,u.y-.02))+.3*(m-.5)));k+=(m-.5)*.05;k*=1.-.32*smoothstep(.45,1.05,length(vec2(p.x*.8,u.y-.5)));gl_FragColor=vec4(k+(h(u*917.)-.5)*.012,1.);
       #include <colorspace_fragment>

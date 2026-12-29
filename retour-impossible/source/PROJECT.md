@@ -1,6 +1,6 @@
 # RETOUR IMPOSSIBLE — état du projet
 
-« Pour avancer, il faut parfois reculer. » Version 1.0 — 29/12/2026
+« Pour avancer, il faut parfois reculer. » Version 1.1 — 29/12/2026
 
 ## Reprendre le travail
 ```
@@ -50,6 +50,10 @@ Moteur complet, 30 salles (10 mondes × 3) + 3 secrètes, solveur, générateur,
 - Mesurer la fluidité sur téléphones modestes (le jeu baisse seul sa finesse d'image si besoin).
 - Android : `npm i @capacitor/core @capacitor/cli @capacitor/android && npx cap add android`, puis Android Studio. Non testé.
 - Catalogue de salles en ligne (interface `LevelShare` prête).
+
+## Pièges connus
+- Ne jamais écrire `precision mediump` ni de hachage à base de `sin` dans un shader : invisible sur ordinateur, ciel noir sur téléphone (corrigé en 1.1).
+- Garder `viewport-fit=cover`, sinon bande blanche autour de la caméra en plein écran.
 
 ## Vérifié
 33 solutions jouées dans le vrai jeu : image et moteur identiques à chaque coup, annulation complète exacte. Testé en portrait, paysage et ordinateur dans Chrome, hors connexion compris. Pas encore testé sur un vrai téléphone.

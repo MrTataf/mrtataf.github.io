@@ -16,7 +16,7 @@ import { TROPHIES, WORLDS, allStars, day, earn, inWorld, levelOpen, lookOpen, ne
 import { share } from '../services/share';
 import { Editor } from '../editor/editor';
 
-export const VERSION = '1.0';
+export const VERSION = '1.1';
 type Kind = 'camp' | 'daily' | 'mine' | 'shared';
 const tap = () => { audio.wake(); audio.play('tap') };
 
