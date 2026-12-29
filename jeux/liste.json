@@ -89,5 +89,12 @@
   "mot": "Une bille, et tout s’enchaîne",
   "genre": "Réflexion et physique",
   "texte": "Une bille, des rampes, des dominos, des ressorts, des engrenages. Complète la machine, appuie sur Déclencher et regarde tout s’enchaîner. 20 niveaux, un bac à sable et un studio pour en faire des vidéos."
+ },
+ {
+  "id": "perspective",
+  "nom": "PERSPECTIVE",
+  "mot": "Change ton regard, change la réalité",
+  "genre": "Réflexion en 3D",
+  "texte": "Deux îles trop éloignées ? Tourne autour jusqu’à ce qu’elles semblent se toucher : le passage devient réel. 30 architectures impossibles, une constellation cachée dans chacune, une énigme par jour et un studio pour filmer tes illusions."
  }
 ]
