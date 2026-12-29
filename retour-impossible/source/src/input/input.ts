@@ -1,7 +1,7 @@
 /** Un geste = un déplacement, jamais deux. Clavier : flèches, ZQSD, WASD. */
 export function listen(el: HTMLElement, on: (d: number) => void, keys: { undo: () => void; reset: () => void; back: () => void }, active: () => boolean) {
   let id = -1, x = 0, y = 0, done = false;
-  el.addEventListener('pointerdown', e => { if (id !== -1 || !active()) return; id = e.pointerId; x = e.clientX; y = e.clientY; done = false });
+  el.addEventListener('pointerdown', e => { if ((e.target as HTMLElement).closest?.('button,a,input') || !active()) return; id = e.pointerId; x = e.clientX; y = e.clientY; done = false });
   addEventListener('pointermove', (e: PointerEvent) => { if (e.pointerId !== id || done) return; const a = e.clientX - x, b = e.clientY - y, A = Math.abs(a), B = Math.abs(b); if (Math.max(A, B) < 20 || Math.max(A, B) < Math.min(A, B) * 1.25) return; done = true; if (active()) on(A > B ? a > 0 ? 1 : 3 : b > 0 ? 2 : 0) });
   const end = (e: PointerEvent) => { if (e.pointerId === id) id = -1 }; addEventListener('pointerup', end); addEventListener('pointercancel', end);
   const M: Record<string, number> = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3, KeyW: 0, KeyD: 1, KeyS: 2, KeyA: 3 }, C: Record<string, number> = { z: 0, w: 0, d: 1, s: 2, q: 3, a: 3 };

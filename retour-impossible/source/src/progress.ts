@@ -1,8 +1,11 @@
 /** Progression : ce qui s'ouvre, ce qui se gagne. Les étoiles ne bloquent jamais la campagne. */
-import { LEVELS, SECRETS } from './data/levels';
+import { LEVELS, REVISIONS, SECRETS } from './data/levels';
 import { LOOKS } from './render/hero';
-import { save } from './save/save';
+import { save, store } from './save/save';
 export const WORLDS = 10;
+/** Salle finie dans une version précédente : elle reste finie, mais le record ne vaut plus. */
+export const OLD = 999;
+export function migrate() { for (let r = save.rev + 1; r <= REVISIONS.length; r++) for (const id of REVISIONS[r - 1]) { if (save.best[id] !== undefined) save.best[id] = OLD; if (save.cur?.id === id) save.cur = null } if (save.rev < REVISIONS.length) { save.rev = REVISIONS.length; store() } }
 export const inWorld = (w: number) => LEVELS.filter(l => l.world === w);
 export const won = (id: string) => save.best[id] !== undefined;
 export const starsIn = (w: number) => inWorld(w).reduce((n, l) => n + (save.stars[l.id] ?? 0), 0);

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ball, box, cyl, mat, mesh, torus } from './geo';
+import { compact, solo, ball, box, cyl, mat, mesh, torus } from './geo';
 import { glowTex } from './textures';
 
 export interface Look { id: string; cloak: string; trim: string; eye: string; hat: 'none' | 'leaf' | 'crown' | 'horns' | 'halo' | 'antenna' | 'hatch' | 'moon'; metal?: boolean }
@@ -27,9 +27,9 @@ export class Hero {
     const tip = mesh(new THREE.ConeGeometry(.12, .2, 16), cl, 0, .15, -.13, sh); tip.rotation.x = -.8; head.add(tip);
     const face = mesh(ball(.182, 40), dk, 0, -.01, .062, false); face.scale.set(1, .94, 1); head.add(face);
     const rim = mesh(torus(.168, .024, Math.PI * 2, 40), tr, 0, -.005, .125, sh); rim.scale.y = .95; head.add(rim);
-    this.eye = mesh(ball(.092, 32), ghost ? mat('#eafff8', { e: 1.2 }) : mat(l.eye, { e: 1.5 }), 0, 0, .2, false); this.eye.scale.set(1, 1.12, .55); head.add(this.eye); const pu = mesh(ball(.038, 12), dk, 0, 0, .085, false); pu.scale.z = .5; this.eye.add(pu);
+    this.eye = mesh(ball(.092, 32), ghost ? mat('#eafff8', { e: 1.2 }) : mat(l.eye, { e: 1.5 }), 0, 0, .2, false); this.eye.scale.set(1, 1.12, .55); head.add(solo(this.eye)); const pu = mesh(ball(.038, 12), dk, 0, 0, .085, false); pu.scale.z = .5; this.eye.add(pu);
     this.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: ghost ? '#8dffdc' : l.eye, blending: THREE.AdditiveBlending, depthWrite: false, opacity: .4, transparent: true })); this.glow.scale.setScalar(.6); this.glow.position.set(0, 0, .27); head.add(this.glow);
-    for (const x of [-.095, .095]) { const f = mesh(ball(.07, 12), dk, x, .05, .04, sh); f.scale.set(1, .75, 1.35); this.feet.push(f); this.g.add(f) }
+    for (const x of [-.095, .095]) { const f = mesh(ball(.07, 12), dk, x, .05, .04, sh); f.scale.set(1, .75, 1.35); this.feet.push(solo(f)); this.g.add(f) }
     const a = mesh(cyl(.022, .022, .14, 10), tr, 0, 0, -.07, sh); a.rotation.x = Math.PI / 2; this.key.add(a);
     for (const x of [-.065, .065]) this.key.add(mesh(torus(.055, .02, Math.PI * 2, 16), tr, x, 0, -.15, sh));
     this.key.position.set(0, .33, -.2); this.body.add(this.key);
@@ -43,7 +43,7 @@ export class Hero {
       if (h === 'hatch') for (let i = 0; i < 3; i++) { const x = mesh(new THREE.ConeGeometry(.04 - i * .006, .15 - i * .03, 5), mat('#ff7a2e', { e: .9 }), 0, .06 - i * .05, .04 - i * .1); x.rotation.x = -i * .5; hat.add(x) }
       if (h === 'moon') { const x = mesh(torus(.085, .024, Math.PI * 1.25, 20), mat('#f1ecc8', { e: .7 }), 0, .15, 0); x.rotation.z = -.6; hat.add(x) }
     }
-    this.g.add(this.body);
+    compact(this.body); this.g.add(this.body);
     for (let i = 0; i < 6; i++) { const t = mesh(box(.12 - i * .012, .03, .1, .012), tr, 0, 0, 0, sh); this.tail.push(t); this.tp.push(new THREE.Vector3()) }
   }
   attach(s: THREE.Object3D) { s.add(this.g, ...this.tail) }

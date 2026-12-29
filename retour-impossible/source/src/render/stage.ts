@@ -3,7 +3,7 @@ import { Ev, HEAD, Level, MODE, NONE, S, State, T, DX, DY } from '../engine/type
 import { Beam, beltDir, doorOpen, signals, traceLight } from '../engine/rules';
 import { parseLevel } from '../engine/parse';
 import { rng } from '../generator/generator';
-import { shared, Batch, at, ball, box, chevron, cyl, mat, mesh, octa, torus } from './geo';
+import { compact, shared, Batch, at, ball, box, chevron, cyl, mat, mesh, octa, torus } from './geo';
 import { Hero, Look, LOOKS } from './hero';
 import { Mech, crate, halo, mech, pit } from './models';
 import { CHAN, THEMES, Theme } from './themes';
@@ -19,13 +19,13 @@ const WALK = .135, SLIDE = .075, BELT = .13, V = THREE.Vector3;
 export class Stage {
   r: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(24, 1, .5, 120); sun = new THREE.DirectionalLight(); hemi = new THREE.HemisphereLight();
   world = new THREE.Group(); L!: Level; th: Theme = THEMES[0]; state!: State; mechs = new Map<number, Mech>(); boxes: Box[] = []; hero: Hero; ghost: Hero; fx = new Fx();
-  private heroA!: Actor; private ghostA!: Actor; private T = 0; private later: { t: number; f: () => void }[] = []; private busyTo = 0; private sky: THREE.Mesh; private skyU: Record<string, THREE.IUniform>; private intro = { value: 9 }; private motes!: THREE.Points; private tex = new Map<string, THREE.Texture>(); private env = new Map<Theme, THREE.Texture>(); private pm: THREE.PMREMGenerator;
+  private heroA!: Actor; private ghostA!: Actor; private T = 0; private later: { t: number; f: () => void }[] = []; /** effets du tour en cours : jetés dès qu'on annule */ private turn: { t: number; f: () => void }[] = []; private busyTo = 0; private sky: THREE.Mesh; private skyU: Record<string, THREE.IUniform>; private intro = { value: 9 }; private motes!: THREE.Points; private tex = new Map<string, THREE.Texture>(); private env = new Map<Theme, THREE.Texture>(); private pm: THREE.PMREMGenerator;
   private frag = new Map<number, THREE.Mesh[]>(); private secrets = new Map<number, THREE.Mesh>(); private fills = new Map<number, THREE.Object3D>(); private beams: THREE.InstancedMesh; private beamN = 0; private marks = new THREE.Group(); private float: THREE.Group = new THREE.Group(); private winT = -1; private grid: THREE.LineSegments | null = null; heroOn = true;
   inset: { top: number; bottom: number; right?: number } = { top: 90, bottom: 110 }; onSound: (s: SoundName, a?: number) => void = () => { }; ratio = 1; fast = 1; calm = false;
   private camBase = new V(); private camAim = new V(); private zoom = 1; private center = new V(); private slow = 0; private frames = 0;
 
   constructor(public canvas: HTMLCanvasElement, look: Look = LOOKS[0]) {
-    this.r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); this.r.shadowMap.enabled = true; this.r.shadowMap.type = THREE.PCFSoftShadowMap; this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.02;
+    this.r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' }); this.r.shadowMap.enabled = true; this.r.shadowMap.autoUpdate = false; this.r.shadowMap.type = THREE.PCFSoftShadowMap; this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.02;
     this.pm = new THREE.PMREMGenerator(this.r); this.ratio = Math.min(devicePixelRatio || 1, 2);
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); this.sun.shadow.bias = -.0006; this.sun.shadow.normalBias = .03; this.sun.shadow.radius = 4;
     this.skyU = { a: { value: new THREE.Color() }, b: { value: new THREE.Color() }, c: { value: new THREE.Color() }, t: { value: 0 }, r: { value: 1 } };
@@ -52,7 +52,7 @@ export class Stage {
     const m = new THREE.MeshStandardMaterial({ vertexColors: true, ...o }); m.onBeforeCompile = s => { s.uniforms.uI = this.intro; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aDelay;uniform float uI;').replace('#include <begin_vertex>', '#include <begin_vertex>\nfloat q=clamp((uI-aDelay)*1.6,0.,1.);q=1.-pow(1.-q,3.);transformed.y-=(1.-q)*9.;') }; return m;
   }
   private clear() {
-    this.world.traverse(o => { const m = o as THREE.Mesh; if (!m.geometry || m.userData.keep) return; if (!shared.has(m.geometry)) m.geometry.dispose(); const x = m.material as THREE.Material; if (!shared.has(x) && ![...this.cm.values()].includes(x)) x.dispose() }); this.world.clear(); this.marks.clear(); this.float.clear(); this.mechs.clear(); this.boxes = []; this.frag.clear(); this.secrets.clear(); this.fills.clear(); this.later = []; this.fx.trails = []; this.winT = -1; this.grid = null;
+    for (const root of [this.world, this.float]) root.traverse(o => { const m = o as THREE.Mesh; if (!m.geometry || m.userData.keep) return; if (!shared.has(m.geometry)) m.geometry.dispose(); const x = m.material as THREE.Material; if (!shared.has(x) && ![...this.cm.values()].includes(x)) { (x.userData.map as THREE.Texture | undefined)?.dispose(); x.dispose() } }); this.world.clear(); this.marks.clear(); this.float.clear(); this.mechs.clear(); this.boxes = []; this.frag.clear(); this.secrets.clear(); this.fills.clear(); this.later = []; this.turn = []; this.fx.trails = []; this.winT = -1; this.grid = null;
   }
 
   load(L: Level, world: number, opt: { intro?: boolean; state?: State; grid?: boolean } = {}) {
@@ -72,7 +72,7 @@ export class Stage {
       else if (hole) { if (t !== T.FRAGILE) { const g = new THREE.Group(); g.position.copy(p); if (t === T.PIT) { pit(g, th); this.world.add(g) } } } else if (t !== T.SECRET) F.add(tile, at(p.x, -.2, p.z), k, k2, dl);
       if (t === T.FRAGILE) {
         const g = new THREE.Group(); g.position.copy(p); pit(g, th); this.world.add(g); const m = this.crackMat(th, tx), s: THREE.Mesh[] = [], cut = .06 + rnd() * .1;
-        for (const [ax, az, aw, ad] of [[-.25 + cut / 2, -.24, .44 + cut, .44], [.25 + cut / 2, -.26, .43 - cut, .4], [-.27, .23, .39, .44], [.2, .22, .5, .46]]) { const q = mesh(box(aw, .13, ad, .025), m, p.x + ax, -.065 + (rnd() - .5) * .02, p.z + az); q.rotation.y = (rnd() - .5) * .07; q.userData.home = q.position.clone(); s.push(q); this.world.add(q) } this.frag.set(i, s);
+        for (const [ax, az, aw, ad] of [[-.25 + cut / 2, -.24, .44 + cut, .44], [.25 + cut / 2, -.26, .43 - cut, .4], [-.27, .23, .39, .44], [.2, .22, .5, .46]]) { const q = mesh(box(aw, .13, ad, .025), m, p.x + ax, -.065 + (rnd() - .5) * .02, p.z + az); q.rotation.y = (rnd() - .5) * .07; q.castShadow = false; q.userData.home = q.position.clone(); s.push(q); this.world.add(q) } this.frag.set(i, s);
       }
       if (t === T.SECRET) { F.add(tile, at(p.x, -.2, p.z), k, k2, dl); const m = mesh(box(.985, .6, .985, .06), mat('#' + wt.clone().lerp(wa, .55).getHexString(), { r: th.rough }), p.x, .3, p.z); m.add(mesh(box(.5, .012, .03, .005), mat(th.trim, { e: .5 }), 0, .302, .1, false)); m.children[0].rotation.y = .5; this.secrets.set(i, m); this.world.add(m) }
       // roche suspendue
@@ -107,7 +107,7 @@ export class Stage {
   private occlusion(wall: (x: number, y: number) => boolean, solid: (x: number, y: number) => boolean) {
     const L = this.L, q = 24, c = document.createElement('canvas'); c.width = L.w * q; c.height = L.h * q; const g = c.getContext('2d')!;
     for (let y = 0; y < L.h; y++) for (let x = 0; x < L.w; x++) { if (!solid(x, y) || wall(x, y)) continue; const X = x * q, Y = y * q, sh = (x0: number, y0: number, x1: number, y1: number, a: number) => { const k = g.createLinearGradient(x0, y0, x1, y1); k.addColorStop(0, `rgba(0,0,0,${a})`); k.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = k; g.fillRect(X, Y, q, q) }; const s = q * .55; if (wall(x, y - 1)) sh(0, Y, 0, Y + s, .5); if (wall(x, y + 1)) sh(0, Y + q, 0, Y + q - s, .3); if (wall(x - 1, y)) sh(X, 0, X + s, 0, .42); if (wall(x + 1, y)) sh(X + q, 0, X + q - s, 0, .42) }
-    const t = new THREE.CanvasTexture(c), m = new THREE.Mesh(new THREE.PlaneGeometry(L.w, L.h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.position.y = .006; m.renderOrder = 1; m.userData.own = 1; this.world.add(m); const M = m.material; M.opacity = 0; const f = () => { M.opacity = Math.min(1, Math.max(0, this.intro.value - .6) * 2.5); if (M.opacity < 1) this.later.push({ t: 0, f }) }; f();
+    const t = new THREE.CanvasTexture(c), m = new THREE.Mesh(new THREE.PlaneGeometry(L.w, L.h), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.rotation.x = -Math.PI / 2; m.position.y = .006; m.renderOrder = 1; m.userData.own = 1; this.world.add(m); const M = m.material; M.userData.map = t; M.opacity = 0; const f = () => { M.opacity = Math.min(1, Math.max(0, this.intro.value - .6) * 2.5); if (M.opacity < 1) this.later.push({ t: 0, f }) }; f();
   }
   private addGrid() { const { w, h } = this.L, p: number[] = []; for (let x = 0; x <= w; x++) p.push(x - w / 2, .02, -h / 2, x - w / 2, .02, h / 2); for (let y = 0; y <= h; y++) p.push(-w / 2, .02, y - h / 2, w / 2, .02, y - h / 2); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); this.grid = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: .22 })); this.grid.userData.own = 1; this.world.add(this.grid) }
   private backdrop(th: Theme, r: () => number) {
@@ -121,7 +121,7 @@ export class Stage {
       if (th.props === 'crystal') for (let j = 0; j < 3; j++) { const x = n(mesh(octa(.3), mat('#9fe6ff', { r: .1, e: .15 }), (r() - .5) * .8, .5, (r() - .5) * .8)); x.scale.y = 2 + r() * 2; x.rotation.z = (r() - .5) * .6 }
       if (th.props === 'cube') { const x = n(mesh(box(.7, .7, .7, .04), r() < .4 ? tr : c1, 0, 1, 0)); x.rotation.set(r() * 3, r() * 3, 0); x.userData.spin = (r() - .5) }
       if (th.props === 'prism') { const x = n(mesh(octa(.6), tr, 0, 1, 0)); x.scale.y = 1.6; x.userData.spinY = r() - .5 }
-      g.userData = { y: g.position.y, p: r() * 6 }; this.float.add(g);
+      for (const c of g.children) if (c.userData.spin || c.userData.spinY) c.userData.solo = 1; compact(g); g.userData = { y: g.position.y, p: r() * 6 }; this.float.add(g);
     }
   }
   private motesFor(th: Theme) {
@@ -138,13 +138,15 @@ export class Stage {
     const d = Math.max(hi, 11); this.camBase.copy(dir).multiplyScalar(d); this.camAim.set(0, 0, 0); const cy = -(b.y0 + b.y1) / 4 * h, want = top + (h - top - bot) / 2 - h / 2; this.cam.setViewOffset(w, h, rt / 2, cy - want, w, h);
     const f = this.scene.fog as THREE.Fog; f.near = d - 1; f.far = d + 17; const R = Math.max(gw, gh) / 2 + 1.2; this.sun.position.set(R * .55 + 3.2, 9, -R * .1 + 2.8).multiplyScalar(1.2); this.sun.target.position.set(0, 0, 0); const o = this.sun.shadow.camera; o.left = o.bottom = -R * 1.25; o.right = o.top = R * 1.25; o.near = 1; o.far = 30; o.updateProjectionMatrix(); this.skyU.r.value = w / h; this.fx.mat.uniforms.k.value = h * this.ratio * 2.3;
   }
+  /** Après une perte de la carte graphique : reflets recalculés, salle remise en l'état. */
+  revive() { this.env.clear(); this.pm = new THREE.PMREMGenerator(this.r); if (this.L) this.load(this.L, THEMES.indexOf(this.th) + 1, { state: this.state }) }
   resize() { const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight; this.r.setPixelRatio(this.ratio); this.r.setSize(w, h, false); this.frame() }
 
   /** Remet l'image exactement sur un état (annuler, recommencer, éditeur). */
   sync(s: State, now = false) {
-    const L = this.L, old = this.state; this.state = s; if (now) this.later = this.later.filter(l => l.t === 0); this.busyTo = this.T; this.winT = -1; this.heroA.segs = []; this.ghostA.segs = [];
+    const L = this.L, old = this.state; this.state = s; this.turn = []; if (now) this.later = this.later.filter(l => l.t === 0); this.busyTo = this.T; this.winT = -1; this.heroA.segs = []; this.ghostA.segs = [];
     const need: [number, number][] = []; for (let i = 0; i < L.n; i++) if (s[HEAD + i]) need.push([i, s[HEAD + i]]); const pool = this.boxes.slice(); this.boxes = [];
-    for (const [c, k] of need) { let bi = -1, bd = 1e9; pool.forEach((b, i) => { if (b.kind === k) { const d = b.g.position.distanceTo(this.pos(c)); if (d < bd) { bd = d; bi = i } } }); let b: Box; if (bi >= 0) b = pool.splice(bi, 1)[0]; else { const g = crate(k, this.th); g.position.copy(this.pos(c)); this.world.add(g); b = { g, kind: k, cell: c, act: { o: g, segs: [], cur: 0 } } } b.cell = c; b.g.visible = true; b.g.rotation.x = b.g.rotation.z = 0; b.act.segs = now || bd > 6 ? [] : [{ from: b.g.position.clone(), to: this.pos(c), t0: this.T, dur: .12, kind: 'lin' }]; if (!b.act.segs.length) b.g.position.copy(this.pos(c)); this.boxes.push(b) }
+    for (const [c, k] of need) { let bi = -1, bd = 1e9; pool.forEach((b, i) => { if (b.kind === k) { const d = b.g.position.distanceTo(this.pos(c)); if (d < bd) { bd = d; bi = i } } }); let b: Box; if (bi >= 0) b = pool.splice(bi, 1)[0]; else { const g = crate(k, this.th); g.position.copy(this.pos(c)); this.world.add(g); b = { g, kind: k, cell: c, act: { o: g, segs: [], cur: 0 } } } b.cell = c; if (!b.g.parent) this.world.add(b.g); b.g.scale.setScalar(1); b.g.visible = true; b.g.rotation.x = b.g.rotation.z = 0; b.act.segs = now || bd > 6 ? [] : [{ from: b.g.position.clone(), to: this.pos(c), t0: this.T, dur: .12, kind: 'lin' }]; if (!b.act.segs.length) b.g.position.copy(this.pos(c)); this.boxes.push(b) }
     pool.forEach(b => b.g.removeFromParent());
     const hp = this.pos(this.heroOn ? s[S.P] : 0); if (now) this.hero.g.position.copy(hp); else this.heroA.segs = [{ from: this.hero.g.position.clone(), to: hp, t0: this.T, dur: .12, kind: 'lin' }]; this.hero.hop = 0; if (old && !now) { this.hero.wind = -3 }
     this.ghost.show(s[S.E] !== NONE); if (s[S.E] !== NONE) this.ghost.g.position.copy(this.pos(s[S.E]));
@@ -167,15 +169,15 @@ export class Stage {
 
   /** Joue les événements d'un tour. Chaque acteur a sa piste ; les tapis viennent après. */
   play(ev: Ev[], next: State) {
-    const L = this.L, t0 = this.T, k = this.calm ? .6 : 1; this.state = next; this.heroA.cur = this.ghostA.cur = 0; this.boxes.forEach(b => b.act.cur = 0); let end = 0, belt = false, last = 0; this.clearHint();
-    const seg = (a: Actor, from: number, to: number, dur: number, kind: Seg['kind'], y = 0) => { a.segs.push({ from: this.pos(from), to: this.pos(to, y), t0: t0 + a.cur, dur, kind }); a.cur += dur; end = Math.max(end, a.cur); last = a.cur }, snd = (t: number, s: SoundName, a = 0) => this.later.push({ t: t0 + t, f: () => this.onSound(s, a) }), when = (t: number, f: () => void) => this.later.push({ t: t0 + t, f });
+    const L = this.L, t0 = this.T, k = this.calm ? .6 : 1, prev = this.state; this.state = next; this.heroA.cur = this.ghostA.cur = 0; this.boxes.forEach(b => b.act.cur = 0); let end = 0, belt = false, last = 0; this.clearHint();
+    const seg = (a: Actor, from: number, to: number, dur: number, kind: Seg['kind'], y = 0) => { a.segs.push({ from: this.pos(from), to: this.pos(to, y), t0: t0 + a.cur, dur, kind }); a.cur += dur; end = Math.max(end, a.cur); last = a.cur }, snd = (t: number, s: SoundName, a = 0) => this.turn.push({ t: t0 + t, f: () => this.onSound(s, a) }), when = (t: number, f: () => void) => this.turn.push({ t: t0 + t, f });
     let slid = false;
     for (const e of ev) {
       if (e.k === 'move') { const a = e.who ? this.ghostA : this.heroA, h = a.hero!; if (e.how === 'belt') { if (!belt) { belt = true; const m = end; this.heroA.cur = Math.max(this.heroA.cur, m); this.ghostA.cur = Math.max(this.ghostA.cur, m); this.boxes.forEach(b => b.act.cur = Math.max(b.act.cur, m)); snd(m, 'belt') } } else if (e.how === 'walk') { const d = e.d; when(a.cur, () => { h.turn(d); h.wind = 2.4; this.dust(this.pos(e.from), 3) }); if (!e.who) snd(a.cur, 'step', L.t[e.to]) } else if (!slid) { slid = true; snd(a.cur, 'slide') } seg(a, e.from, e.to, (e.how === 'walk' ? WALK : e.how === 'slide' ? SLIDE : BELT) * k, e.how === 'walk' ? 'walk' : 'lin') }
       else if (e.k === 'obj') { const b = this.boxes.find(q => q.cell === e.from); if (!b) continue; if (e.how === 'belt' && !belt) { belt = true; const m = end; this.heroA.cur = Math.max(this.heroA.cur, m); this.ghostA.cur = Math.max(this.ghostA.cur, m); this.boxes.forEach(q => q.act.cur = Math.max(q.act.cur, m)); snd(m, 'belt') } if (e.how === 'push' || e.how === 'pull') { snd(b.act.cur, 'push'); const p = this.pos(e.from); when(b.act.cur, () => this.dust(p, 5)) } seg(b.act, e.from, e.to, (e.how === 'slide' ? SLIDE : e.how === 'belt' ? BELT : WALK) * k, 'lin'); b.cell = e.to; if (e.fall) { b.cell = -1; seg(b.act, e.to, e.to, .22, 'fall', -.72); const c = e.to; when(b.act.cur, () => { b.g.removeFromParent(); this.fill(c, true); this.dust(this.pos(c), 14); this.onSound('fall') }) } }
       else if (e.k === 'tele') { const a = e.who === 2 ? this.boxes.find(q => q.cell === e.from)?.act : e.who ? this.ghostA : this.heroA; if (e.who === 2) { const b = this.boxes.find(q => q.cell === e.from); if (b) b.cell = e.to } if (!a) continue; snd(a.cur, 'tele'); const p = this.pos(e.from, .3), q = this.pos(e.to, .3); when(a.cur, () => this.fx.burst(p, '#9ff', 14, { ring: true, v: 1.4, g: -2 })); when(a.cur + .14, () => this.fx.burst(q, '#9ff', 14, { ring: true, v: 1.4, g: -2 })); seg(a, e.from, e.to, .28, 'tele') }
-      else if (e.k === 'use') { const a = e.who ? this.ghostA : this.heroA, h = a.hero!, p = this.pos(e.c, .5); when(a.cur, () => { h.turn(e.d); h.wind = 2; h.squash = .4; this.onSound('use'); this.fx.burst(p, '#fff1c0', 10, { v: 1.2, size: .16 }) }); a.segs.push({ from: a.o.position.clone(), to: this.pos(L.w * 0 + (e.who ? next[S.E] : next[S.P])).add(new V(DX[e.d] * .2, 0, DY[e.d] * .2)), t0: t0 + a.cur, dur: WALK, kind: 'bump' }); a.cur += WALK; end = Math.max(end, a.cur) }
-      else if (e.k === 'break') { const c = e.c; when(Math.max(.05, last - .03), () => { const f = this.frag.get(c); if (!f) return; this.onSound('break'); this.dust(this.pos(c), 9); f.forEach((q, i) => { const s = this.T + i * .03, y0 = q.position.y; const go = () => { if (this.state[HEAD + this.L.n + c] === 0) return; const t = this.T - s; if (t > 0) { q.position.y = y0 - t * t * 9; q.rotation.x += .03 * (i - 1.5); q.rotation.z += .02 * (i & 1 ? 1 : -1) } if (t < .6) this.later.push({ t: 0, f: go }); else q.visible = false }; go() }) }) }
+      else if (e.k === 'use') { const a = e.who ? this.ghostA : this.heroA, h = a.hero!, p = this.pos(e.c, .5); when(a.cur, () => { h.turn(e.d); h.wind = 2; h.squash = .4; this.onSound('use'); this.fx.burst(p, '#fff1c0', 10, { v: 1.2, size: .16 }) }); const at0 = this.pos(e.who ? prev[S.E] : prev[S.P]); a.segs.push({ from: at0, to: at0.clone().add(new V(DX[e.d] * .2, 0, DY[e.d] * .2)), t0: t0 + a.cur, dur: WALK, kind: 'bump' }); a.cur += WALK; end = Math.max(end, a.cur) }
+      else if (e.k === 'break') { const c = e.c; when(Math.max(.05, last - .03), () => { const f = this.frag.get(c); if (!f) return; this.onSound('break'); this.dust(this.pos(c), 9); f.forEach((q, i) => { const s = this.T + i * .03, y0 = q.position.y; const go = () => { const t = this.T - s; if (t > 0) { q.position.y = y0 - t * t * 9; q.rotation.x += .03 * (i - 1.5); q.rotation.z += .02 * (i & 1 ? 1 : -1) } if (t < .6) this.turn.push({ t: 0, f: go }); else q.visible = false }; go() }) }) }
       else if (e.k === 'key') { snd(last, 'key'); const p = this.pos(e.c, .5); when(last, () => this.fx.burst(p, '#ffd166', 16)) }
       else if (e.k === 'unlock') { snd(0, 'open'); const p = this.pos(e.c, .5); when(0, () => this.fx.burst(p, '#ffd166', 12)) }
       else if (e.k === 'rune') { snd(last, 'rune'); const p = this.pos(e.c, .5); when(last, () => this.fx.burst(p, '#c58bff', 26, { life: 1.1 })) }
@@ -186,7 +188,7 @@ export class Stage {
     }
     const first = Math.min(WALK * .8, end); when(first, () => { if (this.state === next && !belt) this.targets(next) }); when(end, () => { if (this.state === next) this.targets(next) }); this.busyTo = t0 + end * .92; return end;
   }
-  bump(d: number) { const p = this.hero.g.position.clone(); this.hero.turn(d); if (this.heroA.segs.length) return; this.heroA.segs = [{ from: p, to: p.clone().add(new V(DX[d] * .12, 0, DY[d] * .12)), t0: this.T, dur: .13, kind: 'bump' }]; this.onSound('bump') }
+  bump(d: number) { const p = this.pos(this.state[S.P]); this.hero.turn(d); if (this.heroA.segs.length) return; this.heroA.segs = [{ from: p, to: p.clone().add(new V(DX[d] * .12, 0, DY[d] * .12)), t0: this.T, dur: .13, kind: 'bump' }]; this.onSound('bump') }
   private dust(p: THREE.Vector3, n: number) { this.fx.burst(p.clone().setY(.06), '#' + new THREE.Color(this.th.floor).multiplyScalar(.35).getHexString(), n, { v: .7, up: .5, size: .3, life: .5, g: .4 }) }
 
   clearHint() { this.marks.clear() }
@@ -202,10 +204,12 @@ export class Stage {
   tick(dt: number) {
     dt = Math.min(dt, .05); this.T += dt * this.fast; const t = this.T; this.intro.value += dt; this.skyU.t.value = t; this.sun.shadow.intensity = Math.min(1, Math.max(0, this.intro.value - .5) * 2.5);
     const due = this.later.filter(l => l.t <= t); if (due.length) { this.later = this.later.filter(l => l.t > t); due.sort((a, b) => a.t - b.t).forEach(l => l.f()) }
+    const now = this.turn.filter(l => l.t <= t); if (now.length) { this.turn = this.turn.filter(l => l.t > t); const seen = this.state; now.sort((a, b) => a.t - b.t).forEach(l => { if (this.state === seen) l.f() }) }
+    let moving = this.heroA.segs.length + this.ghostA.segs.length + this.turn.length > 0 || this.boxes.some(b => b.act.segs.length);
     this.run(this.heroA); if (this.ghost.g.visible) this.run(this.ghostA); for (const b of this.boxes) this.run(b.act);
     if (this.winT >= 0) { const q = Math.min(1, (t - this.winT) / 1.1); this.hero.hop = Math.sin(Math.min(1, q * 2.2) * Math.PI / 2) * .35 + q * q * 3.2; this.hero.face += dt * (4 + q * 16); const s = q > .7 ? Math.max(.01, 1 - (q - .7) * 3.3) : 1; this.hero.g.scale.setScalar(s); if (q >= 1) this.hero.show(false); if (Math.random() < .5) this.fx.burst(this.hero.g.position.clone().setY(.2), '#ffe39a', 2, { v: .8, up: 4, life: 1, g: 0 }) } else { this.hero.g.scale.x < 1 && !this.heroA.segs.length && this.hero.g.scale.setScalar(1); if (this.hero.g.visible !== this.heroOn) this.hero.show(this.heroOn) }
     this.hero.tick(t, dt); if (this.ghost.g.visible) this.ghost.tick(t + 1, dt);
-    for (const m of this.mechs.values()) { const d = m.to - m.v; if (Math.abs(d) > .001) m.v += d * Math.min(1, dt * m.speed); else { m.v = m.to; if (!m.live) { if (!(m as any).done) { m.upd?.(m.v, t, dt); (m as any).done = 1 } continue } } (m as any).done = 0; m.upd?.(m.v, t, dt) }
+    for (const m of this.mechs.values()) { const d = m.to - m.v; if (Math.abs(d) > .001) moving = true; if (Math.abs(d) > .001) m.v += d * Math.min(1, dt * m.speed); else { m.v = m.to; if (!m.live) { if (!(m as any).done) { m.upd?.(m.v, t, dt); (m as any).done = 1 } continue } } (m as any).done = 0; m.upd?.(m.v, t, dt) }
     for (const [i, m] of this.secrets) { const inn = this.state[S.P] === i; m.position.y += ((inn ? -.24 : .3) - m.position.y) * Math.min(1, dt * 12) }
     for (const g of this.float.children) { g.position.y = g.userData.y + Math.sin(t * .4 + g.userData.p) * .25; g.rotation.y += dt * .03; for (const c of g.children) { if (c.userData.spin) c.rotation.z += c.userData.spin * dt; if (c.userData.spinY) c.rotation.y += c.userData.spinY * dt } }
     if (this.motes) { this.motes.position.y = (t * .12) % 1; this.motes.position.x = Math.sin(t * .15) * .5; (this.motes.material as THREE.PointsMaterial).opacity = (.5 + .2 * Math.sin(t)) * Math.sin(((t * .12) % 1) * Math.PI) }
@@ -213,7 +217,8 @@ export class Stage {
     for (const m of this.marks.children) { if (m.userData.bob) { m.position.y = .8 + Math.sin(t * 4) * .1; m.rotation.y = t } else { const q = Math.max(0, Math.sin(t * 4 - m.userData.wave * .7)); m.scale.setScalar(.8 + q * .3); ((m.children[0] as THREE.Mesh).material as THREE.Material).opacity = .5 + q * .5 } }
     this.fx.tick(dt);
     const hp = this.hero.g.position; this.center.lerp(new V(hp.x * .05, 0, hp.z * .05), 1 - Math.exp(-dt * 3)); const zt = this.winT >= 0 ? .9 : 1; this.zoom += (zt - this.zoom) * (1 - Math.exp(-dt * 2)); this.cam.position.copy(this.camBase).multiplyScalar(this.zoom).add(this.center).add(new V(Math.sin(t * .23) * .12, 0, 0)); this.cam.lookAt(this.center);
-    this.r.render(this.scene, this.cam);
+    // l'ombre suit chaque image pendant l'action, une image sur trois au repos
+    this.r.shadowMap.needsUpdate = moving || this.intro.value < 2 || this.winT >= 0 || this.frames % 3 === 0; this.r.render(this.scene, this.cam);
     // sur un téléphone modeste, on baisse la finesse plutôt que la fluidité
     this.frames++; if (dt > .026) this.slow++; if (this.frames > 90) { if (this.slow > 50 && this.ratio > 1) { this.ratio = Math.max(1, this.ratio - .35); this.resize() } this.frames = this.slow = 0 }
   }
@@ -222,7 +227,7 @@ export class Stage {
   /** Vignettes de la palette : de vrais rendus, pas des icônes à part. */
   thumbs(tokens: string[], world: number, size = 112): Record<string, string> {
     const out: Record<string, string> = {}, keep = { r: this.ratio, L: this.L, s: this.state, i: this.inset, w: THEMES.indexOf(this.th) + 1 }, c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d')!; const cw = this.canvas.clientWidth, ch = this.canvas.clientHeight;
-    for (const k of tokens) { const L = parseLevel({ rows: [k === 'E' || k === '@' ? '@ _ E' : k[0] === 't' ? `${k} _ @ E ${k}` : `${k} _ @ E`] }); this.load(L, world); this.hero.show(this.heroOn = k === '@'); this.float.visible = false; this.sky.visible = false; const x = k === 'E' ? 2 : 0, p = this.pos(x, .12); this.r.setPixelRatio(1); this.r.setSize(size, size, false); this.cam.clearViewOffset(); this.cam.aspect = 1; this.cam.position.set(p.x + .6, 6.4, p.z + 4.4); this.cam.lookAt(p.x, .1, p.z); this.cam.fov = 13; this.cam.updateProjectionMatrix(); this.r.setClearColor(0, 0); for (const m of this.mechs.values()) m.upd?.(m.v, .4, 0); this.motes.visible = false; this.r.render(this.scene, this.cam); g.clearRect(0, 0, size, size); g.drawImage(this.canvas, 0, 0); out[k] = c.toDataURL('image/webp', .85) }
+    for (const k of tokens) { const L = parseLevel({ rows: [k === 'E' || k === '@' ? '@ _ E' : k[0] === 't' ? `${k} _ @ E ${k}` : `${k} _ @ E`] }); this.load(L, world); this.hero.show(this.heroOn = k === '@'); this.float.visible = false; this.sky.visible = false; const x = k === 'E' ? 2 : 0, p = this.pos(x, .12); this.r.setPixelRatio(1); this.r.setSize(size, size, false); this.cam.clearViewOffset(); this.cam.aspect = 1; this.cam.position.set(p.x + .6, 6.4, p.z + 4.4); this.cam.lookAt(p.x, .1, p.z); this.cam.fov = 13; this.cam.updateProjectionMatrix(); this.r.setClearColor(0, 0); for (const m of this.mechs.values()) m.upd?.(m.v, .4, 0); this.r.shadowMap.needsUpdate = true; this.motes.visible = false; this.r.render(this.scene, this.cam); g.clearRect(0, 0, size, size); g.drawImage(this.canvas, 0, 0); out[k] = c.toDataURL('image/webp', .85) }
     this.cam.fov = 24; this.sky.visible = this.float.visible = true; this.ratio = keep.r; if (keep.L) this.load(keep.L, keep.w, { state: keep.s }); this.r.setPixelRatio(this.ratio); this.r.setSize(cw, ch, false); this.frame(); return out;
   }
 }

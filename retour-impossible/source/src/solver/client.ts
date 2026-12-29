@@ -15,5 +15,7 @@ async function ask(m: object, tick?: (p: number) => void): Promise<any> {
   if (!w) return here();
   try { return await new Promise((ok, no) => { wait.set(++n, { ok, no, tick }); w!.postMessage({ id: n, ...m }) }) } catch (e) { if (direct) return here(); throw e }
 }
+/** Démarré dès l'ouverture : une mise à jour en cours de partie ne peut plus priver le joueur d'indices. */
+export const warm = () => { void ask({ kind: 'solve', rows: ['@ E'] }).catch(() => { }); void import('./compute').catch(() => { }) };
 export const solveAsync = (rows: string[], state?: State, limit?: number): Promise<Answer> => ask({ kind: 'solve', rows, state, limit });
 export const dailyAsync = (key: string, tick: (p: number) => void): Promise<{ world: number; rows: string[]; moves: number[] } | null> => ask({ kind: 'daily', key }, tick);

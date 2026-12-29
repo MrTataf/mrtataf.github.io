@@ -1,0 +1,4 @@
+/** Écrit NIVEAUX.md : la fiche de chaque salle. */
+import { writeFileSync } from 'fs'; import { LEVELS, REVISIONS, SECRETS } from '../src/data/levels'; import { audit } from './audit'; import { t } from '../src/i18n';
+const ch = new Set(REVISIONS.flat()); let o = '# Fiche de chaque salle (1.2)\n\nMinimum prouvé par deux solveurs. Difficulté : note calculée (actions, demi-tours, situations, impasses, longueur), sans joueur réel.\n\n| Salle | Nom | ★★★ | ★★ | Difficulté | Demi-tours | Actions utiles | Situations | Impasses | 1.2 |\n|---|---|---|---|---|---|---|---|---|---|\n';
+for (const l of [...LEVELS, ...SECRETS]) { const a = audit(l)!; o += `| ${l.id} | ${t('n.' + l.id)} | ${l.par} | ${l.two} | ${a.difficulty} | ${a.turns} | ${a.acts} | ${a.states} | ${a.dead} % | ${ch.has(l.id) ? 'changée' : ''} |\n` } writeFileSync('NIVEAUX.md', o); console.log(o);

@@ -38,3 +38,23 @@ export class Batch {
   build(m: THREE.Material) { if (!this.parts.length) return null; const g = mergeGeometries(this.parts)!; this.parts.forEach(p => p.dispose()); this.parts = []; const o = new THREE.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o }
 }
 export const at = (x: number, y: number, z: number, sx = 1, sy = 1, sz = 1, ry = 0, rx = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
+
+/** Fusionne les pièces d'un groupe qui partagent une matière. Même image, beaucoup moins d'ordres de dessin.
+ *  Les pièces animées une par une portent userData.solo ; les sous-groupes animés sont traités à part. */
+const fused = new Map<string, THREE.BufferGeometry>();
+/** Avec une clé, la forme fusionnée est gardée : la salle suivante s'ouvre sans refaire le travail. */
+export function compact<T extends THREE.Object3D>(g: T, key = ''): T {
+  let sub = 0;
+  const by = new Map<string, THREE.Mesh[]>();
+  for (const c of g.children) { const m = c as THREE.Mesh; if (!m.isMesh) { if (!(c as THREE.Sprite).isSprite) compact(c, key && key + '/' + sub++); continue } if (m.userData.solo || m.children.length) continue; const x = m.material as THREE.Material, k = x.uuid + +m.castShadow + +m.receiveShadow + m.renderOrder; by.set(k, [...(by.get(k) ?? []), m]) }
+  let nth = 0;
+  for (const l of by.values()) {
+    if (l.length < 2) continue; const kk = key && `${key}#${nth++}:${l.length}`; let geom = kk ? fused.get(kk) : undefined;
+    const parts = geom ? [] : l.map(m => { m.updateMatrix(); const s = m.geometry, o = new THREE.BufferGeometry(); for (const a of ['position', 'normal', 'uv']) o.setAttribute(a, s.attributes[a].clone()); o.setIndex(s.index ? Array.from(s.index.array) : Array.from({ length: s.attributes.position.count }, (_, i) => i)); o.applyMatrix4(m.matrix); if (m.matrix.determinant() < 0) { const ix = o.index!; for (let i = 0; i < ix.count; i += 3) { const t = ix.getX(i); ix.setX(i, ix.getX(i + 2)); ix.setX(i + 2, t) } } return o });
+    if (!geom) { geom = mergeGeometries(parts)!; if (kk) { fused.set(kk, geom); shared.add(geom) } }
+    const o = new THREE.Mesh(geom, l[0].material); o.castShadow = l[0].castShadow; o.receiveShadow = l[0].receiveShadow; o.renderOrder = l[0].renderOrder; parts.forEach(p => p.dispose());
+    for (const m of l) { m.removeFromParent(); if (!shared.has(m.geometry)) m.geometry.dispose() } g.add(o);
+  }
+  return g;
+}
+export const solo = <T extends THREE.Object3D>(o: T): T => { o.userData.solo = 1; return o };

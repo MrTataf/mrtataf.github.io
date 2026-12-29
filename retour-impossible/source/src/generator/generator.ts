@@ -12,6 +12,7 @@ export const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.l
 export interface Spec {
   seed: number; base: string[]; /** jetons que la mutation peut poser */ palette: string[];
   steps: number; limit: number; min: number; max: number; /** jetons à garder, avec leur nombre minimal */ keep?: Record<string, number>; maxEnt?: number; /** familles que le nettoyage respecte */ hold?: string;
+  /** note sur mesure, pour l'atelier de campagne */ rate?: (rows: string[], moves: number[], states: number, base: number) => number;
 }
 export interface Made { rows: string[]; score: number; moves: number[]; states: number }
 type G = string[][];
@@ -19,7 +20,7 @@ const rowsOf = (g: G) => g.map(r => r.join(' '));
 const plain = (t: string) => t === '.' || t === '#' || t === '_' || t === '~' || t === '*';
 const count = (g: G, k: string) => g.reduce((n, r) => n + r.filter(t => t === k || (k.startsWith('+') ? t.includes(k) : t.split('+')[0].replace(/[0-9!]/g, '').startsWith(k))).length, 0);
 
-export function evaluate(rows: string[], sp: Pick<Spec, 'limit' | 'min' | 'max' | 'maxEnt'>): Made | null {
+export function evaluate(rows: string[], sp: Pick<Spec, 'limit' | 'min' | 'max' | 'maxEnt' | 'rate'>): Made | null {
   let L; try { L = parseLevel({ rows }) } catch { return null }
   const r = solve(L, L.init, sp.limit); if (r.verdict !== 'solved' || r.moves.length < 3) return null;
   const a = readActs(L, r.moves), n = r.moves.length, kinds = new Set(a.acts.map(x => x.kind + x.t)).size;
@@ -27,7 +28,7 @@ export function evaluate(rows: string[], sp: Pick<Spec, 'limit' | 'min' | 'max' 
   const idle = Math.max(0, n - a.acts.length * 4), bits = 32 - Math.clz32(r.states);
   let gap = 0, prev = 0; for (const x of a.acts) { gap = Math.max(gap, x.at - prev); prev = x.at }
   const score = a.acts.length * 7 + kinds * 5 + a.back * 2 + Math.min(n, sp.max) + bits * 3 - idle * 3 - a.unused * 16 - Math.max(0, n - sp.max) * 14 - Math.max(0, sp.min - n) * 4 - Math.max(0, gap - 7) * 4 - Math.max(0, ent - (sp.maxEnt ?? 12)) * 8;
-  return { rows, score, moves: r.moves, states: r.states };
+  return { rows, score: sp.rate ? sp.rate(rows, r.moves, r.states, score) : score, moves: r.moves, states: r.states };
 }
 
 function mutate(g: G, sp: Spec, rnd: () => number): G {

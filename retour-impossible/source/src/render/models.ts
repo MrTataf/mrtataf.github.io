@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ball, box, chevron, cyl, glyph, mat, mesh, octa, plane, torus } from './geo';
+import { compact, solo, ball, box, chevron, cyl, glyph, mat, mesh, octa, plane, torus } from './geo';
 import { beltTex, glowTex, numTex, shaftTex } from './textures';
 import { CHAN, TELE, Theme } from './themes';
 import { O, T } from '../engine/types';
@@ -36,7 +36,7 @@ export function crate(kind: number, th: Theme): THREE.Group {
     g.add(mesh(box(.78, .2, .78, .06), mat('#4a4f63', { r: .4, m: .5 }), 0, .12, 0)); frame(g, gold(), .8, .06, .05, .21);
     const m = mesh(box(.86, .46, .07, .02), mat('#eaf6ff', { r: .03, m: 1 }), 0, .46, 0), f = mesh(box(.92, .52, .045, .02), gold(), 0, .46, 0); m.rotation.y = f.rotation.y = kind === O.MIRROR_A ? PI / 4 : -PI / 4; g.add(m, f);
   }
-  return g;
+  return compact(g, 'o' + kind);
 }
 
 /** Construit le mécanisme d'une case. Renvoie null si la case n'est que du décor. */
@@ -72,7 +72,7 @@ export function mech(t: number, a: number, b: number, th: Theme): Mech | null {
     }
     case T.BRIDGE: {
       pit(g, th); const l = lampMat(c); frame(g, l, .96, .055, .05, .0); const s = new THREE.Group(); for (let i = 0; i < 4; i++) s.add(mesh(box(.86, .09, .19, .03), mat('#caa06a', { r: .7 }), 0, 0, -.32 + i * .213)); const y1 = mesh(glyph(a, .2), l, 0, .05, 0, false); s.add(y1); g.add(s);
-      const hol = mesh(glyph(a, .22), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .5, depthWrite: false }), 0, .03, 0, false); g.add(hol);
+      const hol = mesh(glyph(a, .22), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .5, depthWrite: false }), 0, .03, 0, false); g.add(solo(hol));
       M.upd = (v, t2) => { s.position.y = -.05 - (1 - v) * .75; s.scale.set(1, 1, .3 + v * .7); s.visible = v > .02; (hol.material as THREE.MeshBasicMaterial).opacity = (1 - v) * (.42 + Math.sin(t2 * 3) * .12); hol.visible = v < .98; l.emissiveIntensity = .3 + v * .8 }; M.live = true; break;
     }
     case T.KEY: {
@@ -88,35 +88,35 @@ export function mech(t: number, a: number, b: number, th: Theme): Mech | null {
       for (let i = 0; i < a; i++) g.add(mesh(ball(.035, 8), r, (i - (a - 1) / 2) * .12, .06, .44, false)); const h = halo(k, 1.5, .4); h.position.y = .2; g.add(h); M.live = true; M.upd = (_v, t2) => { ar.rotation.y = -t2 * 1.7; h.material.opacity = .32 + Math.sin(t2 * 2.5) * .1 }; break;
     }
     case T.ECHO: {
-      const r = mat('#8dffdc', { e: .9 }); g.add(mesh(cyl(.44, .46, .05, 32), mat('#2b3a55', { r: .4, m: .3 }), 0, .02, 0, false)); const rs: THREE.Mesh[] = []; for (let i = 0; i < 3; i++) { const x = mesh(torus(.36 - i * .11, .022, PI * 1.72, 32), r, 0, .055, 0, false); x.rotation.set(PI / 2, 0, i * 1.3); rs.push(x); g.add(x) } const h = halo('#8dffdc', 1.7, .3); h.position.y = .2; g.add(h); M.live = true; M.upd = (v, t2) => { rs.forEach((x, i) => { x.rotation.z = (i & 1 ? 1 : -1) * t2 * (.5 + v * 2.4) + i }); h.material.opacity = .25 + v * .5 }; break;
+      const r = mat('#8dffdc', { e: .9 }); g.add(mesh(cyl(.44, .46, .05, 32), mat('#2b3a55', { r: .4, m: .3 }), 0, .02, 0, false)); const rs: THREE.Mesh[] = []; for (let i = 0; i < 3; i++) { const x = mesh(torus(.36 - i * .11, .022, PI * 1.72, 32), r, 0, .055, 0, false); x.rotation.set(PI / 2, 0, i * 1.3); rs.push(x); g.add(solo(x)) } const h = halo('#8dffdc', 1.7, .3); h.position.y = .2; g.add(h); M.live = true; M.upd = (v, t2) => { rs.forEach((x, i) => { x.rotation.z = (i & 1 ? 1 : -1) * t2 * (.5 + v * 2.4) + i }); h.material.opacity = .25 + v * .5 }; break;
     }
     case T.LASER: {
-      g.add(mesh(box(.8, .5, .8, .08), mat('#4a4f63', { r: .35, m: .6 }), 0, .26, 0)); const n = new THREE.Group(); n.position.y = .32; n.rotation.y = -a * PI / 2; const q = mesh(cyl(.16, .2, .18, 18), gold(), 0, 0, -.4), e = mesh(ball(.11, 14), mat('#fff2c0', { e: 2 }), 0, 0, -.45, false); q.rotation.x = PI / 2; n.add(q, e); g.add(n); const o = mesh(octa(.17), mat('#ffe9a8', { e: 1 }), 0, .6, 0, false); g.add(o); const h = halo('#ffe9a8', 1.2, .5); h.position.y = .55; g.add(h); M.live = true; M.upd = (_v, t2) => { o.rotation.y = t2 }; break;
+      g.add(mesh(box(.8, .5, .8, .08), mat('#4a4f63', { r: .35, m: .6 }), 0, .26, 0)); const n = new THREE.Group(); n.position.y = .32; n.rotation.y = -a * PI / 2; const q = mesh(cyl(.16, .2, .18, 18), gold(), 0, 0, -.4), e = mesh(ball(.11, 14), mat('#fff2c0', { e: 2 }), 0, 0, -.45, false); q.rotation.x = PI / 2; n.add(q, e); g.add(n); const o = mesh(octa(.17), mat('#ffe9a8', { e: 1 }), 0, .6, 0, false); g.add(solo(o)); const h = halo('#ffe9a8', 1.2, .5); h.position.y = .55; g.add(h); M.live = true; M.upd = (_v, t2) => { o.rotation.y = t2 }; break;
     }
     case T.RECV: {
-      const l = lampMat(c); g.add(mesh(box(.78, .24, .78, .06), dark(), 0, .12, 0)); const o = mesh(octa(.25), l, 0, .52, 0); o.scale.y = 1.15; g.add(o); for (let i = 0; i < 4; i++) { const x = mesh(box(.07, .34, .07, .02), steel(), Math.cos(i * PI / 2 + PI / 4) * .4, .35, Math.sin(i * PI / 2 + PI / 4) * .4); g.add(x) } const s = mesh(glyph(a, .13), l, 0, .245, .28, false); g.add(s); const h = halo(c, 1.9, 0); h.position.y = .5; g.add(h); M.live = true; M.upd = (v, t2, dt) => { l.emissiveIntensity = .12 + v * 2; o.rotation.y += dt * (.3 + v * 3); h.material.opacity = v * .6; void t2 }; break;
+      const l = lampMat(c); g.add(mesh(box(.78, .24, .78, .06), dark(), 0, .12, 0)); const o = mesh(octa(.25), l, 0, .52, 0); o.scale.y = 1.15; g.add(solo(o)); for (let i = 0; i < 4; i++) { const x = mesh(box(.07, .34, .07, .02), steel(), Math.cos(i * PI / 2 + PI / 4) * .4, .35, Math.sin(i * PI / 2 + PI / 4) * .4); g.add(x) } const s = mesh(glyph(a, .13), l, 0, .245, .28, false); g.add(s); const h = halo(c, 1.9, 0); h.position.y = .5; g.add(h); M.live = true; M.upd = (v, t2, dt) => { l.emissiveIntensity = .12 + v * 2; o.rotation.y += dt * (.3 + v * 3); h.material.opacity = v * .6; void t2 }; break;
     }
     case T.PIVOT: {
       g.add(mesh(cyl(.36, .42, .16, 28), dark(), 0, .08, 0), mesh(cyl(.3, .3, .05, 28), gold(), 0, .18, 0)); const m = new THREE.Group(); m.add(mesh(box(.84, .5, .06, .02), mat('#eaf6ff', { r: .03, m: 1 }), 0, .46, 0), mesh(box(.9, .56, .035, .02), gold(), 0, .46, 0)); g.add(m); M.speed = 10; M.upd = v => { m.rotation.y = PI / 4 - v * PI / 2 }; break;
     }
     case T.ONEWAY: {
-      const l = new THREE.MeshStandardMaterial({ color: '#fff4d8', emissive: '#ffd98a', emissiveIntensity: .8 }), n = new THREE.Group(); n.rotation.y = -a * PI / 2; g.add(mesh(box(.86, .04, .86, .03), dark(), 0, .012, 0, false), n); const q = [0, 1].map(i => { const x = mesh(chevron(.52), l, 0, .04, .22 - i * .36, false); n.add(x); return x }); M.live = true; M.upd = (_v, t2) => { q.forEach((x, i) => { x.position.z = .22 - i * .36 - ((t2 * .5) % 1) * .06; x.scale.setScalar(.92 + Math.sin(t2 * 4 - i * 1.4) * .08) }) }; break;
+      const l = new THREE.MeshStandardMaterial({ color: '#fff4d8', emissive: '#ffd98a', emissiveIntensity: .8 }), n = new THREE.Group(); n.rotation.y = -a * PI / 2; g.add(mesh(box(.86, .04, .86, .03), dark(), 0, .012, 0, false), n); const q = [0, 1].map(i => { const x = mesh(chevron(.52), l, 0, .04, .22 - i * .36, false); n.add(solo(x)); return x }); M.live = true; M.upd = (_v, t2) => { q.forEach((x, i) => { x.position.z = .22 - i * .36 - ((t2 * .5) % 1) * .06; x.scale.setScalar(.92 + Math.sin(t2 * 4 - i * 1.4) * .08) }) }; break;
     }
     case T.CONV: {
-      const tx = beltTex().clone(); tx.needsUpdate = true; const n = new THREE.Group(); n.rotation.y = -a * PI / 2; g.add(n); const be = mesh(plane(.72, .98), new THREE.MeshStandardMaterial({ map: tx, roughness: .6, color: b ? CHAN[b - 1] : '#ffffff' }), 0, .035, 0, false); be.rotation.x = -PI / 2; n.add(be); const rail = b ? lampMat(CHAN[b - 1]) : steel(); for (const x of [-.42, .42]) n.add(mesh(box(.1, .13, .99, .03), rail, x, .04, 0)); if (b) for (const x of [-.42, .42]) { const s = mesh(glyph(b - 1, .05), mat('#ffffff', { e: .5 }), x, .11, 0, false); n.add(s) } M.live = true; M.speed = 5;
+      const tx = beltTex().clone(); tx.needsUpdate = true; const n = new THREE.Group(); n.rotation.y = -a * PI / 2; g.add(n); const be = mesh(plane(.72, .98), new THREE.MeshStandardMaterial({ map: tx, roughness: .6, color: b ? CHAN[b - 1] : '#ffffff' }), 0, .035, 0, false); be.rotation.x = -PI / 2; (be.material as THREE.Material).userData.map = tx; n.add(solo(be)); const rail = b ? lampMat(CHAN[b - 1]) : steel(); for (const x of [-.42, .42]) n.add(mesh(box(.1, .13, .99, .03), rail, x, .04, 0)); if (b) for (const x of [-.42, .42]) { const s = mesh(glyph(b - 1, .05), mat('#ffffff', { e: .5 }), x, .11, 0, false); n.add(s) } M.live = true; M.speed = 5;
       M.upd = (v, _t, dt) => { const f = 1 - v * 2; be.scale.y = Math.abs(f) < .1 ? .1 : f; tx.offset.y -= dt * 1.1 }; break;
     }
     case T.EXIT: {
       const st = mat(th.light ? '#fffaf0' : '#f4ead2', { r: .5 }); g.add(mesh(cyl(.45, .48, .08, 36), st, 0, .03, 0, false)); const r = mesh(torus(.37, .035), gold(), 0, .085, 0, false); r.rotation.x = PI / 2; g.add(r); const d = mesh(new THREE.CircleGeometry(.34, 32), new THREE.MeshBasicMaterial({ color: '#f7b93e' }), 0, .078, 0, false); d.rotation.x = -PI / 2; g.add(d);
       // arche
       for (const x of [-.4, .4]) g.add(mesh(box(.13, .86, .16, .03), st, x, .47, -.33), mesh(box(.18, .1, .21, .03), gold(), x, .08, -.33)); const ar = mesh(torus(.4, .075, PI, 24), st, 0, .88, -.33); g.add(ar, mesh(octa(.1), mat('#ffd35c', { e: 1.2 }), 0, 1.29, -.3));
-      const cm = new THREE.MeshBasicMaterial({ map: shaftTex(), color: '#ffe7a0', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, opacity: .5 }); const sh = new THREE.Mesh(new THREE.CylinderGeometry(.44, .34, 1.9, 28, 1, true), cm); sh.position.y = 1.02; g.add(sh); const h = halo('#ffe39a', 2.3, .5); h.position.y = .25; g.add(h);
+      const cm = new THREE.MeshBasicMaterial({ map: shaftTex(), color: '#ffe7a0', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, opacity: .5 }); const sh = new THREE.Mesh(new THREE.CylinderGeometry(.44, .34, 1.9, 28, 1, true), cm); sh.position.y = 1.02; g.add(solo(sh)); const h = halo('#ffe39a', 2.3, .5); h.position.y = .25; g.add(h);
       M.live = true; M.upd = (v, t2) => { cm.opacity = .34 + Math.sin(t2 * 1.8) * .07 + v * .5; h.material.opacity = .4 + Math.sin(t2 * 1.8) * .1 + v * .5; sh.scale.set(1 + v * .5, 1 + v, 1 + v * .5) }; break;
     }
     case T.RUNE: {
-      const o = mesh(octa(.15), mat('#c58bff', { r: .1, e: .9 }), 0, .4, 0), h = halo('#c58bff', 1.2, .6); h.position.y = .4; g.add(o, h); M.live = true; M.speed = 5; M.upd = (v, t2) => { o.rotation.y = t2 * 1.5; o.position.y = .42 + Math.sin(t2 * 2) * .06 + v; o.scale.set(1 - v, 1.5 * (1 - v), 1 - v); h.material.opacity = .6 * (1 - v); g.visible = v < .99 }; break;
+      const o = mesh(octa(.15), mat('#c58bff', { r: .1, e: .9 }), 0, .4, 0), h = halo('#c58bff', 1.2, .6); h.position.y = .4; g.add(solo(o), h); M.live = true; M.speed = 5; M.upd = (v, t2) => { o.rotation.y = t2 * 1.5; o.position.y = .42 + Math.sin(t2 * 2) * .06 + v; o.scale.set(1 - v, 1.5 * (1 - v), 1 - v); h.material.opacity = .6 * (1 - v); g.visible = v < .99 }; break;
     }
     default: return null;
   }
-  M.upd?.(0, 0, 0); return M;
+  compact(g, `m${t},${a},${b}`); M.upd?.(0, 0, 0); return M;
 }

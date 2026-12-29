@@ -1,12 +1,12 @@
 # RETOUR IMPOSSIBLE — état du projet
 
-« Pour avancer, il faut parfois reculer. » Version 1.1 — 29/12/2026
+« Pour avancer, il faut parfois reculer. » Version 1.2 — 29/12/2026
 
 ## Reprendre le travail
 ```
 npm install
 npm run dev        # jouer en local
-npm test           # 70 tests : règles, 33 salles prouvées, défi du jour, traductions
+npm test           # 106 tests : règles, qualité de chaque salle, défi du jour, traductions
 npm run build      # dossier dist/ prêt à mettre en ligne
 ```
 `?atelier` dans l'adresse expose `window.app` pour les tests.
@@ -55,5 +55,19 @@ Moteur complet, 30 salles (10 mondes × 3) + 3 secrètes, solveur, générateur,
 - Ne jamais écrire `precision mediump` ni de hachage à base de `sin` dans un shader : invisible sur ordinateur, ciel noir sur téléphone (corrigé en 1.1).
 - Garder `viewport-fit=cover`, sinon bande blanche autour de la caméra en plein écran.
 
-## Vérifié
-33 solutions jouées dans le vrai jeu : image et moteur identiques à chaque coup, annulation complète exacte. Testé en portrait, paysage et ordinateur dans Chrome, hors connexion compris. Pas encore testé sur un vrai téléphone.
+- Tout effet différé d'un tour passe par `Stage.turn` (jeté à l'annulation), jamais par `later`.
+- Une salle modifiée : ajouter une révision dans `REVISIONS` (`tools/build-levels.ts`), sinon d'anciens records deviennent impossibles.
+- Toute texture créée par salle : la ranger dans `material.userData.map`, sinon elle n'est pas libérée.
+
+## Version 1.2 : gameplay
+Sauvegarde de la 1.1 : branche `sauvegarde/retour-impossible-v1.1`.
+- 22 salles de campagne remplacées ou déplacées, 1 secrète ; difficulté croissante dans chaque monde et d'un monde à l'autre. Détail : `NIVEAUX.md`.
+- Corrigé : caisse invisible après annulation d'une chute, héros décalé, indice périmé, victoire perdue si on ferme pendant l'animation, coups perdus si l'appli est tuée, fuite de mémoire, indices perdus après une mise à jour, bouton Retour d'Android.
+- Recommencer est immédiat et annulable. Environ deux fois moins d'ordres de dessin par image.
+- Outils : `tools/audit.ts` (analyse), `tools/mine2.ts` (recherche à difficulté visée), `tools/bilan.ts` (fiche), `tests/quality.test.ts` (exigences).
+
+## Vérifié (dans Chrome sur ordinateur, format téléphone)
+Deux solveurs indépendants d'accord sur les 33 minimums ; aucune salle finissable sans s'éloigner de la sortie ; 959 coups et 959 annulations dans le vrai jeu ; 1 094 comparaisons d'image sur 14 salles couvrant tous les mécanismes, annulations en pleine animation comprises ; toutes les salles finies en suivant les seuls indices ; sauvegarde (appli tuée, fichiers abîmés, mise à jour 1.1 vers 1.2, hors connexion) ; mémoire stable sur 165 salles.
+
+## À vérifier
+Fluidité, chauffe et batterie sur de vrais téléphones ; difficulté ressentie par de vrais joueurs ; iPhone ; version Android (Capacitor) non fabriquée.
