@@ -82,5 +82,12 @@
   "mot": "Ton passé est la clé de ton avenir",
   "genre": "Réflexion",
   "texte": "Une porte trop loin de son bouton ? Appuie dessus, remonte le temps, et laisse ton double du passé la tenir ouverte. Jusqu’à cinq versions de toi à faire coopérer. 50 salles, 10 mondes, une histoire, un défi par jour et un éditeur."
+ },
+ {
+  "id": "reaction-en-chaine",
+  "nom": "Réaction en chaîne",
+  "mot": "Une bille, et tout s’enchaîne",
+  "genre": "Réflexion et physique",
+  "texte": "Une bille, des rampes, des dominos, des ressorts, des engrenages. Complète la machine, appuie sur Déclencher et regarde tout s’enchaîner. 20 niveaux, un bac à sable et un studio pour en faire des vidéos."
  }
 ]
