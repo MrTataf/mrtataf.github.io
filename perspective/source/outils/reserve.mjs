@@ -1,0 +1,4 @@
+// Réserve de la Perspective du jour : habillée et prouvée comme la campagne. Écrit src/reserve.js
+import { writeFileSync } from 'fs'; import { JOURS } from './bruts-jour.mjs'; import { habiller } from './decorer.mjs'; import { BRUTS } from './bruts.mjs';
+const deja = new Set(BRUTS.flat().map(b => b.p.map(p => p.t).join('/'))); const out = []; JOURS.forEach(([m, d], i) => { if (deja.has(d.p.map(p => p.t).join('/'))) return; const r = habiller(d, m, i + 200); if (r.c.pb.length || r.c.gestes < 2) { console.log('écarté', i, r.c.pb); return } out.push({ m, b: r.c.gestes, d: r.def }) });
+writeFileSync(new URL('../src/reserve.js', import.meta.url), '// Écrit par outils/reserve.mjs. Chaque entrée est résolue par le vrai moteur : b est le nombre de gestes minimal.\nexport const RESERVE = [\n' + out.map(x => JSON.stringify(x)).join(',\n') + '\n];\n'); console.log(out.length, 'architectures du jour');

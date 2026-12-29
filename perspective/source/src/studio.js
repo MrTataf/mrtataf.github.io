@@ -1,0 +1,44 @@
+// Studio : photos et vidéos tournées avec le vrai moteur, sans interface.
+import * as M from './moteur.js';
+import { azDe } from './scene.js';
+import { mot } from './signes.js';
+import { flux, silence, musique } from './son.js';
+const F = [[1080, 1920], [1080, 1080], [1080, 1350], [1920, 1080]], doux = t => t * t * (3 - 2 * t), LG = mot('PERSPECTIVE');
+const TYPES = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+const type = () => typeof MediaRecorder === 'undefined' ? null : TYPES.find(t => MediaRecorder.isTypeSupported(t)) || null;
+export class Studio {
+  constructor(vue, P) { this.vue = vue; this.P = P; this.f = 0; this.logo = true; this.occupe = false }
+  peut() { return !!(type() && HTMLCanvasElement.prototype.captureStream) }
+  cadrage(f) { this.f = f; const [W, H] = F[f], c = this.vue.r.domElement, dh = (innerHeight > innerWidth ? innerHeight - 74 - 300 : innerHeight * .94), dw = innerWidth * (innerHeight > innerWidth ? .92 : .6), k = Math.min(dw / W, dh / H), w = W * k, h = H * k; c.classList.add('cadre'); c.style.setProperty('--vw', w + 'px'); c.style.setProperty('--vh', h + 'px'); c.style.setProperty('--vy', innerHeight > innerWidth ? 74 + h / 2 + 'px' : '50%'); if (innerHeight <= innerWidth) c.style.left = '34%'; else c.style.left = ''; this.vue.dim(w, h); this.vue.marge = [h * .13, h * .1] }
+  fin() { const c = this.vue.r.domElement; c.classList.remove('cadre'); c.style.left = ''; this.vue.dim(innerWidth, innerHeight) }
+  grand() { const [W, H] = F[this.f], k = 3; this.vue.r.domElement.classList.remove('cadre'); this.vue.dim(W / k, H / k, k); this.vue.marge = [H / k * .14, H / k * .12]; return [W, H] }
+  titre(x, W, H, a = 1, y = .93, l = .5) { const T = this.vue.T, s = W * l / LG.l; x.save(); x.globalAlpha = a; x.strokeStyle = y < .4 ? T.haut : T.encre; x.lineWidth = s * .11; x.lineCap = 'round'; x.beginPath(); for (const [p, q] of LG.t) { x.moveTo(W / 2 + p[0] * s, H * y - p[1] * s); x.lineTo(W / 2 + q[0] * s, H * y - q[1] * s) } x.stroke(); x.restore() }
+  texte(x, W, H, t, y, a, k = .062) { if (a <= 0) return; const T = this.vue.T; x.save(); x.globalAlpha = a; x.fillStyle = y < .4 ? T.haut : T.encre; x.textAlign = 'center'; const px = Math.min(W, H) * k; x.font = `${px}px Marcellus`; t.split('\n').forEach((l, i) => x.fillText(l, W / 2, H * y + i * px * 1.22)); x.restore() }
+  blob(c) { return new Promise((r, n) => c.toBlob(b => b ? r(b) : n(Error('image')), 'image/png')) }
+  async photo(nom) { const [W, H] = this.grand(), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); this.vue.rend(0); x.drawImage(this.vue.r.domElement, 0, 0, W, H); if (this.logo) this.titre(x, W, H); this.cadrage(this.f); return { b: await this.blob(c), n: nom + '.png' } }
+  async carteJour(j, g, but, t) { const v = this.vue, z = v.zoom, m = v.marge, W = 1080, H = 1350, ff = this.f; this.f = 2; const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); v.dim(W / 3, H / 3, 3); v.marge = [H / 3 * .2, H / 3 * .16]; v.zoom = 1; const az = v.az; v.az = azDe(this.P.N.vue0); v.rend(0); x.drawImage(v.r.domElement, 0, 0, W, H); v.az = az; v.zoom = z; v.marge = m; this.f = ff; v.dim(innerWidth, innerHeight); this.titre(x, W, H, 1, .085, .62); this.texte(x, W, H, j.split('-').reverse().join('.'), .165, 1, .045); this.texte(x, W, H, `${g} ${t(g > 1 ? 'gestes' : 'geste')}`, .94, 1, .06); return { b: await this.blob(c), n: `perspective-${j}.png` } }
+  // fait avancer la vraie solution
+  joueSolution(dt, d) { const P = this.P; if (P.fini) return; if (P.occupe() || P.camAnim) { d.t = 0; return } d.t += dt * P.vit; if (d.t > .55) { d.t = 0; P.joue() } }
+  mesure(o, vit) { const P = this.P; silence(true); P.charge(M.batir(o.def), o.T, { graine: o.g, intro: false, vit }); P.auto = true; let t = 0; const d = { t: 0 }; while (!P.fini && t < 240) { this.joueSolution(1 / 30, d); P.temps(1 / 30); t += 1 / 30 } silence(false); for (const w of this.vue.ondes) this.vue.s.remove(w.m); this.vue.ondes = []; return t }
+  arrete() { this.stop = true }
+  async tourne(o) {
+    const P = this.P, v = this.vue, D = o.duree, lib = P.libreCam; P.libreCam = false; P.on = {}; const r0 = P.r; P.r = { ...P.r, calme: false }; this.occupe = true; this.stop = false; musique(o.T.m);
+    let vit = 1, T0 = 0; if (o.scene < 2) { const max = D * (o.scene ? .5 : .62) - 2.6; T0 = this.mesure(o, 1); for (let k = 0; k < 4 && T0 > max && vit < 5; k++) { vit *= Math.min(2, T0 / max * 1.04); T0 = this.mesure(o, vit) } }
+    const [W, H] = this.grand(), c = document.createElement('canvas'); c.width = W; c.height = H; c.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:4'; document.body.append(c); const x = c.getContext('2d', { alpha: false });
+    P.charge(M.batir(o.def), o.T, { graine: o.g, intro: o.scene === 2, vit }); P.auto = true; P.finTour = false; const debut = o.scene < 2 ? Math.max(D * .3, D - T0 - 3.2) : 0;
+    const vues = []; let bonne = 0; if (o.scene === 1) { const p = P.prochain(), v1 = p.r.s.find(m => m.t === 'v'), juste = v1 ? v1.a : P.e.v; const autres = [0, 1, 2, 3, 4, 5, 6, 7].filter(k => k !== juste && !P.liensVue(k)).sort((a, b) => (a * 5 + o.g) % 7 - (b * 5 + o.g) % 7).slice(0, 3); vues.push(...autres); bonne = o.g % (autres.length + 1); vues.splice(bonne, 0, juste) }
+    let rec = null, bouts = [], son = null, ty = type(); if (o.enr) { const s = c.captureStream(30); son = flux(); if (son) for (const a of son.s.getAudioTracks()) s.addTrack(a); rec = new MediaRecorder(s, { mimeType: ty, videoBitsPerSecond: 12e6, audioBitsPerSecond: 160e3 }); rec.ondataavailable = e => { if (e.data.size) bouts.push(e.data) } }
+    const sol = o.scene === 2 ? P.N.ids.filter(i => P.N.groupes[i].libre || true) : []; let gi = 0, gt = D * .3; const d = { t: 0 }, az0 = azDe(P.e.v); let t = 0, der = performance.now(), parti = false;
+    if (rec) rec.start(1000);
+    await new Promise(fin => { const pas = ms => { const dt = Math.min(1, Math.max(.001, (ms - der) / 1000)); der = ms; t += dt; const n = Math.max(1, Math.ceil(dt / .05));
+      for (let q = 0; q < n; q++) { const e = dt / n;
+        if (o.scene < 2) { if (t < debut) { if (o.scene === 0) { const u = t / debut; P.az = az0 + Math.sin(u * Math.PI * 2) * .16 * Math.min(1, t) * Math.min(1, (debut - t) * 1.2); v.zoom = 1 + .1 * Math.sin(u * Math.PI) } else { const k = Math.min(vues.length - 1, Math.floor(t / debut * vues.length)); const cible = azDe(vues[k]); let da = cible - P.az; da -= Math.round(da / 6.28318) * 6.28318; P.az += da * Math.min(1, e * 7) } const f0 = P.e.v; P.temps(e); if (o.scene === 1) P.liens.length && v.seuils.forEach(s => s.v = 0) } else { if (!parti) { parti = true; P.az = o.scene === 0 ? az0 : P.az; if (o.scene === 1) P.tourneVers(P.e.v, 0, .8); P.cle = '' } v.zoom += (1 - v.zoom) * Math.min(1, e * 2); this.joueSolution(e, d); P.temps(e) } }
+        else { P.introT = Math.min(P.introT, 99); const lent = t < D * .28 ? .32 * (15 / D + .5) : 1; P.temps(e * (P.introT < 3 ? lent : 1)); P.az = az0 - .8 + t / D * Math.PI * 2 * (D > 40 ? 2 : 1); v.az = P.az; v.zoom = 1.12 - .16 * Math.cos(t / D * Math.PI * 2); if (t > gt && sol.length && !P.anims.length && t < D - 2) { const id = sol[gi++ % sol.length], g = P.N.groupes[id]; P.bouge(id, (P.e.g[id] + 1) % g.n, 2.2); gt = t + Math.max(2.4, D * .09) } } }
+      v.rend(dt); x.drawImage(v.r.domElement, 0, 0, W, H);
+      if (o.scene === 0) this.texte(x, W, H, o.textes[0], .15, Math.min(1, t * 1.5) * Math.min(1, (debut + .4 - t) * 2)); if (o.scene === 1) { this.texte(x, W, H, o.textes[1], .13, Math.min(1, t * 1.5) * Math.min(1, (debut + .4 - t) * 2)); const k = Math.min(vues.length - 1, Math.floor(t / debut * vues.length)); if (t < debut) this.texte(x, W, H, 'ABCD'[k], .86, 1, .13); else this.texte(x, W, H, 'ABCD'[bonne], .86, Math.min(1, (t - debut) * 2) * Math.min(1, (debut + 2.6 - t) * 2), .13) }
+      if (this.logo) this.titre(x, W, H, Math.min(1, Math.max(0, t - (D - 2.6))), .93, .56); const f = Math.min(1, t * 2.4, (D - t) * 2.4); if (f < 1) { x.globalAlpha = 1 - Math.max(0, f); x.fillStyle = '#' + v.T.ciel[2].map(q => Math.round(q * 255).toString(16).padStart(2, '0')).join(''); x.fillRect(0, 0, W, H); x.globalAlpha = 1 }
+      if (t >= D || this.stop) return fin(); requestAnimationFrame(pas) }; requestAnimationFrame(q => { der = q; pas(q) }) });
+    let r = null; if (rec) { await new Promise(k => { rec.onstop = k; rec.stop() }); if (son) son.fin(); if (!this.stop) { const b = new Blob(bouts, { type: ty.split(';')[0] }); r = { b, n: o.nom + (ty.includes('mp4') ? '.mp4' : '.webm') } } }
+    c.remove(); this.occupe = false; P.libreCam = lib; P.r = r0; this.cadrage(this.f); return r;
+  }
+}
