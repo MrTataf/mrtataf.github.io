@@ -1,0 +1,20 @@
+{
+  "name": "reaction-en-chaine",
+  "private": true,
+  "type": "module",
+  "version": "1.0.0",
+  "scripts": {
+    "niveaux": "node outils/verifier.mjs",
+    "test": "node --test tests/moteur.test.mjs",
+    "construire": "node outils/construire.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.2",
+    "mediabunny": "^1.66.8",
+    "planck": "^1.4.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

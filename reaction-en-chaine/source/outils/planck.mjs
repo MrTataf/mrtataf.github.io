@@ -1,0 +1,5 @@
+// Branche le moteur physique sur nos propres sinus et cosinus (voir src/calcul.js).
+import { readFileSync } from 'node:fs'; import { build } from 'esbuild'; import { fileURLToPath } from 'node:url';
+const src = fileURLToPath(new URL('../src/calcul.js', import.meta.url));
+export const planck = { name: 'planck', setup(b) { b.onLoad({ filter: /planck[\\/]dist[\\/]planck\.mjs$/ }, a => { const t = readFileSync(a.path, 'utf8'), r = t.replace(/Math\.sin\b/g, '__sin').replace(/Math\.cos\b/g, '__cos').replace(/Math\.atan2\b/g, '__atan2'); if (r === t) throw Error('planck a changé'); return { contents: `import {sinus as __sin, cosinus as __cos, arctan2 as __atan2} from ${JSON.stringify(src)};\n` + r, loader: 'js' } }) } };
+export async function moteurNode() { const f = fileURLToPath(new URL(`../node_modules/.moteur-${process.pid}.mjs`, import.meta.url)); await build({ entryPoints: [fileURLToPath(new URL('../src/moteur.js', import.meta.url))], bundle: true, format: 'esm', outfile: f, plugins: [planck], logLevel: 'error' }); const m = await import(f); try { (await import('node:fs')).unlinkSync(f) } catch { } return m }
