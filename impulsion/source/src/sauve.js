@@ -1,0 +1,4 @@
+// Sauvegarde locale, versionnée. Rien ne part sur Internet.
+const K = 'impulsion'; const V0 = () => ({ v: 1, n: {}, opt: { lang: (navigator.language || 'fr').startsWith('fr') ? 'fr' : 'en', mus: .7, eff: 1, amb: .7, asmr: 0, vib: 1, calme: matchMedia('(prefers-reduced-motion:reduce)').matches ? 1 : 0, sobre: 0, q: 'auto', visee: 2, sens: 1, inverse: 0, compare: 0, symboles: 0, vit: 1 }, st: { tirs: 0, reussis: 0, rebonds: 0, longue: 0, chaine: 0, billes: 0 }, su: {}, peau: 'cobalt', favs: [], dernier: null, film: null });
+let D; export function charger() { D = V0(); try { const s = JSON.parse(localStorage.getItem(K)); if (s && s.v === 1) D = { ...D, ...s, opt: { ...D.opt, ...s.opt }, st: { ...D.st, ...s.st } } } catch { } return D }
+export const sauver = () => { try { localStorage.setItem(K, JSON.stringify(D)) } catch { } };

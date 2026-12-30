@@ -1,0 +1,3 @@
+import { Scene } from './scene.js'; import { Machine } from './moteur.js'; import { NIVEAUX } from './niveaux.js'; import { PREUVES } from './preuves.js';
+const c = document.querySelector('canvas'); const s = new Scene(c, { garder: true }); s.taille(innerWidth, innerHeight, 1);
+window.montre = (id, t, k = 'ref', zoom) => { const n = NIVEAUX.find(q => q.id === id), r = PREUVES[id][k], m = new Machine(n, { a: r[0], p: r[1] }).tout(); s.machine(m); s.lan.maj(r[0] * Math.PI / 180, r[1], 0); s.avancer(.016); for (let i = 0; i < t * 60; i++) { s.effets(i / 60, (i + 1) / 60); s.avancer(1 / 60) } s.image(t * 60); Object.assign(s.c, zoom ? { x: zoom[0], y: zoom[1], v: zoom[2] } : s.cadre([-.75, -1.4, 10.75, 16.7])); s.c.el = .05; s.rendre(); return m.fini };

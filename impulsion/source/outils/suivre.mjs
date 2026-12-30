@@ -1,0 +1,3 @@
+// node outils/suivre.mjs 1-14 -7 .5 : raconte un tir et le dessine dans /tmp/plan-<id>.svg
+import { writeFileSync } from 'node:fs'; import { moteurNode } from './planck.mjs'; import { plan } from './dessin.mjs'; const M = await moteurNode(), { NIVEAUX } = await import('../src/niveaux.js'), [, , id, a, p] = process.argv, n = NIVEAUX.find(q => q.id === id), m = new M.Machine(n, { a: +a, p: +p }).tout();
+console.log(m.fini, m.ev.map(e => `${e.t.toFixed(2)} ${e.n}${e.i ?? ''}`).join(' | ')); writeFileSync(`/tmp/plan-${id}.svg`, plan(M, n, [{ a: +a, p: +p }])); m.images.forEach((f, i) => i % 15 || console.log((i / 60).toFixed(2), Array.from(f.slice(0, 12)).map(x => x.toFixed(2)).join(' ')))
