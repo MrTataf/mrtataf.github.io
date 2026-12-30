@@ -159,5 +159,12 @@
   "mot": "Le temps s’est arrêté, à toi de le distribuer",
   "genre": "Énigmes",
   "texte": "Un monde figé en plein geste, et un sablier pour lui rendre quelques secondes. Trois pour un pont, deux pour une fleur… et le village reprend ses couleurs. Dix maquettes à réveiller, sans jamais se presser."
+ },
+ {
+  "id": "ordre-parfait",
+  "nom": "L’Ordre Parfait",
+  "mot": "Le chaos entre, la perfection ressort",
+  "genre": "Tri et automatisation",
+  "texte": "Cent billes en vrac d’un côté, un ordre parfait de l’autre. Ouvre les bons aiguillages, trace tes circuits de verre et de laiton, puis apprends à ta machine à trier toute seule. 15 niveaux, un bac à sable, des mosaïques de billes et un studio pour filmer."
  }
 ]
