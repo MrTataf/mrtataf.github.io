@@ -166,5 +166,12 @@
   "mot": "Le chaos entre, la perfection ressort",
   "genre": "Tri et automatisation",
   "texte": "Cent billes en vrac d’un côté, un ordre parfait de l’autre. Ouvre les bons aiguillages, trace tes circuits de verre et de laiton, puis apprends à ta machine à trier toute seule. 15 niveaux, un bac à sable, des mosaïques de billes et un studio pour filmer."
+ },
+ {
+  "id": "pupitre",
+  "nom": "Pupitre",
+  "mot": "Prends les commandes de l’usine",
+  "genre": "Simulation",
+  "texte": "Une usine d’aliments pour animaux, du camion de grain au granulé, et toi aux commandes. Lance les fabrications, surveille la balance et les presses, charge les camions à l’heure. Le pupitre et l’usine en 3D bougent ensemble, de jour comme de nuit. 10 missions, des postes de 8 heures à tenir et un studio pour filmer."
  }
 ]

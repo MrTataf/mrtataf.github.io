@@ -1,0 +1,13 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>PUPITRE</title>
+<meta name="description" content="Une usine. Des centaines de machines. Un seul maître aux commandes."><meta property="og:title" content="PUPITRE"><meta property="og:description" content="Prends les commandes d'une usine."><meta property="og:image" content="https://mrtataf.github.io/pupitre/partage.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0e1a1d"><meta name="color-scheme" content="dark"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="mona.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head><body>
+<i id="mesure" style="position:fixed;visibility:hidden;width:0;height:env(safe-area-inset-top,0px)"></i>
+<main id="scene"><div id="c3d"><canvas id="vue"></canvas><div id="balises"></div></div><div id="csyn" hidden><svg id="syn" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Synoptique"></svg></div></main>
+<section id="accueil" hidden><h1>PUPITRE</h1><div id="acbas"><nav id="menu"></nav><div id="signe"><span>MrTataf</span><span id="ver"></span><button id="bautres"></button></div></div></section>
+<section id="jeu" hidden><header><button class="ic" id="bmenu"></button><div id="heure"><b></b><span></span></div><div id="but"></div><button class="ic" id="bpause"></button><button id="bvit"></button></header>
+<div id="guide" hidden></div><div id="zones"></div><nav id="nav"></nav></section>
+<div id="film" hidden><button id="bpasse"></button><h1 id="ftitre">PUPITRE</h1></div>
+<aside id="feuille" hidden><header><h2></h2><button class="ic" id="bferme"></button></header><div id="corps"></div></aside>
+<section id="ecran" hidden></section><div id="bulle" role="status"></div><div id="charge"><b>PUPITRE</b><i></i></div>
+<script src="jeu.js"></script></body></html>
