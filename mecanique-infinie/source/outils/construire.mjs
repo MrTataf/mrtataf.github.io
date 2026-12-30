@@ -1,0 +1,10 @@
+// npm run construire : assemble le jeu dans ../
+import { build } from 'esbuild'; import { copyFileSync, readFileSync, writeFileSync } from 'node:fs'; import { createHash } from 'node:crypto';
+const r = new URL('..', import.meta.url).pathname, s = r + '../', v = JSON.parse(readFileSync(r + 'package.json')).version.split('.').slice(0, 2).join('.'); if (!readFileSync(r + 'src/jeu.js', 'utf8').includes(`VERSION = '${v}'`)) throw Error('VERSION différente dans src/jeu.js');
+await build({ entryPoints: [r + 'src/jeu.js'], bundle: true, minify: !process.env.LISIBLE, target: 'es2022', outfile: s + 'jeu.js', legalComments: 'none' });
+for (const f of ['index.html', 'style.css']) copyFileSync(r + 'src/' + f, s + f); copyFileSync(r + 'node_modules/@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2', s + 'titre.woff2'); copyFileSync(r + 'node_modules/@fontsource-variable/outfit/files/outfit-latin-wght-normal.woff2', s + 'texte.woff2');
+const F = ['./', 'index.html', 'style.css', 'jeu.js', 'titre.woff2', 'texte.woff2', 'vignettes.webp', 'manifest.json', 'icon-192.png', 'icon-512.png'], h = createHash('md5');
+writeFileSync(s + 'manifest.json', JSON.stringify({ id: './', name: 'MÉCANIQUE INFINIE', short_name: 'Mécanique', description: 'Construis. Automatise. Optimise. Contemple.', lang: 'fr', start_url: './', scope: './', display: 'fullscreen', display_override: ['fullscreen', 'standalone'], orientation: 'any', background_color: '#120904', theme_color: '#120904', categories: ['games', 'simulation'], icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }));
+for (const f of F.slice(1)) try { h.update(readFileSync(s + f)) } catch { console.log('manque', f) }
+writeFileSync(s + 'sw.js', readFileSync(r + 'src/sw.js', 'utf8').replace('__V__', h.digest('hex').slice(0, 10)).replace('__F__', JSON.stringify(F)));
+console.log('version', v, Math.round(readFileSync(s + 'jeu.js').length / 1024) + ' Ko');
