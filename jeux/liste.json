@@ -110,5 +110,12 @@
   "mot": "Un seul geste, des milliers de possibilités",
   "genre": "Tir et physique",
   "texte": "Un seul geste : tu vises, tu lances, et tu ne contrôles plus rien. La bille rebondit, réveille des ressorts, des dominos, une catapulte, et libère d’autres billes. 30 tableaux en marqueterie, un jardin plein de fleurs et de cascades, des replays et un studio pour filmer tes plus beaux tirs."
+ },
+ {
+  "id": "bounce-fever",
+  "nom": "BOUNCE FEVER",
+  "mot": "Un tir, mille rebonds",
+  "genre": "Arcade à billes",
+  "texte": "Vise, lâche la bille et regarde-la tout faire voler. Chaque cible touchée joue une note, la fièvre monte, et la dernière dorée fait exploser le tableau. Trois machines à billes pour commencer : une fleur géante, une grande roue qui tourne et une ville au néon."
  }
 ]
