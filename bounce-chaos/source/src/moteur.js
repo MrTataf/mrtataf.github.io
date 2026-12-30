@@ -147,7 +147,7 @@ export class Monde {
   // Quand toutes les cibles rouges d'une phase sont détruites, le tableau se transforme ; après la dernière phase, c'est gagné.
   phases_() {
     for (const e of this.E) if (e.gen && e.vif && this.vol && (this.tick - e.ne) % e.gen.per === e.gen.per - 1) { const m = e.gen.L[this.c.gen = ((this.c.gen || 0) + 1) % e.gen.L.length]; if (!this.E.some(q => q.vif && q.m === m)) { this.ajouter(m, 1); this.emet('pousse', { x: m.x, y: m.y }); this.grille() } }
-    if (this.fini || !this.vol || this.E.some(e => e.vif && e.or)) return;
+    if (this.fini || !this.vol || this.E.some(e => e.vif && (e.or || (this.cfg.tab.tout && !e.solide && !e.sens)))) return;
     if (this.phase < this.phases) { this.phase++; for (const e of this.E) if (e.vif && e.phf < this.phase) { e.vif = false; this.emet('boom', { x: e.x, y: e.y, R: .8, prof: 9, src: 'fin' }) } this.poser(this.phase); this.grille(); this.emet('phase', { p: this.phase }); return }
     this.fini = 'gagne'; this.finT = this.tick; this.emet('gagne', {}); let k = 0; const L = this.E.filter(e => e.vif && !e.solide && !e.sens); L.sort((a, b) => b.y - a.y || a.x - b.x); const p = Math.max(1, Math.min(7, Math.floor(420 / Math.max(1, L.length)))); for (const e of L) this.R.push({ t: this.tick + 40 + k++ * p, q: 'fin', i: e.i });
   }

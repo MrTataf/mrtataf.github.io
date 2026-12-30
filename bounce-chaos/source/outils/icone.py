@@ -1,0 +1,14 @@
+# python3 outils/icone.py : fabrique les icônes et l'image de partage avec le moteur de rendu du jeu (serveur sur le port 8123)
+import time, base64, io
+from playwright.sync_api import sync_playwright
+from PIL import Image
+JS = '''([t,k,part])=>{const {sc,Monde,tableau}=BC;window.MANUEL=1;BC.J.occupe=true;const E=[];for(let i=0;i<10;i++){const a=i*Math.PI/5+.3;E.push({k:i%5==0?'or':i%5==2?'x':'n',x:5+Math.cos(a)*3.1,y:8+Math.sin(a)*3.1,r:i%5==0?.62:.5,hp:1})}
+const M=part?new Monde({tab:tableau('spirale'),graine:4,am:{dedouble:3,meche:2,arc:2,chaine:2,couvee:2},billes:9}):new Monde({tab:{monde:'atelier',billes:3,E},graine:1,am:{volt:0}});sc.q=1;sc.partic=1;sc.doux=0;sc.vider();sc.regarder(M);
+if(part){sc.taille(t,k,1,0,0,11);M.tick=1;M.tirer(120);for(let i=0;i<190;i++){for(let j=0;j<4;j++)M.tic();for(const e of M.ev)sc.evenement(e,M);M.ev.length=0;if(i>160)sc.image(M,.0167,{angle:120})}}
+else{sc.taille(2300,2300,1);Object.assign(sc.cam,{x:5,y:8,k:1,tx:5,ty:8,tk:1});sc.cy=8;M.B=[{id:3,x:5,y:8,vx:0,vy:0,r:1.62,gen:0,charge:0,furie:0,comete:0}];sc.col=[.10,.68,.86];sc.en=.12;for(const [i,j] of [[0,.3],[5,.9]]){const e=M.E[i];sc.arcs.push({x:5+(e.x-5)*.5,y:8+(e.y-8)*.5,x2:e.x,y2:e.y,t:0,d:9,g:j*40,w:.42})}sc.lampe(7,6,5,[.4,.8,1.6],.6,9);sc.lampe(2.5,10,5,[1.6,.6,.2],.7,9);sc.image(M,.016,{sansLanceur:true,nu:true,angle:0})}
+return sc.cv.toDataURL('image/png')}'''
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']); g = b.new_page(viewport={'width': 600, 'height': 600}); g.goto('http://localhost:8123/bounce-chaos/'); g.wait_for_function('window.BC'); time.sleep(1); R = '../'
+    im = lambda a: Image.open(io.BytesIO(base64.b64decode(g.evaluate(JS, a).split(',')[1]))).convert('RGB')
+    g0 = im([1024, 0, 0]); u = 2300 / 16.35; cr = lambda l: g0.crop([round(1150 + s * l * u / 2) for s in (-1, -1, 1, 1)]); i = cr(7.7); i.resize((512, 512), 1).save(R + 'icon-512.png', optimize=True); i.resize((192, 192), 1).save(R + 'icon-192.png', optimize=True); cr(9.4).resize((512, 512), 1).save(R + 'icon-maskable.png', optimize=True)
+    g = b.new_page(viewport={'width': 1200, 'height': 630}, locale='fr-FR'); g.goto('http://localhost:8123/bounce-chaos/'); g.wait_for_function('window.BC'); time.sleep(1.5); g.evaluate("()=>{document.querySelector('#menu').style.display='none';document.querySelector('#signe').style.display='none';document.querySelector('#accueil').style.justifyContent='center';document.querySelector('#accueil').style.background='#0d070955';const v=document.querySelector('#vue');v.style.inset='auto';v.style.height='1800px';v.style.top='-560px';v.style.left=0}"); g.evaluate(JS, [1200, 1800, 1]); g.wait_for_timeout(300); g.screenshot(path=R + 'partage.jpg', type='jpeg', quality=86); b.close()
