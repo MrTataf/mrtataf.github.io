@@ -117,5 +117,12 @@
   "mot": "Un tir, mille rebonds",
   "genre": "Arcade à billes",
   "texte": "Vise, lâche la bille et regarde-la tout faire voler. Chaque cible touchée joue une note, la fièvre monte, et la dernière dorée fait exploser le tableau. Trois machines à billes pour commencer : une fleur géante, une grande roue qui tourne et une ville au néon."
+ },
+ {
+  "id": "bounce-chaos",
+  "nom": "BOUNCE CHAOS",
+  "mot": "Une bille au départ, le chaos à l’arrivée",
+  "genre": "Billes et pouvoirs",
+  "texte": "Au départ, une seule bille. Après chaque tableau, tu choisis un pouvoir : elle se dédouble, explose, lance des éclairs, ouvre un trou noir… et tout se combine. 10 tableaux, un gardien mécanique à abattre, un laboratoire pour tout essayer et un studio pour filmer le chaos."
  }
 ]
