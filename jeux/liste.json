@@ -131,5 +131,12 @@
   "mot": "Chaque rebond est une note",
   "genre": "Machines musicales",
   "texte": "Ici, ce sont les billes qui jouent de la musique, pour de vrai. Remets les lames dans le bon ordre, règle l’élan, lance la bille et écoute. 15 machines à accorder, un compositeur qui transforme tes airs en machines, et un studio pour les filmer."
+ },
+ {
+  "id": "monde-de-poche",
+  "nom": "Monde de Poche",
+  "mot": "Un village vivant dans une sphère de verre",
+  "genre": "Construction et contemplation",
+  "texte": "Une île, deux habitants, et tout un village à faire naître dans une boule de verre. On bâtit, on sème, on regarde la neige tomber et les fenêtres s’allumer. Chacun a son prénom, son métier, ses amis. Et un studio pour filmer tout ça."
  }
 ]

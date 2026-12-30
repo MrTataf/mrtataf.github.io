@@ -1,0 +1,13 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Monde de Poche</title>
+<meta name="description" content="Une sphère de verre, une île, deux habitants. Fais naître un village qui vit tout seul."><meta property="og:title" content="Monde de Poche"><meta property="og:description" content="Le bonheur tient parfois dans une petite sphère."><meta property="og:image" content="https://mrtataf.github.io/monde-de-poche/partage.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0d0806"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="titre.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="vue"></canvas><div id="voile"></div><div id="cadre" hidden></div><div id="bulles"></div>
+<section id="accueil" class="ecran" hidden><header><h1>Monde de Poche</h1><p id="sous"></p></header><nav id="menu"></nav><div id="signe"><span>MrTataf</span><span id="ver"></span><button id="bautres"></button></div></section>
+<section id="jeu" class="ecran" hidden><div id="haut"><button id="res" class="v"></button><div id="droite"><button id="temps" class="v"></button><button id="vit" class="ic v"></button></div></div><button id="but" class="v" hidden></button><div id="hist" hidden><button class="ic v" id="ban" aria-label="Annuler"></button><button class="ic v" id="bre" aria-label="Refaire"></button></div><div id="grandt" hidden></div><nav id="bas"><button class="ic v" id="bmaison" aria-label="Accueil"></button><button class="ic v" id="boeil" aria-label="Contempler"></button><button class="ic v" id="bpouv" aria-label="Pouvoirs"><b id="nl"></b></button><button class="ic v" id="bbat" aria-label="Construire"></button></nav><div id="plateau" class="v" hidden></div><div id="barre" class="v" hidden></div></section>
+<div id="fil"></div><aside id="fiche" class="v" hidden></aside>
+<section id="calme" class="ecran" hidden><button class="ic v" id="bcalme" aria-label="Fermer"></button><div id="regl" class="v" hidden></div></section>
+<section id="feuille" hidden><header><button class="ic" id="bfeuille" aria-label="Fermer"></button><h2 id="ftitre"></h2></header><div id="fcorps"></div></section>
+<div id="boite" hidden></div><div id="eclat" hidden></div>
+<div id="charge"><i></i></div>
+<script src="jeu.js"></script></body></html>

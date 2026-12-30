@@ -1,0 +1,30 @@
+{
+  "name": "monde-de-poche",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "description": "",
+  
+  "directories": {
+    "test": "node --test tests/sim.test.mjs",
+    "construire": "node outils/construire.mjs",
+    "labo": "esbuild src/labo.js --bundle --outfile=src/labo.out.js"
+  },
+  "scripts": {
+    "test": "node --test tests/sim.test.mjs",
+    "construire": "node outils/construire.mjs",
+    "labo": "esbuild src/labo.js --bundle --outfile=src/labo.out.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "mediabunny": "^1.66.8",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@fontsource/alegreya-sans": "^6.0.1",
+    "@fontsource/almendra": "^6.0.0",
+    "esbuild": "^0.28.2"
+  }
+}
