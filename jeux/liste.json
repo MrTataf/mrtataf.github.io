@@ -173,5 +173,12 @@
   "mot": "Prends les commandes de l’usine",
   "genre": "Simulation",
   "texte": "Une usine d’aliments pour animaux, du camion de grain au granulé, et toi aux commandes. Lance les fabrications, surveille la balance et les presses, charge les camions à l’heure. Le pupitre et l’usine en 3D bougent ensemble, de jour comme de nuit. 10 missions, des postes de 8 heures à tenir et un studio pour filmer."
+ },
+ {
+  "id": "zip",
+  "nom": "ZIP",
+  "mot": "Une pièce à la fois, dans le bon ordre",
+  "genre": "Réflexion",
+  "texte": "Un coffret plein de pièces emboîtées, en bois, en cristal, en sucre ou en néon. Fais-les glisser dehors dans le bon ordre, jusqu’à la dernière. 1 500 niveaux, 15 univers, des plateaux géants de près de 500 pièces, des objets cachés au fond des coffrets et un studio pour filmer tes plus belles cascades."
  }
 ]
