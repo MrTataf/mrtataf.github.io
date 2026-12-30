@@ -12,7 +12,7 @@ node outils/voir.mjs # plan des tableaux et trajectoires dans /tmp/plan.png
 ```
 Changer `version` dans package.json **et** `VERSION` dans src/jeu.js.
 
-## État réel (version 0.3 : monde 1 complet, étape 16 de la méthode)
+## État réel (version 0.5 : monde 1 complet, étape 16 de la méthode)
 | Partie | État |
 |---|---|
 | Moteur physique, visée, tirs, score, récupérateur | Terminé, 19 tests automatiques |
@@ -35,7 +35,7 @@ Suite prévue : retour de François sur le plaisir de jeu → monde 2, La Fête 
 - **Moteur maison** plutôt que Rapier ou Box2D (`src/physique.js`, 240 pas/s) : instant exact de chaque contact, seulement + − × ÷ √, sinus et cosinus maison. Même tir = même résultat sur tous les appareils, sans rien à télécharger. Jamais de Math.sin/cos/atan2 dans physique.js ni partie.js.
 - `partie.js` ne connaît ni l'écran ni le son : il produit des événements. Ralentis et avance rapide changent seulement la vitesse à laquelle on lit les pas.
 - Un tir = [angle en 1/20 de degré, numéro du pas, fever]. Une partie entière tient en quelques nombres : base des replays, classements et vidéos.
-- La ligne de visée exécute la vraie physique sur une copie. On vise en posant le doigt là où la bille doit passer.
+- La ligne de visée exécute la vraie physique sur une copie. On vise en posant le doigt là où la bille doit passer (Directe), en glissant (Douce, Fine), ou en maintenant la moitié gauche ou droite de l'écran (Gauche / droite).
 - Suspense : une copie joue 110 pas d'avance. Impact certain ou frôlement (moins de 0,16 unité) de la dernière dorée → ralenti. La victoire n'est jamais déclenchée avant le contact réel.
 - Bille coincée 1,25 s : les cibles allumées autour disparaissent ; si rien ne la retient, elle est rappelée. 45 s maximum par tir.
 - Peu de texte à l’écran : la jauge FEVER est dessinée par les ampoules de la machine et par le portrait du compagnon.
