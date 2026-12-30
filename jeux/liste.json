@@ -124,5 +124,12 @@
   "mot": "Une bille au départ, le chaos à l’arrivée",
   "genre": "Billes et pouvoirs",
   "texte": "Au départ, une seule bille. Après chaque tableau, tu choisis un pouvoir : elle se dédouble, explose, lance des éclairs, ouvre un trou noir… et tout se combine. 10 tableaux, un gardien mécanique à abattre, un laboratoire pour tout essayer et un studio pour filmer le chaos."
+ },
+ {
+  "id": "orchestre-du-chaos",
+  "nom": "ORCHESTRE DU CHAOS",
+  "mot": "Chaque rebond est une note",
+  "genre": "Machines musicales",
+  "texte": "Ici, ce sont les billes qui jouent de la musique, pour de vrai. Remets les lames dans le bon ordre, règle l’élan, lance la bille et écoute. 15 machines à accorder, un compositeur qui transforme tes airs en machines, et un studio pour les filmer."
  }
 ]
