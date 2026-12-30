@@ -105,13 +105,6 @@
   "texte": "Un vide, un mur, une rivière : ton héros marche droit devant lui, à toi de lui bâtir un passage. Planches, piliers, nacelles, ponts qui se changent en escalier : 20 maquettes à résoudre, un bac à sable et un studio pour filmer tes constructions."
  },
  {
-  "id": "mecanisme",
-  "nom": "MÉCANISME",
-  "mot": "Chaque secret en dissimule un autre",
-  "genre": "Boîtes à énigmes en 3D",
-  "texte": "Un inventeur disparu, une boîte sans clé. Tourne, tire, dévisse, déplie : tout se manipule au doigt, et chaque boîte se change en autre chose. 3 grandes boîtes à ouvrir, un œil qui voit l’encre invisible et un studio pour filmer leurs métamorphoses."
- },
- {
   "id": "impulsion",
   "nom": "IMPULSION",
   "mot": "Un seul geste, des milliers de possibilités",
