@@ -110,5 +110,12 @@
   "mot": "Chaque secret en dissimule un autre",
   "genre": "Boîtes à énigmes en 3D",
   "texte": "Un inventeur disparu, une boîte sans clé. Tourne, tire, dévisse, déplie : tout se manipule au doigt, et chaque boîte se change en autre chose. 3 grandes boîtes à ouvrir, un œil qui voit l’encre invisible et un studio pour filmer leurs métamorphoses."
+ },
+ {
+  "id": "impulsion",
+  "nom": "IMPULSION",
+  "mot": "Un seul geste, des milliers de possibilités",
+  "genre": "Tir et physique",
+  "texte": "Un seul geste : tu vises, tu lances, et tu ne contrôles plus rien. La bille rebondit, réveille des ressorts, des dominos, une catapulte, et libère d’autres billes. 15 tableaux en marqueterie, des replays et un studio pour filmer tes plus beaux tirs."
  }
 ]
