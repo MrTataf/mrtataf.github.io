@@ -152,5 +152,12 @@
   "mot": "40 jeux de cartes et un roguelite",
   "genre": "Jeux de cartes",
   "texte": "Trente solitaires, la belote, la coinche, la dame de pique, le président… contre des adversaires qui réfléchissent sans tricher. Et Joker Infinity : une aventure où l’ordre de tes jokers réveille des résonances."
+ },
+ {
+  "id": "secondes-perdues",
+  "nom": "Les Secondes Perdues",
+  "mot": "Le temps s’est arrêté, à toi de le distribuer",
+  "genre": "Énigmes",
+  "texte": "Un monde figé en plein geste, et un sablier pour lui rendre quelques secondes. Trois pour un pont, deux pour une fleur… et le village reprend ses couleurs. Dix maquettes à réveiller, sans jamais se presser."
  }
 ]
