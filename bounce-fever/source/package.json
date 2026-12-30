@@ -1,0 +1,18 @@
+{
+  "name": "bounce-fever",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "scripts": {
+    "dessiner": "node outils/dessiner.mjs",
+    "valider": "node outils/valider.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "construire": "node outils/construire.mjs"
+  },
+  "dependencies": {
+    "@fontsource/shrikhand": "*",
+    "@fontsource-variable/figtree": "*",
+    "three": "^0.188.0"
+  },
+  "devDependencies": { "esbuild": "^0.28.2" }
+}

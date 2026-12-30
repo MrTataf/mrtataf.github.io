@@ -1,0 +1,10 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>BOUNCE FEVER</title>
+<meta name="description" content="Un tir. Mille rebonds. Vise, lâche la bille et fais monter la fièvre."><meta property="og:title" content="BOUNCE FEVER"><meta property="og:description" content="Un tir. Mille rebonds."><meta property="og:image" content="https://mrtataf.github.io/bounce-fever/partage.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#1a0c33"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preload" href="titre.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"></head><body>
+<canvas id="vue"></canvas><canvas id="dessus"></canvas><div id="toucher"></div>
+<section id="accueil" hidden><h1 id="logo" aria-label="Bounce Fever"></h1><p id="slogan"></p><nav><button id="bjouer" class="gros"></button><div class="rang"><button id="btab" class="petit"></button><button id="breg" class="petit"></button></div></nav><div id="signe"><span>MrTataf</span><span id="ver"></span><button id="bautres"></button></div></section>
+<section id="jeu" hidden><header><button id="bmaison" class="rond" aria-label="Accueil"></button><div class="cpt" id="ors"></div><div id="score">0</div><div class="cpt" id="billes"></div></header>
+<footer><button id="bfever" aria-label="Fever"><canvas width="168" height="168"></canvas></button><button id="btir" aria-label="Tirer"></button><div id="molette" role="slider" aria-label="Réglage fin" tabindex="0"><i></i></div></footer></section>
+<div id="grand" aria-hidden="true"></div><div id="feuille" hidden></div><div id="relecture" hidden></div>
+<div id="charge"><i></i><i></i><i></i></div><script src="jeu.js"></script></body></html>

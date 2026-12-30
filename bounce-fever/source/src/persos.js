@@ -1,0 +1,33 @@
+// Les personnages : petites figurines perchées sur le lanceur. humeur : repos | vise | suit | joie | peur | triste
+import * as THREE from 'three'; import { pre, uni, tour, boule, anneau, extr, etoile, poly, gelule, matiere, T } from './matiere.js';
+const N = '#1b1230', yeux = (g, d, y, z, r, m) => [-1, 1].map(s => { const o = new THREE.Group(); o.position.set(s * d, y, z); const blanc = new THREE.Mesh(uni([pre(boule(r, 0, 0, 0, 16).scale(1, 1.2, .5), '#fffdf5', 0, .25, .35)]), m), p = new THREE.Mesh(uni([pre(boule(r * .58, 0, 0, r * .36, 14).scale(1, 1.2, .5), N, 0, .15), pre(boule(r * .2, r * .2, r * .3, r * .5, 8), '#ffffff', 0, .2, 1)]), m); o.add(blanc, p); o.p = p; g.add(o); return o });
+const F = {
+  spark(m) { // une ampoule sur ressort, filament en éclair
+    const g = new THREE.Group(), c = new THREE.Group(); g.add(c); c.position.y = .52;
+    c.add(new THREE.Mesh(uni([pre(tour([[0, -.62], [.12, -.6], [.2, -.5], [.215, -.3], [.19, -.26]], 20).rotateX(-Math.PI / 2), '#e0a94a', 1, .28), pre(new THREE.TorusGeometry(.205, .025, 8, 20).rotateX(Math.PI / 2).translate(0, -.36, 0), '#8a5a1c', 1, .35), pre(new THREE.TorusGeometry(.205, .025, 8, 20).rotateX(Math.PI / 2).translate(0, -.47, 0), '#8a5a1c', 1, .35)]), m));
+    const v = new THREE.Mesh(uni([pre(new THREE.LatheGeometry([[.19, -.28], [.24, -.18], [.38, .02], [.42, .2], [.36, .4], [.2, .54], [0, .58]].map(p => new THREE.Vector2(...p)), 28), '#ffd23f', .05, .1, .5)]), m); c.add(v);
+    const a = new THREE.Mesh(pre(extr(poly([[.06, .34], [-.1, .08], [0, .08], [-.05, -.12], [.12, .16], [.02, .16], [.13, .34]]), .05, 0, .012), '#fff9d8', 0, .3, 1.4), m); a.position.set(0, .55, 0); c.add(a); const br = [-1, 1].map(s => { const b = new THREE.Mesh(uni([pre(gelule(.035, .2).translate(s * .14, 0, 0), '#e0a94a', 1, .3), pre(boule(.07, s * .3, 0, 0, 12), '#ffd23f', .1, .2, .4)]), m); b.position.set(s * .34, -.05, .08); c.add(b); return b });
+    return { g, c, br, yx: yeux(c, .15, .2, .35, .115, m), bouche: [0, .02, .39], plus: t => { a.scale.setScalar(1 + Math.sin(t * 9) * .06) } };
+  },
+  nova(m) { // une comète ronde à crinière de flammes
+    const g = new THREE.Group(), c = new THREE.Group(); g.add(c); c.position.y = .42; const cr = new THREE.Group(); c.add(cr); const L = []; for (let i = 0; i < 11; i++) { const a = Math.PI * (i / 10) * 1.3 - Math.PI * .15, r = .36 + (i % 2) * .05, q = new THREE.ConeGeometry(.12, .36 + (i % 2) * .14, 7).translate(0, .16, 0).rotateZ(a - Math.PI / 2); L.push(pre(q.translate(Math.cos(a) * r * .85, Math.sin(a) * r * .85, -.08), i % 2 ? '#ff8a1f' : '#ffd23f', 0, .4, .7)) } cr.add(new THREE.Mesh(uni(L), m));
+    c.add(new THREE.Mesh(uni([pre(boule(.4, 0, 0, 0, 28), '#e8336d', .05, .22, .22), pre(boule(.2, 0, -.14, .27, 18).scale(1.1, .8, .7), '#ffb3c4', 0, .4, .1), pre(boule(.06, -.27, -.05, .28, 10), '#ff7f9f', 0, .5, .3), pre(boule(.06, .27, -.05, .28, 10), '#ff7f9f', 0, .5, .3)]), m));
+    const br = [-1, 1].map(s => { const b = new THREE.Mesh(uni([pre(boule(.1, s * .06, 0, 0, 12), '#e8336d', .05, .3, .2)]), m); b.position.set(s * .42, -.12, .1); c.add(b); return b }); return { g, c, br, yx: yeux(c, .15, .09, .32, .12, m), bouche: [0, -.14, .42], plus: t => { cr.scale.set(1 + Math.sin(t * 11) * .035, 1 + Math.sin(t * 13 + 1) * .06, 1) } };
+  },
+  duo(m) { // deux billes jumelles reliées par un ressort : un seul esprit, deux têtes
+    const g = new THREE.Group(), c = new THREE.Group(); g.add(c); c.position.y = .36; const A = new THREE.Group(), B = new THREE.Group(); c.add(A, B); A.position.set(-.3, 0, 0); B.position.set(.3, .06, 0);
+    const corps = (k, k2) => new THREE.Mesh(uni([pre(boule(.31, 0, 0, 0, 26), k, .05, .12, .25), pre(new THREE.TorusGeometry(.3, .035, 8, 28).rotateY(Math.PI / 2).rotateZ(.35).translate(0, 0, -.02), k2, .8, .25)]), m); A.add(corps('#17c3d6', '#ffe08a')); B.add(corps('#ff6a4d', '#ffe08a')); const P = []; for (let i = 0; i <= 40; i++) { const u = i / 40, a = u * T * 5; P.push(new THREE.Vector3(-.25 + u * .5, Math.cos(a) * .07 - .12, Math.sin(a) * .07)) } c.add(new THREE.Mesh(pre(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P), 70, .02, 5), '#dfe8f5', 1, .25), m));
+    const y1 = yeux(A, .1, .08, .25, .088, m), y2 = yeux(B, .1, .08, .25, .088, m); return { g, c, br: [], yx: [...y1, ...y2], tetes: [A, B], bouche: null, plus: (t, j) => { A.position.y = Math.sin(t * 3.2) * .05 + j * Math.abs(Math.sin(t * 9)) * .3; B.position.y = .05 + Math.sin(t * 3.2 + Math.PI) * .05 + j * Math.abs(Math.cos(t * 9)) * .3; A.rotation.z = Math.sin(t * 2) * .1; B.rotation.z = -Math.sin(t * 2 + 1) * .1 } };
+  }
+};
+export const PERSOS = ['spark', 'nova', 'duo'], TEINTE = { spark: ['#ffd23f', '#ff9d1f'], nova: ['#ff4d7e', '#ffb13d'], duo: ['#22d3e6', '#ff6a4d'] };
+export const BILLE = { spark: ['#ffffff', '#5fdcff'], nova: ['#ffffff', '#ff5fa0'], duo: ['#35e6f5', '#ff7a5c'] }; // couleurs de la bille : jamais celles des cibles dorées
+export class Perso {
+  constructor(nom) { this.nom = nom; const m = this.m = matiere(false); Object.assign(this, F[nom](m)); this.humeur = 'repos'; this.t = Math.random() * 9; this.saut = 0; this.cl = 2; this.rx = this.ry = 0; if (this.bouche) { this.bo = new THREE.Mesh(pre(new THREE.TorusGeometry(.065, .02, 6, 14, Math.PI).rotateZ(Math.PI), N, 0, .5), m); this.bo.position.set(...this.bouche); this.c.add(this.bo) } }
+  reagir(h, d = 1.2) { this.humeur = h; this.fin = this.t + d }
+  anime(dt, vx, vy) { // (vx, vy) : direction du regard
+    this.t += dt; const t = this.t, h = this.fin > t ? this.humeur : 'repos', joie = h === 'joie' ? 1 : 0, peur = h === 'peur' ? 1 : 0, triste = h === 'triste' ? 1 : 0; this.saut += (joie - this.saut) * Math.min(1, dt * 10); const k = Math.min(1, dt * 9); this.rx += (vx - this.rx) * k; this.ry += (vy - this.ry) * k;
+    const hop = Math.abs(Math.sin(t * 8)) * .42 * this.saut, r = Math.sin(t * 2.6) * .025; this.g.position.y = (this.y0 || 0) + hop; const sq = 1 + r - (hop < .06 && this.saut > .5 ? .13 : 0) - triste * .1 - peur * .06; this.c.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)); this.c.rotation.set(-this.ry * .28 + triste * .22, this.rx * .5, Math.sin(t * 8) * .16 * this.saut + peur * Math.sin(t * 42) * .035 - this.rx * .08);
+    this.cl -= dt; const cli = this.cl < .12; if (this.cl < 0) this.cl = 1.6 + Math.random() * 3; for (const o of this.yx) { o.scale.set(1 + peur * .18, cli ? .12 : joie ? .85 : triste ? .7 : 1 + peur * .2, 1); o.p.position.set(this.rx * .035, this.ry * .035 - triste * .02, .02) } this.br.forEach((b, i) => { b.rotation.z = (i ? 1 : -1) * (this.saut * 1.1 + Math.sin(t * 2.6) * .1 - triste * .5) }); if (this.bo) { this.bo.rotation.z = triste || peur ? Math.PI : 0; this.bo.scale.set(1 + joie * .5, 1 + joie * .9, 1) } this.plus(t, this.saut)
+  }
+}
