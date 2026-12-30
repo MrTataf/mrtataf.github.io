@@ -138,5 +138,12 @@
   "mot": "Un village vivant dans une sphère de verre",
   "genre": "Construction et contemplation",
   "texte": "Une île, deux habitants, et tout un village à faire naître dans une boule de verre. On bâtit, on sème, on regarde la neige tomber et les fenêtres s’allumer. Chacun a son prénom, son métier, ses amis. Et un studio pour filmer tout ça."
+ },
+ {
+  "id": "mecanique-infinie",
+  "nom": "MÉCANIQUE INFINIE",
+  "mot": "Une bille, une machine, puis une usine",
+  "genre": "Construction de machines",
+  "texte": "Tout commence avec une bille et une rampe en bois. Relie des rails, ajoute un entonnoir, un looping, une grande roue… et ta petite machine devient une sculpture qui tourne toute seule. Un atelier à faire grandir, un bac à sable et un studio pour filmer."
  }
 ]
