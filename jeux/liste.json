@@ -145,5 +145,12 @@
   "mot": "Une bille, une machine, puis une usine",
   "genre": "Construction de machines",
   "texte": "Tout commence avec une bille et une rampe en bois. Relie des rails, ajoute un entonnoir, un looping, une grande roue… et ta petite machine devient une sculpture qui tourne toute seule. Un atelier à faire grandir, un bac à sable et un studio pour filmer."
+ },
+ {
+  "id": "card-universe",
+  "nom": "CARD UNIVERSE",
+  "mot": "40 jeux de cartes et un roguelite",
+  "genre": "Jeux de cartes",
+  "texte": "Trente solitaires, la belote, la coinche, la dame de pique, le président… contre des adversaires qui réfléchissent sans tricher. Et Joker Infinity : une aventure où l’ordre de tes jokers réveille des résonances."
  }
 ]
