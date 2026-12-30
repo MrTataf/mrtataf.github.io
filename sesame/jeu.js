@@ -4,7 +4,7 @@ import { MONDES } from './decor.js';
 import { FAMILLES, BUTS, hasard } from './enigmes.js';
 import { PORTES } from './niveaux.js';
 import * as S from './son.js';
-const VERSION = '1.3';
+const VERSION = '1.4';
 // Classement en ligne (Supabase). Mettre '' à la place de l'adresse pour tout couper : le bouton disparaît, le jeu marche pareil.
 const EN_LIGNE = 'https://wnslwzysltikdmxxqmop.supabase.co', CLE = 'sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6';
 const $ = s => document.querySelector(s), attendre = M.attendre, ETOILE = '<svg viewBox="0 0 24 24"><path d="M12 2l3 6.600 7 .8-5.200 4.800 1.400 7L12 17.700 5.800 21.200l1.400-7L2 9.400l7-.8z"/></svg>';

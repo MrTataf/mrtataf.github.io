@@ -79,7 +79,7 @@ svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-l
 <script src="moteur.js"></script><script src="niveaux.js"></script><script src="construction.js"></script>
 <script>
 'use strict';
-const VERSION='5.2', URLJ='https://mrtataf.github.io/bong-factory/';
+const VERSION='5.3', URLJ='https://mrtataf.github.io/bong-factory/';
 const API='https://wnslwzysltikdmxxqmop.supabase.co/rest/v1/rpc/usine_', CLE='sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6';
 const FR=(navigator.language||'').toLowerCase().startsWith('fr');
 const T=FR?{autres:'Autres jeux',jouer:'JOUER',regl:'RÉGLAGE',cons:'CONSTRUCTION',jour:'DÉFI DU JOUR',niv:'NIVEAUX',niveau:'NIVEAU',suite:'SUIVANT',re:'RÉESSAYER',monde:'ATELIER',part:'PARTAGER',pseudo:'TON PSEUDO',ok:'C’EST PARTI',sans:'Jouer sans classement',pris:'Déjà pris',court:'2 lettres minimum',reseau:'Pas de connexion',vide:'Personne n’a encore fini. À toi !',sur:'sur',proch:'Prochain défi dans',eff:'Supprimer mon pseudo',effok:'Supprimer ton pseudo et tes temps ?',rang:'CLASSEMENT',class:'CLASSEMENT',hors:'Classement indisponible hors connexion'}
@@ -92,7 +92,7 @@ let mode='e';const LV=()=>mode==='c'?CONSTRUCTION:NIVEAUX, ET=()=>sv[mode], totE
 
 /* ---------- sons ---------- */
 let ac,bruit,sortieA,dernier=0;
-function audio(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)();bruit=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const d=bruit.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;sortieA=ac.createGain();const cv=ac.createConvolver(),ib=ac.createBuffer(2,ac.sampleRate*1.6,ac.sampleRate);for(let c=0;c<2;c++){const z=ib.getChannelData(c);for(let i=0;i<z.length;i++)z[i]=(Math.random()*2-1)*Math.pow(1-i/z.length,3.5)}cv.buffer=ib;const w=ac.createGain();w.gain.value=.22;sortieA.connect(ac.destination);sortieA.connect(cv).connect(w).connect(ac.destination)}catch(e){}}
+function audio(){if(ac){if(ac.state==='suspended')ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:.08});bruit=ac.createBuffer(1,ac.sampleRate*.4,ac.sampleRate);const d=bruit.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;sortieA=ac.createGain();const cv=ac.createConvolver(),ib=ac.createBuffer(2,ac.sampleRate*1.6,ac.sampleRate);for(let c=0;c<2;c++){const z=ib.getChannelData(c);for(let i=0;i<z.length;i++)z[i]=(Math.random()*2-1)*Math.pow(1-i/z.length,3.5)}cv.buffer=ib;const w=ac.createGain();w.gain.value=.22;sortieA.connect(ac.destination);sortieA.connect(cv).connect(w).connect(ac.destination)}catch(e){}}
 function ton(f,dur,v,type='sine',f2,dt=0){if(!ac||!sv.son||demo)return;const t=ac.currentTime+dt,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g).connect(sortieA);o.start(t);o.stop(t+dur)}
 function souffle(f,dur,v,dt=0){if(!ac||!sv.son||demo)return;const t=ac.currentTime+dt,s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=bruit;b.type='bandpass';b.frequency.value=f;b.Q.value=1.2;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(b).connect(g).connect(sortieA);s.start(t);s.stop(t+dur)}
 const bille=v=>{const n=performance.now();if(n-dernier<22)return;dernier=n;ton(1900+Math.random()*1500,.05,.05*v);ton(620+Math.random()*160,.035,.05*v,'triangle')};

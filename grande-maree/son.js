@@ -5,7 +5,7 @@ const ACC=[[[50,57,62,66,69],[47,54,62,66,71],[43,55,59,62,69],[45,57,61,64,69]]
 function bruit(d){const b=A.createBuffer(1,A.sampleRate*d,A.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;return b}
 let bb;
 export function demarre(){if(A){if(A.state!=='running')A.resume();return}
-  try{A=new (self.AudioContext||self.webkitAudioContext)()}catch(e){return}
+  try{A=new (self.AudioContext||self.webkitAudioContext)({latencyHint:.1})}catch(e){return}
   const c=A.createDynamicsCompressor();c.threshold.value=-14;c.connect(A.destination);M=A.createGain();M.gain.value=.85;M.connect(c);
   const ir=A.createBuffer(2,A.sampleRate*2.6,A.sampleRate);for(let k=0;k<2;k++){const x=ir.getChannelData(k);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,2.6)}rev=A.createConvolver();rev.buffer=ir;const rg=A.createGain();rg.gain.value=.5;rev.connect(rg);rg.connect(M);
   mus=A.createGain();fx=A.createGain();ambi=A.createGain();for(const g of[mus,fx,ambi])g.connect(M);const s=A.createGain();s.gain.value=.55;mus.connect(s);s.connect(rev);const s2=A.createGain();s2.gain.value=.35;fx.connect(s2);s2.connect(rev);

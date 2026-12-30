@@ -2,7 +2,7 @@
 import { Vue, QUALITES } from './scene.js'; import { NIVEAUX } from './niveaux.js'; import { T, DX, DZ, simuler, preparer, refus, poses, envol, etoiles, apercu, Carte, sols, places, PERSOS, Terrain } from './moteur.js';
 import { piece, H, CANAL } from './pieces.js'; import { sentier } from './decor.js'; import { Perso, TENUES } from './persos.js'; import { t, langue, choisir, LANGUES, mondeNom, MONDE, niveau, pieceNom, pieceMot, pieceSans, qui, quiMot, titre, trophee, TROPHEES } from './textes.js';
 import { audio, jouer, musique, volumes, muet } from './son.js'; import { ICO, etoile, logo } from './icones.js'; import { ecranStudio, fermeStudio } from './studio.js';
-export const VERSION = '1.0'; export const $ = q => document.querySelector(q);
+export const VERSION = '1.1'; export const $ = q => document.querySelector(q);
 export const h = (n, a = {}, ...c) => { const e = document.createElement(n); for (const [k, v] of Object.entries(a)) { if (v === undefined || v === false) continue; if (k.startsWith('on')) e[k] = v; else if (k === 'html') e.innerHTML = v; else e.setAttribute(k, v) } e.append(...c.flat().filter(x => x !== null && x !== undefined && x !== false)); return e };
 const pose = L => L.map(([t, x, y, z, r, o]) => ({ t, x, y, z, r, ...o })), borne = (x, a, b) => Math.max(a, Math.min(b, x));
 // ---- Sauvegarde locale

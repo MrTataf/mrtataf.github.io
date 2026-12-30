@@ -37,7 +37,7 @@ export class Son {
   }
 }
 let vif = null, bou = null, tN = 0, monde = 1, calme = false; const vol = { musique: .7, effets: .9, ambiance: .6 };
-export const audio = () => { if (!vif) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; const ac = new A(); vif = new Son(ac, ac.destination, vol) } if (vif.ac.state === 'suspended' && !document.hidden) vif.ac.resume().catch(() => { }); return vif };
+export const audio = () => { if (!vif) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; const ac = new A({ latencyHint: .12 }); vif = new Son(ac, ac.destination, vol) } if (vif.ac.state === 'suspended' && !document.hidden) vif.ac.resume().catch(() => { }); return vif };
 export const jouer = e => { if (vif && vif.ac.state === 'running' && !calme) vif.fx(e) };
 export const volumes = v => { Object.assign(vol, v); if (vif) for (const k in vol) vif.bus[k].gain.setTargetAtTime(vol[k], vif.ac.currentTime, .05) };
 export const muet = b => { calme = b };

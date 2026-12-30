@@ -372,7 +372,7 @@ BUILD[3].w=[[43,381,10,12],[79,381,10,12]];BUILD[9].w=[[134,377,10,12],[168,377,
 <script>
 {
 /* ---------- RÉGLAGES ---------- */
-const VERSION='2.3';                         // à changer aussi dans sw.js
+const VERSION='2.4';                         // à changer aussi dans sw.js
 const COL=7,LIG=8,NMAX=100,RECH=60000,CLE='port-miette-1';
 const OUVRE=[1,2,4,6,9,12];                       // niveau où arrive chaque atelier
 const besoin=n=>20+n*15;                     // points pour passer au niveau suivant
@@ -398,7 +398,7 @@ const save=()=>{try{localStorage.setItem(CLE,JSON.stringify(S))}catch(e){}};
 /* ---------- SON ---------- */
 let ac,bus;
 function audio(){if(ac){if(ac.state=='suspended')ac.resume();return}
-  try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  try{ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:.08})}catch(e){return}
   bus=ac.createGain();bus.gain.value=S.son?1:0;bus.connect(ac.destination);
   const n=ac.createBuffer(1,ac.sampleRate*4,ac.sampleRate),d=n.getChannelData(0);let y=0;for(let i=0;i<d.length;i++){y=y*.97+(Math.random()*2-1)*.03;d[i]=y*Math.min(1,i/9000,(d.length-i)/9000)}
   const s=ac.createBufferSource(),g=ac.createGain(),o=ac.createOscillator(),og=ac.createGain();s.buffer=n;s.loop=true;g.gain.value=.22;o.frequency.value=.13;og.gain.value=.14;o.connect(og).connect(g.gain);s.connect(g).connect(bus);s.start();o.start();

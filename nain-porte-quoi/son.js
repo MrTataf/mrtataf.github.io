@@ -17,7 +17,7 @@ let mes=0,pt=null,theme={},haut=74;
 // une phrase : les notes fortes tombent sur l'accord, les autres se promènent dans la gamme
 function phrase(X,a,rang,ry){const l=[];for(const k of ry){const fort=k%4===0;let m=null,d=99;const cible=haut+(Math.random()-.5)*(fort?9:6);for(let q=67;q<=86;q++){const pc=q%12;if(!(fort?a.pc:X.g).includes(pc))continue;const e=Math.abs(q-cible)+(q===haut?2.5:0)+Math.random()*1.5;if(e<d){d=e;m=q}}haut=haut*.35+m*.65+(76-m)*.14;l.push([k,m])}return l}
 export function demarre(){if(A){if(A.state!=='running')A.resume();return}
-  try{A=new(self.AudioContext||self.webkitAudioContext)()}catch(e){return}
+  try{A=new(self.AudioContext||self.webkitAudioContext)({latencyHint:.1})}catch(e){return}
   const c=A.createDynamicsCompressor();c.threshold.value=-15;c.connect(A.destination);M=A.createGain();M.gain.value=.85;M.connect(c);
   const ir=A.createBuffer(2,A.sampleRate*1.5,A.sampleRate);for(let k=0;k<2;k++){const x=ir.getChannelData(k);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,3)}rev=A.createConvolver();rev.buffer=ir;const rg=A.createGain();rg.gain.value=.4;rev.connect(rg);rg.connect(M);
   mus=A.createGain();fx=A.createGain();mus.connect(M);fx.connect(M);const s=A.createGain();s.gain.value=.4;mus.connect(s);s.connect(rev);const s2=A.createGain();s2.gain.value=.2;fx.connect(s2);s2.connect(rev);

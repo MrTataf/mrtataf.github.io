@@ -5,7 +5,7 @@ const MUS = [ // tonique (Hz), gamme, accords (degrÃ©s), tempo, timbre de l'arpÃ
   [92.5, [0, 2, 3, 7, 8], [0, 2, 4, 2], 54, 'sine'], [110, [0, 3, 5, 6, 10], [0, 1, 3, 1], 78, 'triangle'], [98, [0, 2, 3, 7, 9], [0, 3, 2, 4], 92, 'square'], [87.3, [0, 1, 3, 7, 8], [0, 4, 1, 3], 86, 'triangle'], [130.8, [0, 2, 4, 7, 9], [0, 3, 2, 4], 64, 'sine']];
 const note = (m, d) => { const [f, g] = MUS[m], n = g.length; return f * 2 ** ((g[((d % n) + n) % n] + 12 * Math.floor(d / n)) / 12) };
 export function demarre(Ctx = window.AudioContext || window.webkitAudioContext, ctx) {
-  if (X) { if (X.state === 'suspended') X.resume(); return } if (!ctx && !Ctx) return; X = ctx || new Ctx();
+  if (X) { if (X.state === 'suspended') X.resume(); return } if (!ctx && !Ctx) return; X = ctx || new Ctx({ latencyHint: .12 });
   sortie = X.createDynamicsCompressor(); sortie.threshold.value = -14; sortie.ratio.value = 5; sortie.connect(X.destination);
   filtre = X.createBiquadFilter(); filtre.type = 'lowpass'; filtre.frequency.value = 18000; bM = X.createGain(); bS = X.createGain(); bM.connect(filtre).connect(sortie); bS.connect(sortie);
   rev = X.createConvolver(); const n = X.sampleRate * 2.8 | 0, b = X.createBuffer(2, n, X.sampleRate); for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3.2 } rev.buffer = b; const rg = X.createGain(); rg.gain.value = .34; rev.connect(rg).connect(sortie); const e = X.createGain(); e.gain.value = .6; filtre.connect(e).connect(rev); const e2 = X.createGain(); e2.gain.value = .4; bS.connect(e2).connect(rev);

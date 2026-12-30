@@ -2,7 +2,7 @@
 import * as D from './scene.js';
 import {demarre,regle,joue} from './son.js';
 import * as ED from './editeur.js';
-const VERSION='1.8';
+const VERSION='1.9';
 const EN_LIGNE={url:'https://wnslwzysltikdmxxqmop.supabase.co/rest/v1/rpc/maree_',cle:'sb_publishable_b_wloQIHDCDBTA2A9OcyAQ_OUZ92kP6'};
 const {Sim,DX,DZ}=self.G,NIV=self.NIVEAUX,TIC=.36,$=s=>document.querySelector(s),PAR=D.PAR;
 let sv={e:{},son:true,mus:true,nom:'',code:'',vit:1};try{Object.assign(sv,JSON.parse(localStorage.getItem('grande-maree')||'{}'))}catch(e){}

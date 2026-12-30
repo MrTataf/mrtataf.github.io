@@ -8,7 +8,7 @@ let ac: AudioContext | null = null, music: GainNode, sfx: GainNode, wet: GainNod
 const hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
 export function wake() {
   if (ac) { if (ac.state === 'suspended' && !document.hidden) ac.resume(); return }
-  try { ac = new AudioContext() } catch { return }
+  try { ac = new AudioContext({ latencyHint: .1 }) } catch { return }
   const out = ac.createDynamicsCompressor(); out.connect(ac.destination); music = ac.createGain(); sfx = ac.createGain(); music.connect(out); sfx.connect(out); volumes(vm, vs);
   noise = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   const ir = ac.createBuffer(2, ac.sampleRate * 2.6, ac.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * (1 - i / q.length) ** 3 } const cv = ac.createConvolver(); cv.buffer = ir; wet = ac.createGain(); wet.gain.value = .5; wet.connect(cv); cv.connect(music); next = ac.currentTime + .2; timer = window.setInterval(sched, 200);

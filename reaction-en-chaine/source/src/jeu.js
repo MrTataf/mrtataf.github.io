@@ -1,14 +1,14 @@
 import * as M from './moteur.js'; import { NIVEAUX, prepare } from './niveaux.js'; import { PREUVES } from './preuves.js'; import { Scene, vignette } from './scene.js'; import { Son } from './son.js'; import { Suivi } from './suivi.js';
 import { t, nom, desc, niv, MONDE, langue, LANGUES, TOUTES, SUCCES, succ } from './textes.js'; import { ICO } from './icones.js'; import { charger, sauver } from './sauve.js'; import { APPARENCES, changerPeau, CABLES } from './matieres.js';
 import { MODELES, DEMOS, PESANTEURS, MAXI, coder, decoder } from './bac.js'; import { ecranStudio, fermerStudio } from './studio.js'; import { Film } from './film.js';
-export const VERSION = '1.0';
+export const VERSION = '1.1';
 const $ = s => document.querySelector(s), { T, IMG } = M; prepare(M);
 export const h = (n, a = {}, ...e) => { const o = document.createElement(n); for (const k in a) { if (k === 'html') o.innerHTML = a[k]; else if (k.startsWith('on')) o[k] = a[k]; else if (a[k] !== false && a[k] !== undefined) o.setAttribute(k, a[k] === true ? '' : a[k]) } o.append(...e.flat().filter(x => x !== null && x !== undefined && x !== false)); return o };
 const S = charger(); langue(S.opt.lang); changerPeau(S.peau); if (S.opt.reduit) document.body.classList.add('calme');
 for (const b of document.querySelectorAll('[data-i]')) b.innerHTML = ICO[b.dataset.i];
 const horloge = () => performance.now(), tactile = matchMedia('(pointer:coarse)').matches;
 /* ---------- son ---------- */
-let ctx, son, mk = 0, mt = 0; export const audio = () => { if (!ctx) try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); son = new Son(ctx); regler() } catch { } if (ctx && ctx.state === 'suspended') ctx.resume(); return son };
+let ctx, son, mk = 0, mt = 0; export const audio = () => { if (!ctx) try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: .07 }); son = new Son(ctx); regler() } catch { } if (ctx && ctx.state === 'suspended') ctx.resume(); return son };
 const regler = () => { if (!son) return; son.eff.gain.value = S.opt.eff; son.mus.gain.setTargetAtTime(S.opt.asmr ? 0 : S.opt.mus * .9, ctx.currentTime, .2); son.notes = !S.opt.asmr };
 addEventListener('pointerdown', audio, { capture: true }); addEventListener('keydown', audio, { capture: true });
 const musique = vif => { if (!son || S.opt.asmr || !S.opt.mus || ctx.state !== 'running' || ecran === 'studio') { mt = 0; return } if (mt < ctx.currentTime) mt = ctx.currentTime + .1; if (mt < ctx.currentTime + .5) mt += son.mesure(mk++, mt, vif, (niveau && niveau.monde) || 1) };

@@ -5,7 +5,7 @@ const f = m => 440 * 2 ** ((m - 69) / 12);
 export function demarrer() {
   if (ctx) { if (ctx.state !== 'running') ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  ctx = new AC();
+  ctx = new AC({ latencyHint: .12 });
   const comp = ctx.createDynamicsCompressor(); comp.connect(ctx.destination);
   sortie = ctx.createGain(); sortie.gain.value = muet ? 0 : .9; sortie.connect(comp);
   echo = ctx.createConvolver();

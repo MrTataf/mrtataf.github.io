@@ -445,7 +445,7 @@ const NEED=w=>w*25,total=()=>Object.values(SV.s).reduce((a,b)=>a+b,0),worldOpen=
 
 /* ---------- Son ---------- */
 let AC,mus,sfxG,mT=null,mStep=0,mNext=0,mTh=0,mel=[];
-function audio(){if(AC){if(AC.state=='suspended')AC.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A();
+function audio(){if(AC){if(AC.state=='suspended')AC.resume();return}const A=window.AudioContext||window.webkitAudioContext;if(!A)return;AC=new A({latencyHint:.08});
  const out=AC.createDynamicsCompressor();out.connect(AC.destination);mus=AC.createGain();sfxG=AC.createGain();mus.gain.value=SV.mus?.3:0;sfxG.gain.value=SV.snd?.55:0;
  const dl=AC.createDelay(1),fb=AC.createGain(),lp=AC.createBiquadFilter();dl.delayTime.value=.33;fb.gain.value=.33;lp.frequency.value=1800;mus.connect(out);mus.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(out);sfxG.connect(out);mT=setInterval(sched,60);music(mTh)}
 const hz=n=>440*Math.pow(2,(n-69)/12);
@@ -838,7 +838,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(k=='snd'||k=='mus'){SV[k]=SV[k]?0:1;save();if(AC){const t=AC.currentTime;mus.gain.cancelScheduledValues(t);mus.gain.setTargetAtTime(SV.mus?(G.S&&G.S.nuke&&!G.over&&!G.demo?.03:.3):0,t,.05);sfxG.gain.setTargetAtTime(SV.snd?.55:0,t,.03)}sndUI();if(k=='snd'&&SV.snd&&AC)note(620,AC.currentTime+.05,.12,.3,'triangle',sfxG,930)}ui()});
 function sndUI(){for(const k of['mus','snd'])$$(`[data-a=${k}]`).forEach(b=>{b.innerHTML=svg(k);b.classList.toggle('off',!SV[k]);b.setAttribute('aria-pressed',!!SV[k])})}sndUI();
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(AC)AC.suspend();if(!G.demo&&G.S&&!G.over){G.pause=true;ui()}}else if(AC)AC.resume()});
-const VERSION='4.0',MOI='loupiotes',SITE='https://mrtataf.github.io/';$('#ver').textContent='V'+VERSION;
+const VERSION='4.1',MOI='loupiotes',SITE='https://mrtataf.github.io/';$('#ver').textContent='V'+VERSION;
 /* page « Autres jeux » : liste commune, lue en ligne */
 $('#raut').innerHTML=svg('title');
 $('#baut').onclick=async()=>{audio();$('#autres').hidden=false;const o=$('#aliste');if(o.querySelector('a'))return;

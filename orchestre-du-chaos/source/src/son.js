@@ -12,6 +12,6 @@ export function note(T, n, t, larg = 4, vol = 1) { const ac = T.ac, s = ac.creat
 const VOL = { lache: .5, cran: .35, clac: .6, bois: .25, rampe: .5, rail: .16, verre: .13, corde: .16, choc: .22, lift: .14, volet: .2, metal: .3, mur: .4, bac: .7, ressort: .7 };
 export function bruit(T, b, t, larg = 4) { const v = (VOL[b.k] || .2) * Math.min(1, .25 + b.v / 8); const ac = T.ac, s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner(); s.buffer = tampon(T, 'm' + b.k, () => meca(b.k, ac.sampleRate)); s.playbackRate.value = .92 + ((b.x * 7.3 + b.t * 3.1) % 1 + 1) % 1 * .16; g.gain.value = v; p.pan.value = Math.max(-.8, Math.min(.8, b.x / larg * .8)); s.connect(g); g.connect(p); p.connect(T.meca); s.start(Math.max(ac.currentTime, t)) }
 let ac = null, T = null; export const contexte = () => ac; export const mix = () => T;
-export function reveiller() { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); T = table(ac) } if (ac.state !== 'running') ac.resume(); return T }
+export function reveiller() { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: .06 }); T = table(ac) } if (ac.state !== 'running') ac.resume(); return T }
 export const maintenant = () => ac ? ac.currentTime : 0;
 export const retard = () => ac ? Math.min(.25, ac.outputLatency || ac.baseLatency || 0) : 0;

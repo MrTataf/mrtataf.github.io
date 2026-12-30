@@ -11,7 +11,7 @@ import { TX, MONDES_T, NOMS } from './textes.js';
 import { CAPES } from './perso.js';
 import { S, reveille, reglerVolumes, musique, pause } from './son.js';
 import { Studio } from './studio.js';
-const VERSION = '1.0', $ = s => document.querySelector(s), h = (t, a = {}, ...c) => { const e = document.createElement(t); for (const k in a) k === 'class' ? e.className = a[k] : k.startsWith('on') ? e[k] = a[k] : k === 'html' ? e.innerHTML = a[k] : a[k] !== false && a[k] != null && e.setAttribute(k, a[k]); e.append(...c.filter(x => x != null)); return e };
+const VERSION = '1.1', $ = s => document.querySelector(s), h = (t, a = {}, ...c) => { const e = document.createElement(t); for (const k in a) k === 'class' ? e.className = a[k] : k.startsWith('on') ? e[k] = a[k] : k === 'html' ? e.innerHTML = a[k] : a[k] !== false && a[k] != null && e.setAttribute(k, a[k]); e.append(...c.filter(x => x != null)); return e };
 const IC = { retour: 'M15 5 8 12l7 7', gauche: 'M15 5 8 12l7 7', droite: 'm9 5 7 7-7 7', indice: 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5.9 1.200 .9 2.200h5.400c0-1 .3-1.700.9-2.200A6 6 0 0 0 12 3Z', annule: 'M9 7 4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2', zero: 'M4 12a8 8 0 1 0 2.600-5.900M4 4v5h5', oeil: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Zm10 3a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', partage: 'M12 15V4m0 0L8 8m4-4 4 4M5 13v7h14v-7' }, ic = n => `<svg viewBox="0 0 24 24"><path d="${IC[n]}"/></svg>`;
 document.querySelectorAll('[data-i]').forEach(e => { e.innerHTML = ic(e.dataset.i); e.setAttribute('aria-label', e.dataset.i) });
 const ETO = 'M12 2.500l2.900 6.100 6.600.900-4.800 4.600 1.200 6.600L12 17.500l-5.900 3.200 1.200-6.600L2.500 9.500l6.600-.900Z', et = on => `<svg class="et${on ? ' on' : ''}" viewBox="0 0 24 24"><path d="${ETO}"/></svg>`;
