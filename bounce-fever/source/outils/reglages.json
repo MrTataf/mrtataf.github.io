@@ -1,0 +1,154 @@
+{
+ "escargot": {
+  "billes": 12,
+  "score": 110000,
+  "second": {
+   "t": "combo",
+   "v": 17
+  }
+ },
+ "arceaux": {
+  "billes": 10,
+  "score": 90000,
+  "second": {
+   "t": "billes",
+   "v": 5
+  }
+ },
+ "papillon": {
+  "billes": 10,
+  "score": 150000,
+  "second": {
+   "t": "fever",
+   "v": 1
+  }
+ },
+ "tournesols": {
+  "billes": 11,
+  "score": 110000,
+  "second": {
+   "t": "combo",
+   "v": 14
+  }
+ },
+ "moulin": {
+  "billes": 11,
+  "score": 100000,
+  "second": {
+   "t": "billes",
+   "v": 5
+  }
+ },
+ "ruche": {
+  "billes": 9,
+  "score": 120000,
+  "second": {
+   "t": "fever",
+   "v": 1
+  }
+ },
+ "champignons": {
+  "billes": 8,
+  "score": 150000,
+  "second": {
+   "t": "combo",
+   "v": 20
+  }
+ },
+ "coccinelle": {
+  "billes": 9,
+  "score": 120000,
+  "second": {
+   "t": "billes",
+   "v": 5
+  }
+ },
+ "chene": {
+  "billes": 9,
+  "score": 80000,
+  "second": {
+   "t": "fever",
+   "v": 1
+  }
+ },
+ "lucioles": {
+  "billes": 11,
+  "score": 100000,
+  "second": {
+   "t": "combo",
+   "v": 13
+  }
+ },
+ "toboggan": {
+  "billes": 12,
+  "score": 120000,
+  "second": {
+   "t": "billes",
+   "v": 5
+  }
+ },
+ "libellules": {
+  "billes": 8,
+  "score": 80000,
+  "second": {
+   "t": "fever",
+   "v": 1
+  }
+ },
+ "carpe": {
+  "billes": 8,
+  "score": 130000,
+  "second": {
+   "t": "combo",
+   "v": 24
+  }
+ },
+ "toile": {
+  "billes": 9,
+  "score": 90000,
+  "second": {
+   "t": "billes",
+   "v": 3
+  }
+ },
+ "herisson": {
+  "billes": 9,
+  "score": 110000,
+  "second": {
+   "t": "fever",
+   "v": 1
+  }
+ },
+ "sapins": {
+  "billes": 9,
+  "score": 110000,
+  "second": {
+   "t": "combo",
+   "v": 19
+  }
+ },
+ "buis": {
+  "billes": 12,
+  "score": 130000,
+  "second": {
+   "t": "billes",
+   "v": 5
+  }
+ },
+ "horloge": {
+  "billes": 12,
+  "score": 80000,
+  "second": {
+   "t": "fever",
+   "v": 1
+  }
+ },
+ "reine": {
+  "billes": 8,
+  "score": 140000,
+  "second": {
+   "t": "combo",
+   "v": 22
+  }
+ }
+}

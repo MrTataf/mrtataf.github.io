@@ -12,22 +12,24 @@ node outils/voir.mjs # plan des tableaux et trajectoires dans /tmp/plan.png
 ```
 Changer `version` dans package.json **et** `VERSION` dans src/jeu.js.
 
-## État réel (version 0.2 : première étape, étapes 1 à 15 de la méthode)
+## État réel (version 0.3 : monde 1 complet, étape 16 de la méthode)
 | Partie | État |
 |---|---|
-| Moteur physique, visée, tirs, score, récupérateur | Terminé, 15 tests automatiques |
+| Moteur physique, visée, tirs, score, récupérateur | Terminé, 19 tests automatiques |
 | 9 types de cibles : bleue, dorée, violette, verte, rouge, métal, ×2, jumelle, levier | Terminé, testé |
 | Mécanismes : roue, manèges, bumpers, ressorts, portes, plateformes mobiles, portails, anneau, aimant | Terminé |
 | Mode FEVER, FEVER FINALE, exploits | Terminé, vérifié dans Chrome |
-| 3 tableaux : La Grande Fleur, La Grande Roue, Court-circuit | Terminé, solvabilité prouvée |
+| Monde 1, Le Jardin des Rebonds : 20 tableaux, 4 ambiances | Terminé, solvabilité prouvée |
+| La Fête foraine (La Grande Roue) et Neon City (Court-circuit) | 1 tableau chacun, mondes à compléter |
+| Cocons (libèrent une bille), lucioles (cible à phase `f`), groupes `tour` (tournent d'un cran après chaque tir) | Terminé, testé |
 | 3 compagnons sur 12 : Spark, Nova, Duo | Terminé |
 | Relecture du meilleur tir (pause, image par image, ralenti, cadrage) | Terminé. Pas encore de sauvegarde ni de partage |
 | Sons et musiques | Terminé, mesuré ; l'agrément à l'oreille reste à juger |
 | Français, anglais, hors ligne, réglages d'accessibilité | Terminé |
 | Fluidité sur un vrai téléphone | **Pas mesurée** (testé dans Chrome sur ordinateur sans carte graphique) |
-| Mondes complets (240 tableaux), 9 autres compagnons, arcade, multiball, boss, studio vidéo, Fever du jour, duel, éditeur, communauté, classements | Pas commencé, donc absent du menu. Supabase pas encore utilisé |
+| Mondes 2 à 12, 9 autres compagnons, arcade, multiball, boss, studio vidéo, Fever du jour, duel, éditeur, communauté, classements | Pas commencé, donc absent du menu. Supabase pas encore utilisé |
 
-Suite prévue : retour de François sur le plaisir de jeu → monde 1 (20 tableaux) → sauvegarde des replays → mondes suivants.
+Suite prévue : retour de François sur le plaisir de jeu → monde 2, La Fête foraine (19 tableaux) → sauvegarde des replays → mondes suivants.
 
 ## Décisions
 - **Moteur maison** plutôt que Rapier ou Box2D (`src/physique.js`, 240 pas/s) : instant exact de chaque contact, seulement + − × ÷ √, sinus et cosinus maison. Même tir = même résultat sur tous les appareils, sans rien à télécharger. Jamais de Math.sin/cos/atan2 dans physique.js ni partie.js.
@@ -42,4 +44,4 @@ Suite prévue : retour de François sur le plaisir de jeu → monde 1 (20 tablea
 - Changer le moteur : augmenter `VERSION_MOTEUR`, relancer `valider` et `test`.
 
 ## Ajouter un tableau
-Le dessiner dans `outils/dessiner.mjs`, puis dessiner, valider, test. Validation refusée si la partie de référence perd ou si moins de 25 % des débutants simulés réussissent. Vignette : `t-<id>.webp` (354 × 450).
+Le dessiner dans `outils/dessiner.mjs`, puis `dessiner`, `node outils/equilibrer.mjs <id>` (nombre de billes et étoiles d'après des joueurs simulés, écrit outils/reglages.json), `valider`, `test`. Seuls les 3 premiers tableaux ont leurs réglages écrits à la main. Validation refusée si la partie de référence perd ou si moins de 25 % des débutants simulés réussissent. Vignette : `t-<id>.webp` (240 × 320).
