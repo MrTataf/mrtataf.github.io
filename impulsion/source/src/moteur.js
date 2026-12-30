@@ -7,9 +7,9 @@ Settings.velocityThreshold = .45; Settings.maxTranslation = 4;
 const RAD = Math.PI / 180, V = (x, y) => new Vec2(x, y), doux = u => u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u);
 const tourne = (x, y, a) => { const c = cosinus(a), s = sinus(a); return [x * c - y * s, x * s + y * c] };
 // e : rebond, f : frottement
-export const MATIERES = { bois: { e: .6, f: .22 }, metal: { e: .72, f: .1 }, gomme: { e: 1, f: .3 }, feutre: { e: .06, f: .9 }, verre: { e: .5, f: .02 }, laiton: { e: .7, f: .1 } };
+export const MATIERES = { bois: { e: .6, f: .22 }, metal: { e: .72, f: .1 }, gomme: { e: 1, f: .3 }, feutre: { e: .06, f: .9 }, feuille: { e: .3, f: .5 }, verre: { e: .5, f: .02 }, laiton: { e: .7, f: .1 } };
 // Chaque bille a sa vraie masse et son vrai rebond.
-export const BILLES = { classique: { d: 1, e: 1 }, verre: { d: .55, e: 1.12 }, acier: { d: 7, e: .72 }, elastique: { d: .8, e: 1.45 } };
+export const BILLES = { classique: { d: 1, e: 1, eau: 1.9 }, verre: { d: .55, e: 1.12, eau: 2.6 }, acier: { d: 7, e: .72, eau: .25 }, elastique: { d: .8, e: 1.45, eau: 2.1 } };
 export const vitesse = p => VMIN + (VMAX - VMIN) * p;
 
 // ---- chemins arrondis : une liste de points, chaque angle devient un arc
@@ -31,7 +31,7 @@ export class Machine {
   constructor(niv, tir) {
     this.niv = niv; this.tir = tir; this.t = 0; this.k = 0; this.w = new World({ gravity: V(0, -(niv.g ?? G)), allowSleep: true }); this.sol = this.w.createBody();
     this.billes = []; this.mob = []; this.act = []; this.images = []; this.roule = []; this.ev = []; this.sons = []; this.sig = {}; this.apres = []; this.fini = null; this.rebonds = 0; this.touches = new Set(); this.chaine = 0;
-    this.max = niv.max || 24; this.lance = false; this.dernierChoc = new Map(); this.P = niv.pieces;
+    this.max = niv.max || 24; this.zones = niv.pieces.filter(p => p.t === 'eau' || p.t === 'vent'); this.flot = []; this.lance = false; this.dernierChoc = new Map(); this.P = niv.pieces;
     const B = MATIERES.bois, cote = (a, b, c, d) => { const f = this.sol.createFixture(new Chain([V(a, b), V(c, d)], false), { friction: B.f }); f.u = { m: 'bois', bord: 1 } };
     cote(0, -3, 0, H); cote(L, H, L, -3); cote(0, H, L, H);
     const d = niv.depart; this.bille({ x: d[0], y: d[1], k: niv.bille || 'classique', c: 0 }, true);
@@ -59,8 +59,10 @@ export class Machine {
       case 'trappe': { const s = p.s2 || 1, b = this.mobile(i, this.corps('kinematic', p, a)); this.boite(b, p.l, .24, 'bois', { i, x: s * p.l / 2 }); this.act.push({ i, p, b, a, pivot: 1 }); break }
       case 'rotor': { const b = this.mobile(i, this.corps('kinematic', p, a)); for (let k = 0; k < (p.n || 1); k++) this.boite(b, p.l, .24, m, { i, a: k * Math.PI / (p.n || 1) }); this.act.push({ i, p, b, a, tour: 1 }); break }
       case 'navette': { const b = this.mobile(i, this.corps('kinematic', p, a)); this.boite(b, p.l, .3, m, { i }); this.act.push({ i, p, b, a, va: 1 }); break }
-      case 'bascule': { const b = this.mobile(i, this.corps('dynamic', p, a)); this.boite(b, p.l, .22, m, { i, d: .35 }); if (p.bord) for (const z of [-1, 1]) this.boite(b, .18, .7, 'bois', { i, d: .2, x: z * (p.l / 2 - .09), y: .4 }); if (p.bord) for (const z of [-1, 1]) this.boite(b, .16, .5, 'bois', { i, d: .2, x: z * (p.l / 2 - 1.25), y: .3 }); b.setAngularDamping(.4); this.w.createJoint(new RevoluteJoint({ enableLimit: true, lowerAngle: -(p.lim || 24) * RAD - a, upperAngle: (p.lim || 24) * RAD - a }, this.sol, b, V(p.x, p.y))); break }
-      case 'moulinet': { const b = this.mobile(i, this.corps('dynamic', p, a)); for (let k = 0; k < 2; k++) this.boite(b, p.l, .2, 'bois', { i, a: k * Math.PI / 2, d: .5 }); b.setAngularDamping(.5); this.w.createJoint(new RevoluteJoint({}, this.sol, b, V(p.x, p.y))); break }
+      case 'bascule': { const b = this.mobile(i, this.corps('dynamic', p, a)); this.boite(b, p.l, .22, m, { i, d: .35 }); if (p.bord) for (const z of [-1, 1]) this.boite(b, .18, .7, 'bois', { i, d: .2, x: z * (p.l / 2 - .09), y: .4 }); if (p.bord) for (const z of [-1, 1]) this.boite(b, .16, .5, 'bois', { i, d: .2, x: z * (p.l / 2 - 1.25), y: .3 }); b.setAngularDamping(.4); if (p.s) this.act.push({ i, p, b, guet: 1 }); this.w.createJoint(new RevoluteJoint({ enableLimit: true, lowerAngle: -(p.lim || 24) * RAD - a, upperAngle: (p.lim || 24) * RAD - a }, this.sol, b, V(p.x, p.y))); break }
+      case 'moulinet': { const b = this.mobile(i, this.corps('dynamic', p, a)); for (let k = 0; k < 2; k++) this.boite(b, p.l, .2, 'bois', { i, a: k * Math.PI / 2, d: .5 }); b.setAngularDamping(.5); if (p.s) this.act.push({ i, p, b, guet: 1 }); this.w.createJoint(new RevoluteJoint({}, this.sol, b, V(p.x, p.y))); break }
+      case 'nenuphar': { const b = this.mobile(i, this.corps('dynamic', p, a)); this.boite(b, p.l, .18, 'feuille', { i, d: 1.1 }); b.setAngularDamping(3); b.setLinearDamping(.3); this.flot.push({ b, l: p.l }); break }
+      case 'fleur': this.act.push({ i, p, fleur: 1 }); break;
       case 'pendule': { const q = tourne(0, -p.l, a), b = this.mobile(i, this.corps('dynamic', { x: p.x + q[0], y: p.y + q[1] }, a)); const f = b.createFixture(new Circle(p.r || .45), { density: 1.6, friction: .2 }); f.u = { m: 'metal', i }; this.boite(b, .1, p.l - .4, 'metal', { i, y: p.l / 2 + .2, d: .2 }); this.w.createJoint(new RevoluteJoint({}, this.sol, b, V(p.x, p.y))); if (p.s) b.setStatic(); this.act.push({ i, p, b, pend: 1 }); break }
       case 'domino': { const b = this.mobile(i, this.corps('dynamic', p, a)); this.boite(b, .22, 1, 'bois', { i, d: .9 }); break }
       case 'cage': { for (let k = 0; k < (p.n || 1); k++) this.bille({ x: p.x, y: p.y, k: p.k, c: p.c ?? 1, i, r: p.r }, true, k === 0); this.act.push({ i, p, cage: this.billes.slice(-(p.n || 1)), n: 0 }); break }
@@ -69,7 +71,7 @@ export class Machine {
   libre(x, y) { return this.billes.every(q => { if (q.tenue || q.prise || !q.vue) return true; const c = q.b.getPosition(); return (c.x - x) ** 2 + (c.y - y) ** 2 > .4 }) }
   signaux(s) { let t = 0; for (const q of listeSignaux(s)) { if (this.sig[q] === undefined) return; t = Math.max(t, this.sig[q]) } return t }
   signal(nom, i, x, y) { if (nom === undefined || this.sig[nom] !== undefined) return; this.sig[nom] = this.t; this.evt('signal', i, x, y) }
-  evt(n, i, x, y, o) { this.ev.push({ t: this.t, n, i, x, y, ...o }); if (n !== 'perdue') this.chaine++ }
+  evt(n, i, x, y, o) { this.ev.push({ t: this.t, n, i, x, y, ...o }); if (n !== 'perdue' && n !== 'plouf' && n !== 'vent') this.chaine++ }
   contact(c) {
     const A = c.getFixtureA(), B = c.getFixtureB(), a = A.u, b = B.u; if (!a || !b) return; const q = a.bille || b.bille; const wm = c.getWorldManifold(null); const n = wm && wm.normal, pt = wm && wm.points[0]; if (!pt) return;
     const ba = A.getBody(), bb = B.getBody(), va = ba.getLinearVelocityFromWorldPoint(pt), vb = bb.getLinearVelocityFromWorldPoint(pt), vn = Math.abs((va.x - vb.x) * n.x + (va.y - vb.y) * n.y);
@@ -88,16 +90,29 @@ export class Machine {
     const t1 = this.t + PAS;
     for (const m of this.act) {
       const { p, b } = m;
+      if (m.guet) { if (this.sig[p.s] === undefined && (p.t === 'moulinet' ? Math.abs(b.getAngle() - (p.a || 0) * RAD) > 1.2 : b.getAngle() * (p.cote || 1) > (p.lim || 24) * RAD * .8)) this.signal(p.s, m.i, p.x, p.y); continue }
+      if (m.fleur) { for (const q of this.billes) if (q.dans === m.i && this.t >= q.sort) { q.dans = undefined; q.tenue = false; q.b.setDynamic(); q.b.setAwake(true); const [ux, uy] = tourne(0, 1, (p.a || 0) * RAD), k = p.v || 13; q.b.setLinearVelocity(V(ux * k, uy * k)); q.b.setAngularVelocity(0); this.evt('souffle', m.i, p.x, p.y) } continue }
       if (m.tour) b.setAngularVelocity((p.w || 1) * (p.s === undefined ? 1 : this.signaux(p.s) === undefined ? 0 : 1));
       else if (m.va) { const u = (1 - cosinus(t1 * 2 * Math.PI / (p.T || 3))) / 2, c = b.getPosition(); b.setLinearVelocity(V((p.x + (p.dx || 0) * u - c.x) / PAS, (p.y + (p.dy || 0) * u - c.y) / PAS)) }
       else if (m.cage) { const s = p.s === undefined ? 0 : this.signaux(p.s); if (s !== undefined && m.n < m.cage.length && this.t >= s + (p.d || 0) && this.t >= (m.pret || 0) && this.libre(p.x, p.y)) { m.pret = this.t + (p.inter || .16); const q = m.cage[m.n++]; q.tenue = false; q.vue = true; q.b.setActive(true); q.b.setDynamic(); q.b.setAwake(true); if (p.v) q.b.setLinearVelocity(V(p.v[0] * (m.n % 2 ? 1 : -1), p.v[1])); if (m.n === 1) this.evt('libre', m.i, p.x, p.y) } }
       else if (m.pend) { if (p.s && b.isStatic() && this.signaux(p.s) !== undefined) { b.setDynamic(); this.evt('libre', m.i, p.x, p.y) } }
       else { const s = this.signaux(p.s), D = p.v || .5; let u = 0; if (s !== undefined) { const z = t1 - s - (p.d || 0); u = doux(z / D); if (p.dur) u -= doux((z - D - p.dur) / D); if (z >= 0 && !m.vu) { m.vu = 1; this.evt(p.t, m.i, p.x, p.y) } } if (m.pivot) b.setAngularVelocity((m.a + (p.da || -80) * RAD * u - b.getAngle()) / PAS); else { const c = b.getPosition(); b.setLinearVelocity(V((p.x + (p.dx || 0) * u - c.x) / PAS, (p.y + (p.dy || 0) * u - c.y) / PAS)) } if (u !== m.u) { m.u = u; b.setAwake(true) } }
     }
+    if (this.zones.length) this.milieux();
     const av = this.billes.map(q => { const c = q.b.getPosition(); return [c.x, c.y] }); this.w.step(PAS, 8, 4); this.t = t1; this.k++;
     for (const e of this.apres) this.effet(e); this.apres.length = 0;
     this.billes.forEach((q, j) => { if (!q.tenue && q.vue && !q.prise) this.passer(q, av[j], j) });
     if (this.k % (120 / IMG) === 0) this.enregistrer(); this.juger();
+  }
+  // eau (poussée d'Archimède, freinage, courant) et vent : de vraies forces, appliquées à chaque pas
+  milieux() {
+    for (const p of this.zones) {
+      const c = cosinus((p.a || 0) * RAD), s = sinus((p.a || 0) * RAD), haut = p.y + p.h / 2;
+      for (const q of this.billes) { if (q.tenue || q.prise || !q.vue) continue; const b = q.b, o = b.getPosition(), v = b.getLinearVelocity(), M = b.getMass();
+        if (p.t === 'eau') { const dans = o.x > p.x - p.l / 2 && o.x < p.x + p.l / 2 && o.y > p.y - p.h / 2 - .3, u = dans ? Math.max(0, Math.min(1, (haut - o.y + q.r) / (2 * q.r))) : 0; if (u > 0) { b.applyForceToCenter(V(M * u * 2.4 * ((p.c || 0) - v.x), M * u * ((this.niv.g ?? G) * BILLES[q.k].eau - 3 * v.y)), true); if (!q.eau && v.y < -1.5 && this.t > (q.tp || 0)) q.tp = this.t + .6, this.evt('plouf', this.P.indexOf(p), o.x, haut, { v: -v.y }) } if (dans || q.eau === p) q.eau = u > 0 ? p : null }
+        else { const dx = o.x - p.x, dy = o.y - p.y, a = dx * c + dy * s, h = -dx * s + dy * c; if (a * a < p.l * p.l / 4 && h * h < p.h * p.h / 4) { const w = v.x * c + v.y * s, f = M * (p.k || 4) * ((p.v || 8) - w) * (q.k === 'acier' ? .12 : 1), e = -M * .8 * (-v.x * s + v.y * c); b.applyForceToCenter(V(f * c - e * s, f * s + e * c), true); if (q.vent !== p) { q.vent = p; if (this.t > (q.tv || 0)) q.tv = this.t + 1.5, this.evt('vent', this.P.indexOf(p), o.x, o.y) } } else if (q.vent === p) q.vent = null } }
+      if (p.t === 'eau') for (const n of this.flot) { const v = n.b.getLinearVelocity(), M = n.b.getMass(), o = n.b.getPosition(); if (o.x < p.x - p.l / 2 || o.x > p.x + p.l / 2) continue; for (const k of [-1, 1]) { const z = n.b.getWorldPoint(V(k * n.l * .42, 0)), u = Math.max(0, Math.min(1, (haut - z.y + .16) / .32)); n.b.applyForce(V(M * .5 * u * 2 * ((p.c || 0) - v.x), M * .5 * u * ((this.niv.g ?? G) * 3 - 5 * v.y)), z, true) } }
+    }
   }
   effet({ q, i, role, nx, ny, x, y }) {
     const p = this.P[i]; if (role === 'bouton') return this.signal(p.s, i, x, y); if (q.prise) return; const v = q.b.getLinearVelocity();
@@ -109,6 +124,7 @@ export class Machine {
     const pres = p => { let u = ((p.x - x0) * dx + (p.y - y0) * dy) / l2; u = u < 0 ? 0 : u > 1 ? 1 : u; const a = x0 + dx * u - p.x, b = y0 + dy * u - p.y; return a * a + b * b };
     for (let i = 0; i < this.P.length; i++) { const p = this.P[i];
       if (p.t === 'cristal') { if (!this.recu[i] && pres(p) < .3) { this.recu[i] = 1; this.evt('cristal', i, p.x, p.y) } }
+      else if (p.t === 'fleur') { const d = pres(p); if (q.fleur === i) { if (d > .8) q.fleur = undefined } else if (d < .22) { q.fleur = i; q.dans = i; q.sort = this.t + (p.d || .7); q.tenue = true; q.b.setLinearVelocity(V(0, 0)); q.b.setAngularVelocity(0); q.b.setPosition(V(p.x, p.y)); q.b.setStatic(); this.evt('fleur', i, p.x, p.y); this.signal(p.s, i, p.x, p.y); return } }
       else if (p.t === 'but') { const n = p.n || 1; if ((this.recu[i] || 0) < n && (p.s === undefined || this.signaux(p.s) !== undefined) && (p.c === undefined || p.c === q.c) && pres(p) < (p.n ? .5 : p.ra ? p.ra * p.ra : .16)) { this.recu[i] = (this.recu[i] || 0) + 1; q.prise = i; q.b.setActive(false); this.evt('but', i, p.x, p.y, { j, nb: this.recu[i] }); return } }
       else if (p.t === 'anneau') { if (this.recu[i]) continue; const [nx, ny] = tourne(1, 0, (p.a || 0) * RAD), a = (x0 - p.x) * nx + (y0 - p.y) * ny, b = (c.x - p.x) * nx + (c.y - p.y) * ny; if (a * b < 0 || (a === 0 && b !== 0)) { const u = a / (a - b), h = (x0 + dx * u - p.x) * -ny + (y0 + dy * u - p.y) * nx; if (h * h < .5) { this.recu[i] = 1; this.evt('anneau', i, p.x, p.y); this.signal(p.s, i, p.x, p.y) } } }
       else if (p.t === 'accel') { const [ax, ay] = tourne(1, 0, (p.a || 0) * RAD), u = (c.x - p.x) * ax + (c.y - p.y) * ay, h = (c.x - p.x) * -ay + (c.y - p.y) * ax; if (u * u < .5 && h * h < .4) { if (q.acc !== i) { q.acc = i; const v = q.b.getLinearVelocity(), k = p.v || 14; q.b.setLinearVelocity(V(ax * k, ay * k)); this.evt('accel', i, c.x, c.y) } } else if (q.acc === i) q.acc = undefined }
@@ -125,7 +141,7 @@ export class Machine {
     if (this.fini) { if (this.t > this.fin) this.stop = true; return } const q = this.billes[0];
     const clore = (g, r, d) => { this.fini = { t: this.t, gagne: g, raison: r }; this.fin = this.t + d; if (g) this.etoiles = this.noter() };
     if (this.gagne) return clore(true, 'but', 1.8); if (this.t > this.max) return clore(false, 'temps', 0);
-    let vif = false; for (const b of this.billes) if (b.vue && !b.tenue && !b.prise) { const v = b.b.getLinearVelocity(); if (v.x * v.x + v.y * v.y > .03) { vif = true; break } }
+    let vif = false; for (const b of this.billes) if (b.dans !== undefined) { vif = true; break } else if (b.vue && !b.tenue && !b.prise) { const v = b.b.getLinearVelocity(); if (v.x * v.x + v.y * v.y > .03) { vif = true; break } }
     if (!vif) for (const m of this.act) { const p = m.p, s = p.s === undefined ? undefined : this.signaux(p.s); if (m.cage ? m.n < m.cage.length && (p.s === undefined || s !== undefined) : s !== undefined && this.t < s + (p.d || 0) + (p.v || .5) * (p.dur ? 2 : 1) + (p.dur || 0) + .2) { vif = true; break } }
     this.repos = vif ? 0 : (this.repos || 0) + 1; const dehors = q.prise === 'perdue';
     if (dehors && !this.niv.relais) return clore(false, 'perdue', .45); if (this.repos > 90) return clore(false, dehors ? 'perdue' : 'arret', 0);

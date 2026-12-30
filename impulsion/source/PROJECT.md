@@ -13,17 +13,17 @@ python3 tests/navigateur.py           # joue les 15 niveaux dans Chrome (serveur
 ```
 Changer `version` dans package.json **et** `VERSION` dans src/jeu.js.
 
-## État réel (version 1.0)
+## État réel (version 1.1)
 | Partie | État |
 |---|---|
-| Moteur, visée, relance, tir exact au 0,1° et 0,5 % | Terminé, testé (26 tests) |
-| Campagne | 15 niveaux sur 150 : monde 1 complet, tous prouvés avec leur marge |
-| Mécanismes utilisés dans les niveaux | 21, listés dans la Collection |
-| Déjà dans le moteur, pas encore dans un niveau | portail, accélérateur, trappe, moulinet, billes verre / élastique / acier jouables, pesanteur par niveau |
+| Moteur, visée, relance, tir exact au 0,1° et 0,5 % | Terminé, testé (45 tests) |
+| Campagne | 30 niveaux sur 150 : mondes 1 (Les premiers rebonds) et 2 (Le jardin mécanique), tous prouvés avec leur marge. Le monde suivant s'ouvre après 5 niveaux réussis (`CLE` dans jeu.js) |
+| Mécanismes utilisés dans les niveaux | 27, listés dans la Collection |
+| Déjà dans le moteur, pas encore dans un niveau | portail, accélérateur, trappe, billes verre et élastique jouables, pesanteur par niveau |
 | Relecture, tirs gardés, lien de partage, 5 caméras | Terminé, testé dans Chrome |
 | Studio vidéo | 5 formats (réussir ?, A/B/C, un millimètre, viser, réaction en chaîne), ASMR, 15 à 90 s ou durée libre, MP4 1080 × 1920. Exporté et contrôlé dans Chrome sur ordinateur, pas encore sur un vrai téléphone |
 | Étoiles, billes, succès, réglages, symboles daltoniens, français et anglais, hors ligne | Terminé |
-| Mondes 2 à 10, arcade, cascade, bac à sable, impulsion du jour, éditeur, communauté, classements, compte | Pas commencés, donc absents du menu |
+| Mondes 3 à 10, arcade, cascade, bac à sable, impulsion du jour, éditeur, communauté, classements, compte | Pas commencés, donc absents du menu |
 | Formats vidéo « course » | Pas commencé |
 | Supabase | Rien de créé : aucune fonction en ligne pour l'instant |
 | Android | Installable depuis Chrome (PWA). Aucune application Play Store fabriquée. Fluidité à confirmer sur de vrais appareils |
@@ -34,9 +34,10 @@ Changer `version` dans package.json **et** `VERSION` dans src/jeu.js.
 - La ligne de visée est une vraie simulation arrêtée tôt.
 - Tout ce qui bouge (roue, navette) démarre avec le tir : aucun hasard, aucun chronométrage à faire.
 - Au lever du doigt, on garde le réglage d'il y a 55 ms : le doigt glisse toujours un peu.
-- **Tableaux de marqueterie** : 9 motifs × 3 moments (matin, doré, nuit), dessinés par le code. Pièces foncées sur bois clair, claires la nuit.
+- **Tableaux de marqueterie** : 12 motifs × 6 ambiances (matin, doré, nuit ; rosée, midi, lucioles pour le jardin), dessinés par le code. Pièces foncées sur bois clair, claires la nuit.
+- **Eau** : poussée, freinage et courant sont de vraies forces ; `eau` dans BILLES dit si la bille flotte. **Vent** : force dans un rectangle orienté. **Fleur** : retient la bille `d` secondes puis la relance à vitesse fixe.
 - Un signal = une couleur (et un symbole en option) + un fil incrusté qui s'allume.
 - Changer le moteur peut changer les résultats : `npm run niveaux`, `npm test`, puis augmenter `VERSION_MOTEUR`.
 
 ## Ajouter un niveau
-Écrire l'entrée dans `src/niveaux.js`, son nom dans `N` (`src/textes.js`). `npm run niveaux` refuse un niveau sans solution, sans cristal ou défi atteignable, ou réussi moins de 55 fois sur 100 avec un doigt qui se trompe de ±1° et ±1,5 %.
+Écrire l'entrée dans `src/niveaux.js`, son nom dans `N` (`src/textes.js`). Nouveau monde : ajouter son nom dans `mondes` (textes.js), `NM` dans jeu.js, ses ambiances dans `MOMENTS` et leur musique dans son.js. `npm run niveaux` refuse un niveau sans solution, sans cristal ou défi atteignable, ou réussi moins de 55 fois sur 100 avec un doigt qui se trompe de ±1° et ±1,5 %.
