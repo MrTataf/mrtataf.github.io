@@ -1,0 +1,17 @@
+// Moteur audio. L'horloge est celle de la carte son : chaque impact est programmé à l'avance, à l'instant exact calculé par le moteur physique.
+import { echantillon, meca, roulement, salle } from './synth.js';
+export const R = { inst: 1, meca: .55, salle: .32, metro: 0 };
+export function table(ac, dest = ac.destination) { // mixage commun à l'écoute et aux exports
+  const T = { ac, bufs: new Map() }, lim = ac.createDynamicsCompressor(); lim.threshold.value = -9; lim.knee.value = 6; lim.ratio.value = 14; lim.attack.value = .002; lim.release.value = .16; const g = T.maitre = ac.createGain(); g.gain.value = 1.15; g.connect(lim); lim.connect(dest);
+  T.inst = ac.createGain(); T.meca = ac.createGain(); T.inst.connect(g); T.meca.connect(g); const rev = ac.createConvolver(), b = ac.createBuffer(2, 1, ac.sampleRate), s = salle(ac.sampleRate), bs = ac.createBuffer(2, s[0].length, ac.sampleRate); bs.copyToChannel(s[0], 0); bs.copyToChannel(s[1], 1); rev.normalize = true; rev.buffer = bs; T.rev = ac.createGain(); T.rev.connect(rev); rev.connect(g); T.inst.connect(T.rev); const rm = ac.createGain(); rm.gain.value = .35; T.meca.connect(rm); rm.connect(T.rev);
+  T.roul = ac.createGain(); T.roul.gain.value = 0; T.roul.connect(T.meca); const src = ac.createBufferSource(), r = roulement(ac.sampleRate), br = ac.createBuffer(1, r.length, ac.sampleRate); br.copyToChannel(r, 0); src.buffer = br; src.loop = true; src.connect(T.roul); src.start(0); T.src = src; niveaux(T); return T
+}
+export function niveaux(T, o = R) { T.inst.gain.value = o.inst; T.meca.gain.value = o.meca; T.rev.gain.value = o.salle }
+const tampon = (T, k, f) => { let b = T.bufs.get(k); if (!b) { const o = f(); b = T.ac.createBuffer(1, o.length, T.ac.sampleRate); b.copyToChannel(o, 0); T.bufs.set(k, b) } return b };
+export function note(T, n, t, larg = 4, vol = 1) { const ac = T.ac, s = ac.createBufferSource(), g = ac.createGain(), f = ac.createBiquadFilter(), p = ac.createStereoPanner(); s.buffer = tampon(T, n.inst + n.note, () => echantillon(n.inst, n.note, ac.sampleRate)); const F = Math.min(1, .28 + n.force * .85); g.gain.value = F * vol * .5; f.type = 'lowpass'; f.frequency.value = 1800 + 15000 * F * F; p.pan.value = Math.max(-.7, Math.min(.7, (n.x || 0) / larg * .7)); s.connect(f); f.connect(g); g.connect(p); p.connect(T.inst); s.start(Math.max(ac.currentTime, t)); return s }
+const VOL = { lache: .5, cran: .35, clac: .6, bois: .25, rampe: .5, rail: .16, verre: .13, corde: .16, choc: .22, lift: .14, volet: .2, metal: .3, mur: .4, bac: .7, ressort: .7 };
+export function bruit(T, b, t, larg = 4) { const v = (VOL[b.k] || .2) * Math.min(1, .25 + b.v / 8); const ac = T.ac, s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner(); s.buffer = tampon(T, 'm' + b.k, () => meca(b.k, ac.sampleRate)); s.playbackRate.value = .92 + ((b.x * 7.3 + b.t * 3.1) % 1 + 1) % 1 * .16; g.gain.value = v; p.pan.value = Math.max(-.8, Math.min(.8, b.x / larg * .8)); s.connect(g); g.connect(p); p.connect(T.meca); s.start(Math.max(ac.currentTime, t)) }
+let ac = null, T = null; export const contexte = () => ac; export const mix = () => T;
+export function reveiller() { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); T = table(ac) } if (ac.state !== 'running') ac.resume(); return T }
+export const maintenant = () => ac ? ac.currentTime : 0;
+export const retard = () => ac ? Math.min(.25, ac.outputLatency || ac.baseLatency || 0) : 0;

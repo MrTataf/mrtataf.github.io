@@ -1,0 +1,3 @@
+// Prépare et vérifie une fois pour toutes les machines des airs du jeu : src/machines.js
+import { writeFileSync } from 'node:fs'; import { AIRS } from '../src/partitions.js'; import { fabriquerOrchestre, fabriquerSolo } from '../src/atelier.js';
+const o = {}; for (const [k, P] of Object.entries(AIRS)) { const a = fabriquerOrchestre(P), s = fabriquerSolo(P); o[k] = { orchestre: a, solo: s }; console.log(k, 'orchestre', a.preuve, 'solo', s.preuve, 'hauteur', s.bas.toFixed(0)) } writeFileSync(new URL('../src/machines.js', import.meta.url), '// Écrit par outils/airs.mjs\nexport const MACHINES = ' + JSON.stringify(o) + ';\n');

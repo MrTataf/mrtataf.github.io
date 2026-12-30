@@ -1,0 +1,4 @@
+// Sauvegarde locale, versionnée. Rien ne part sur Internet.
+const K = 'orchestre-du-chaos'; const V0 = () => ({ v: 1, n: {}, compos: [], opt: { lang: (navigator.language || 'fr').startsWith('fr') ? 'fr' : 'en', inst: 1, meca: .55, salle: .32, vibr: 1, noms: (navigator.language || 'fr').startsWith('fr') ? 0 : 1, effets: matchMedia('(prefers-reduced-motion:reduce)').matches ? .35 : 1, q: 'auto' }, film: null });
+let D; export function charger() { D = V0(); try { const s = JSON.parse(localStorage.getItem(K)); if (s && s.v === 1) D = { ...D, ...s, opt: { ...D.opt, ...s.opt } } } catch { } return D }
+export const sauver = () => { try { localStorage.setItem(K, JSON.stringify(D)) } catch { } }; export const effacer = () => { const o = D.opt, c = D.compos; D = Object.assign(D, V0(), { opt: o, compos: c }); sauver() };
