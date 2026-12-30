@@ -12,7 +12,7 @@ node outils/voir.mjs # plan des tableaux et trajectoires dans /tmp/plan.png
 ```
 Changer `version` dans package.json **et** `VERSION` dans src/jeu.js.
 
-## État réel (version 0.1 : première étape, étapes 1 à 15 de la méthode)
+## État réel (version 0.2 : première étape, étapes 1 à 15 de la méthode)
 | Partie | État |
 |---|---|
 | Moteur physique, visée, tirs, score, récupérateur | Terminé, 15 tests automatiques |
@@ -38,6 +38,7 @@ Suite prévue : retour de François sur le plaisir de jeu → monde 1 (20 tablea
 - Bille coincée 1,25 s : les cibles allumées autour disparaissent ; si rien ne la retient, elle est rappelée. 45 s maximum par tir.
 - Peu de texte à l’écran : la jauge FEVER est dessinée par les ampoules de la machine et par le portrait du compagnon.
 - Décors en papier découpé (`decor.js`), relief 3D en une seule matière (`matiere.js`), tout est fabriqué par le code.
+- **Rendu** : `lumiere.js` dessine dans un tampon déjà en couleurs d’écran, puis ajoute le halo. Matière `aMat.x` : ≥ 0 métal, -1 bois, -2 verre, -3 verre clair (personnages).
 - Changer le moteur : augmenter `VERSION_MOTEUR`, relancer `valider` et `test`.
 
 ## Ajouter un tableau
