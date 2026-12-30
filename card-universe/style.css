@@ -164,3 +164,9 @@ b.e,.e{color:#e2f3ff}b.f,.f{color:#ffe6df}.legende{display:flex;gap:8px;justify-
 .porte .fond .img{width:clamp(62px,19vw,88px)!important;height:auto;margin-left:-30px!important}.porte .fond{right:0;top:18px}.porte .nom b{font-size:clamp(25px,7.4vw,34px)}.porte .nom{left:16px;z-index:1}
 #panneau .vals{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;max-width:100%;padding:3px 4px;scrollbar-width:none}#panneau .suits{flex-wrap:nowrap}#panneau .suits .at{padding:0;width:min(52px,14vw)}
 @media (max-height:760px){#infini .titre p{display:none}}
+
+/* appui long */
+#aide{position:fixed;z-index:60;width:max-content;max-width:min(340px,calc(100vw - 16px));padding:13px 16px 14px;border-radius:16px;background:linear-gradient(170deg,#3a2470,#170d36 75%);box-shadow:0 0 0 1.6px #ffd98c,0 14px 34px #000c;overflow:auto;opacity:0;transform:scale(.96);transition:opacity .12s,transform .12s;line-height:1.28}#aide.la{opacity:1;transform:none}
+#aide h3{font-size:1.32em;color:#fff3cf}#aide .rar{justify-content:flex-start;font-size:.92em;margin:1px 0 5px}#aide p{margin-top:5px}#aide .interet{color:#ffe2a0;font-weight:800}#aide .acc{font-size:.95em;padding-top:5px;border-top:1px solid #fff2}#aide .acc>span{margin-right:7px}#aide .mesure{min-height:3.3em;padding-top:6px;border-top:1px solid #fff2}#aide .mesure b{font:400 1.2em 'Rozha One';color:#8ff5e6}#aide .mesure i{font-style:normal;font-size:.84em;opacity:.7}
+.explique{outline:3px solid #ffd98c!important;outline-offset:2px;border-radius:10px}
+.contrainte,.onde>*,#nomain,.jauge,.ef b,.cc{pointer-events:auto}canvas,button{-webkit-touch-callout:none}
