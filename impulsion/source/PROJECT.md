@@ -9,11 +9,12 @@ npm test               # moteur, reproductibilité, solutions, cristaux, défis
 npm run construire     # assemble le jeu dans impulsion/ (LISIBLE=1 pour un code non réduit)
 node outils/chercher.mjs 1-4 && python3 outils/planches.py 4   # carte des tirs gagnants, dans /tmp/plans.png
 node outils/suivre.mjs 1-14 -7 .5     # raconte un tir pas à pas
+node outils/boucles.mjs               # repère les niveaux où un tir raté tourne en rond ou traîne : à lancer pour chaque nouveau monde
 python3 tests/navigateur.py           # joue les 15 niveaux dans Chrome (serveur sur le port 8123 à la racine du dépôt)
 ```
 Changer `version` dans package.json **et** `VERSION` dans src/jeu.js.
 
-## État réel (version 1.1)
+## État réel (version 1.2)
 | Partie | État |
 |---|---|
 | Moteur, visée, relance, tir exact au 0,1° et 0,5 % | Terminé, testé (45 tests) |

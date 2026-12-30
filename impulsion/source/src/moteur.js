@@ -51,7 +51,7 @@ export class Machine {
       case 'plot': { const f = this.corps('static', p).createFixture(new Circle(p.r || .22), { friction: .2 }); f.u = { m: m === 'bois' ? 'laiton' : m, i }; break }
       case 'rail': case 'courbe': this.ruban(this.sol, trace(p), EP, m === 'bois' ? 'laiton' : m, i); break;
       case 'tube': { const P = trace(p); for (const s of [1, -1]) this.ruban(this.sol, decale(P, s * (RT + .05)), .05, 'verre', i); break }
-      case 'entonnoir': { const w = p.l / 2, h = p.h || 1.4, g = .46; for (const s of [-1, 1]) this.ruban(this.sol, [[p.x + s * w, p.y + h], [p.x + s * g, p.y], [p.x + s * g, p.y - .55]], EP, 'laiton', i); break }
+      case 'entonnoir': { const w = p.l / 2, h = p.h || 1.4, g = .46; for (const s of [-1, 1]) this.ruban(this.sol, [[p.x + s * w, p.y + h], [p.x + s * g, p.y], [p.x + s * g, p.y - .55]], EP, p.m || 'laiton', i); break }
       case 'bumper': { const f = this.corps('static', p).createFixture(new Circle(p.r || .55), { friction: .1 }); f.u = { m: 'gomme', i, role: 'bumper' }; break }
       case 'ressort': { const b = this.corps('static', p, a); this.boite(b, 1.3, .3, 'metal', { i, role: 'ressort' }); break }
       case 'bouton': { const b = this.corps('static', p, a); this.boite(b, p.l || .8, .2, 'metal', { i, y: -.16 }); this.boite(b, (p.l || .8) - .26, .26, 'metal', { i, role: 'bouton', y: .04 }); break }
@@ -143,6 +143,8 @@ export class Machine {
     if (this.gagne) return clore(true, 'but', 1.8); if (this.t > this.max) return clore(false, 'temps', 0);
     let vif = false; for (const b of this.billes) if (b.dans !== undefined) { vif = true; break } else if (b.vue && !b.tenue && !b.prise) { const v = b.b.getLinearVelocity(); if (v.x * v.x + v.y * v.y > .03) { vif = true; break } }
     if (!vif) for (const m of this.act) { const p = m.p, s = p.s === undefined ? undefined : this.signaux(p.s); if (m.cage ? m.n < m.cage.length && (p.s === undefined || s !== undefined) : s !== undefined && this.t < s + (p.d || 0) + (p.v || .5) * (p.dur ? 2 : 1) + (p.dur || 0) + .2) { vif = true; break } }
+    // une bille qui fait du surplace (flotte, danse dans le vent) sans rien déclencher : inutile d'attendre
+    if (this.k % 300 === 0) { const P = this.billes.map(b => { const c = b.b.getPosition(); return [c.x, c.y, b.dans] }), S = this.chaine; if (this.la && this.la.S === S && P.every(([x, y, d], i) => d === undefined && (x - this.la.P[i][0]) ** 2 + (y - this.la.P[i][1]) ** 2 < .16)) this.fige = (this.fige || 0) + 1; else this.fige = 0; this.la = { P, S }; if (this.fige > 0 && !this.act.some(m => m.p.s !== undefined && !m.vu && !m.cage && this.signaux(m.p.s) !== undefined && this.t < this.signaux(m.p.s) + (m.p.d || 0) + 1)) return clore(false, 'arret', 0) }
     this.repos = vif ? 0 : (this.repos || 0) + 1; const dehors = q.prise === 'perdue';
     if (dehors && !this.niv.relais) return clore(false, 'perdue', .45); if (this.repos > 90) return clore(false, dehors ? 'perdue' : 'arret', 0);
   }
