@@ -203,6 +203,13 @@
   "texte": "Des pièces précieuses qui s’emboîtent comme des poupées russes. Absorbe, transporte, libère au bon endroit, et emprunte les pouvoirs de ce que tu portes : clé, flotteur, lumière… 243 niveaux, trois défis par jour et un mode infini."
  },
  {
+  "id": "sort-slide",
+  "nom": "SORT & SLIDE",
+  "mot": "Fais glisser, réunis, libère",
+  "genre": "Réflexion",
+  "texte": "Des pièces de toutes les formes se bloquent sur le plateau. Fais-les glisser, réunis-en trois de la même couleur, et elles disparaissent. 3 600 niveaux, 24 univers, 40 plateaux géants, des défis chaque jour et un studio pour filmer tes parties."
+ },
+ {
   "id": "zip",
   "nom": "ZIP",
   "mot": "Une pièce à la fois, dans le bon ordre",
