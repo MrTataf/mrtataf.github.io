@@ -175,6 +175,41 @@
   "texte": "Une usine d’aliments pour animaux, du camion de grain au granulé, et toi aux commandes. Lance les fabrications, surveille la balance et les presses, charge les camions à l’heure. Le pupitre et l’usine en 3D bougent ensemble, de jour comme de nuit. 10 missions, des postes de 8 heures à tenir et un studio pour filmer."
  },
  {
+  "id": "mosaika",
+  "nom": "MOSAÏKA",
+  "mot": "Chaque pièce a sa place",
+  "genre": "Logique",
+  "texte": "Une mosaïque de pierres et une seule règle : deux voisines ont la même forme ou la même couleur, jamais les deux. Un casse-tête dans l’esprit du sudoku, en cristal, en vitrail ou en céramique. 120 niveaux, trois défis chaque jour et un mode infini."
+ },
+ {
+  "id": "shadow",
+  "nom": "SHADOW",
+  "mot": "Tourne la sculpture, trouve son ombre",
+  "genre": "Réflexion en 3D",
+  "texte": "Des morceaux suspendus, sans queue ni tête. Fais-les tourner devant la lumière jusqu’à ce que leur ombre dessine un voilier, un éléphant, une ancre… 30 sculptures à percer, et un musée pour les revoir."
+ },
+ {
+  "id": "roll",
+  "nom": "ROLL",
+  "mot": "L’art de tout enrouler",
+  "genre": "Réflexion",
+  "texte": "Des bandes de tissu, de soie et de bambou se croisent sur le plateau. Enroule-les dans le bon ordre : chaque rouleau grossit et prend de la place. 500 niveaux, un défi du jour et un mode infini."
+ },
+ {
+  "id": "gravity-box",
+  "nom": "GRAVITY BOX",
+  "mot": "Tourne le coffret, pas les billes",
+  "genre": "Réflexion",
+  "texte": "Tu ne touches jamais les billes : tu fais basculer leur coffret, et toutes roulent en même temps. À toi de les amener chacune dans sa coupe. 3 000 niveaux, 20 univers, des boîtes géantes et un studio pour filmer."
+ },
+ {
+  "id": "absorb",
+  "nom": "ABSORB",
+  "mot": "Parfois, la solution est à l’intérieur",
+  "genre": "Réflexion en 3D",
+  "texte": "Des pièces précieuses qui s’emboîtent comme des poupées russes. Absorbe, transporte, libère au bon endroit, et emprunte les pouvoirs de ce que tu portes : clé, flotteur, lumière… 243 niveaux, trois défis par jour et un mode infini."
+ },
+ {
   "id": "zip",
   "nom": "ZIP",
   "mot": "Une pièce à la fois, dans le bon ordre",
