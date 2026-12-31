@@ -215,5 +215,12 @@
   "mot": "Une pièce à la fois, dans le bon ordre",
   "genre": "Réflexion",
   "texte": "Un coffret plein de pièces emboîtées, en bois, en cristal, en sucre ou en néon. Fais-les glisser dehors dans le bon ordre, jusqu’à la dernière. 1 500 niveaux, 15 univers, des plateaux géants de près de 500 pièces, des objets cachés au fond des coffrets et un studio pour filmer tes plus belles cascades."
+ },
+ {
+  "id": "flow-dots",
+  "nom": "FLOW DOTS",
+  "mot": "Relie, fusionne, laisse couler",
+  "genre": "Réflexion",
+  "texte": "Des gouttes de liquide à relier du bout du doigt. Ferme une boucle et toute la couleur fusionne, puis coule dans les cuves. Mélanges, bombes, aimants, gravité qui bascule… 2 000 niveaux, 20 mondes, un défi par jour et un laboratoire pour jouer avec les liquides."
  }
 ]
