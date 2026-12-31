@@ -67,3 +67,4 @@ h3{font-size:.95em;font-weight:700}
 .plaque.pion,.choix button.oui{background:linear-gradient(#fff3d6,var(--os) 30%,color-mix(in srgb,var(--os) 82%,#7a4a1c));color:var(--encre)}.haut .titre{justify-self:center;background:var(--fond);border-radius:16px;padding:5px 16px 6px;text-shadow:none;box-shadow:0 0 0 1px var(--trait) inset;line-height:1.25}
 .rosace{display:block;width:min(100%,330px);margin:22px auto 0}
 .bas .pion{background:color-mix(in srgb,var(--encre) 78%,transparent)}.bas .pion[disabled]{opacity:1}.bas .pion[disabled] svg{opacity:.35}.chapi span{justify-self:start}
+@media (min-width:700px) and (min-height:700px){.haut,.bas,.casc,.panneau,.vue,.accueil{zoom:1.35}.defile{width:100%;max-width:640px;margin-inline:auto}}
