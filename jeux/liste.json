@@ -28,13 +28,6 @@
   "texte": "Deux pattes, une musique, et tu tapes en rythme. 13 univers qui n’ont rien à voir entre eux, de la ferme aux flamants roses au néon. Jouable à deux sur le même écran."
  },
  {
-  "id": "mousse",
-  "nom": "Mousse",
-  "mot": "Rallume le phare, brique par brique",
-  "genre": "Puzzle en 3D",
-  "texte": "Le phare s’est éteint. Pose tes briques au bon endroit pour ouvrir un chemin à Mousse et aller le rallumer. 20 tableaux miniatures, et une petite histoire."
- },
- {
   "id": "loupiotes",
   "nom": "Loupiotes",
   "mot": "Guide les petites lumières",

@@ -1,2 +1,0 @@
-{"name":"Mousse et la lumière du phare","short_name":"Mousse","id":"/mousse/","start_url":"./","scope":"./","lang":"fr","display":"fullscreen","display_override":["fullscreen","standalone"],"orientation":"any","background_color":"#ffcf9e","theme_color":"#ffcf9e",
-"icons":[{"src":"icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icon-maskable.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
