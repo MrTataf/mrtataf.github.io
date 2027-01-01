@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addons>
+<addon id="service.cinetataf" name="CinéTataf" version="1.0.0" provider-name="MrTataf">
+  <requires><import addon="xbmc.python" version="3.0.0"/></requires>
+  <extension point="xbmc.python.script" library="main.py"><provides>executable</provides></extension>
+  <extension point="xbmc.service" library="service.py"/>
+  <extension point="xbmc.addon.metadata">
+    <platform>all</platform>
+    <summary lang="fr_FR">CinéTataf sur la télé, et le suivi de ce que tu regardes, par le Wi-Fi de la maison.</summary>
+    <summary lang="en_GB">CinéTataf on the TV, and tracking of what you watch, over your home Wi-Fi.</summary>
+    <description lang="fr_FR">Ouvre ce module pour retrouver tes films et tes séries. Il ne lance, ne modifie et ne partage aucune vidéo, et n'envoie rien sur Internet ; seules les affiches sont chargées depuis TMDB.</description>
+    <description lang="en_GB">Open this add-on to find your films and series. It never plays, changes or shares any video, and sends nothing to the internet; only posters are loaded from TMDB.</description>
+    <license>Proprietary</license>
+    <assets><icon>icon.png</icon></assets>
+  </extension>
+</addon>
+</addons>

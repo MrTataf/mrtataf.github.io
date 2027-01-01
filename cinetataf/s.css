@@ -1,0 +1,21 @@
+@font-face{font-family:T;src:url(f/titre.woff2)format("woff2");font-weight:400 900;font-display:swap}
+@font-face{font-family:X;src:url(f/texte.woff2)format("woff2");font-weight:400 700;font-display:swap}
+:root{--ink:#f4efe3;--dim:#b3b0a5;--gold:#dcb66d;--gold2:#f2d9a2;--bg2:#0d1322;--line:#ffffff1f;color-scheme:dark}
+*{box-sizing:border-box;margin:0}img{height:auto}html{background:#000;scroll-behavior:smooth;-webkit-text-size-adjust:none}
+body{color:var(--ink);font:400 1.06rem/1.55 X,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:T,Didot,serif;font-weight:500;line-height:1.04;letter-spacing:-.012em;text-wrap:balance}h2{font-size:clamp(2.1rem,7.5vw,3.4rem)}h3{font-size:1.5rem}
+a{color:var(--gold2)}:focus-visible{outline:2px solid var(--gold2);outline-offset:4px;border-radius:8px}
+.w{max-width:1120px;margin:auto;padding:0 22px}section{padding:clamp(56px,10vw,110px) 0}
+.logo{font:600 1.5rem/1 T,Didot,serif;letter-spacing:.09em;display:inline-block}.logo b{position:relative;font-weight:inherit;color:var(--gold2)}.logo b::before{content:'';position:absolute;left:16%;bottom:96%;width:1.5em;height:.62em;background:linear-gradient(75deg,var(--gold2),transparent 82%);clip-path:polygon(0 100%,14% 100%,100% 34%,62% 0)}
+.hero{position:relative;padding:44px 0 0;overflow:hidden}.hero::before{content:'';position:absolute;left:50%;top:-180px;width:1100px;height:1100px;translate:-50% 0;background:conic-gradient(from 150deg at 50% 0,transparent,#dcb66d33 30deg,transparent 60deg);filter:blur(24px);pointer-events:none}
+.hero .w{position:relative;text-align:center}.hero h1{font-size:clamp(2.9rem,12.5vw,6rem);margin:52px auto 18px;max-width:11ch}.hero p{color:var(--dim);font-size:1.15rem;max-width:34ch;margin:0 auto 28px}
+.btn{display:inline-block;background:linear-gradient(160deg,var(--gold2),#cfa253);color:#1d1405;font-weight:650;font-size:1.15rem;text-decoration:none;padding:17px 34px;border-radius:16px;box-shadow:0 10px 50px #dcb66d40}.btn:active{scale:.98}.hero small{display:block;color:var(--dim);margin-top:14px;font-size:.9rem}
+.phones{display:flex;justify-content:center;gap:clamp(10px,3vw,34px);margin-top:56px;height:clamp(300px,62vw,600px)}.ph{width:clamp(150px,31vw,290px);flex:none;border-radius:clamp(22px,4vw,38px);border:1px solid #ffffff38;background:#000;padding:5px;box-shadow:0 30px 80px #000;height:max-content}.ph img{display:block;width:100%;border-radius:clamp(18px,3.6vw,33px)}.ph:nth-child(2){translate:0 -22px;z-index:2}.ph:nth-child(odd){translate:0 34px;opacity:.82}
+video{width:100%;aspect-ratio:16/9;border-radius:20px;background:#000;display:block;border:1px solid var(--line);margin-top:30px}
+ol{list-style:none;padding:0;margin-top:38px;display:grid;gap:30px;counter-reset:n}@media(min-width:800px){ol{grid-template-columns:repeat(3,1fr);gap:40px}}
+li{counter-increment:n;border-top:1px solid var(--line);padding-top:20px}li::before{content:counter(n);font:500 3.2rem/1 T,serif;color:var(--gold)}li h3{margin:8px 0 8px}li p,.k p{color:var(--dim)}
+.tv{background:linear-gradient(#000,#0b1020 30%,#000)}.tv img{width:100%;display:block;border-radius:14px;border:1px solid #ffffff2e;margin:34px 0}.k{max-width:60ch}.k p+p{margin-top:12px}h2+p{margin-top:16px}
+.ad{display:flex;gap:10px;align-items:center;justify-content:space-between;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 18px;margin:20px 0;font-size:1rem}.ad code{font:inherit;overflow-wrap:anywhere}.ad button{font:inherit;font-weight:600;color:var(--ink);background:#26314f;border:0;border-radius:10px;padding:11px 16px;cursor:pointer}
+footer{border-top:1px solid var(--line);padding:38px 0 60px;color:var(--dim);font-size:.88rem}footer p+p{margin-top:10px}footer svg{width:46px;display:block;margin-bottom:12px}
+.txt{max-width:720px}.txt h1{font-size:clamp(2.3rem,9vw,3.6rem);margin:40px 0 24px}.txt h2{font-size:1.6rem;margin:36px 0 10px}.txt p+p{margin-top:12px}.txt ul{padding-left:20px;margin-top:10px}.txt ul li{border:0;padding:4px 0;counter-increment:none}.txt ul li::before{content:none}
+@media(prefers-reduced-motion:no-preference){.ph{animation:up 1s cubic-bezier(.2,.7,.2,1) both}.ph:nth-child(1){animation-delay:.12s}.ph:nth-child(3){animation-delay:.2s}@keyframes up{from{transform:translateY(60px)}}}
