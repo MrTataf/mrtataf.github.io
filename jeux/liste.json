@@ -222,5 +222,12 @@
   "mot": "Relie, fusionne, laisse couler",
   "genre": "Réflexion",
   "texte": "Des gouttes de liquide à relier du bout du doigt. Ferme une boucle et toute la couleur fusionne, puis coule dans les cuves. Mélanges, bombes, aimants, gravité qui bascule… 2 000 niveaux, 20 mondes, un défi par jour et un laboratoire pour jouer avec les liquides."
+ },
+ {
+  "id": "portal-motion",
+  "nom": "PORTAL MOTION",
+  "mot": "Pose tes portails, lance la machine",
+  "genre": "Réflexion",
+  "texte": "Des roues tournent, des engrenages s’entraînent, mais rien n’arrive au bon endroit. Pose tes portails, oriente-les et lance la machine : ce qui entre par l’un ressort par l’autre. Lasers, aimants, gravité… 2 000 niveaux, 20 univers, un défi par jour et un laboratoire pour inventer tes propres machines."
  }
 ]
