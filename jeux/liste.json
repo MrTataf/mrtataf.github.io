@@ -229,5 +229,12 @@
   "mot": "Pose tes portails, lance la machine",
   "genre": "Réflexion",
   "texte": "Des roues tournent, des engrenages s’entraînent, mais rien n’arrive au bon endroit. Pose tes portails, oriente-les et lance la machine : ce qui entre par l’un ressort par l’autre. Lasers, aimants, gravité… 2 000 niveaux, 20 univers, un défi par jour et un laboratoire pour inventer tes propres machines."
+ },
+ {
+  "id": "convergence",
+  "nom": "CONVERGENCE",
+  "mot": "Tout bouge, fais-les se rencontrer",
+  "genre": "Réflexion",
+  "texte": "Des galets de verre glissent tous en même temps, d’une case à chaque tour. Tu n’en tournes qu’un seul à la fois : réunis ceux de même couleur sans que deux couleurs se heurtent. Glace, portails, murs qui bougent… 2 000 niveaux, 20 mondes, un défi par jour, un mode zen et un atelier pour créer les tiens."
  }
 ]
